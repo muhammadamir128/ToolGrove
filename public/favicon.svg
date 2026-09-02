@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="treeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#059669" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background container with rounded corners -->
+  <rect width="64" height="64" rx="16" fill="url(#treeGrad)" filter="url(#shadow)" />
+
+  <!-- Inner subtle border glow -->
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="white" stroke-opacity="0.2" stroke-width="1.5" />
+
+  <!-- Pine Tree Icon in White (Lucide TreePine exact match) -->
+  <g stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Tree canopy -->
+    <!-- Top triangle tier -->
+    <path d="M32 12 L20 25 H26 L17 37 H24 L14 48 H50 L40 37 H47 L38 25 H44 Z" fill="white" fill-opacity="0.18" />
+    <!-- Tree trunk -->
+    <path d="M32 48 V54" stroke-width="4" />
+  </g>
+</svg>

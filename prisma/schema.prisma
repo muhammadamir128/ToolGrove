@@ -1,0 +1,100 @@
+// This is your Prisma schema file configured for Neon PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String   @id
+  name        String
+  description String
+  iconName    String
+  color       String
+  order       Int      @default(0)
+  tools       Tool[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Tool {
+  id              String   @id
+  name            String
+  slug            String   @unique
+  description     String
+  longDescription String?
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  tags            String[]
+  popular         Boolean  @default(false)
+  trending        Boolean  @default(false)
+  iconName        String?
+  viewsCount      Int      @default(0)
+  usesCount       Int      @default(0)
+  rating          Float    @default(4.8)
+  reviewsCount    Int      @default(0)
+  reviews         Review[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  author      String
+  authorRole  String?
+  readTime    String
+  category    String
+  tags        String[]
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  toolId     String
+  tool       Tool?    @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  authorName String
+  rating     Int      @default(5)
+  comment    String
+  verified   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String?
+  role      String   @default("USER")
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NeonSyncLog {
+  id          String   @id @default(cuid())
+  event       String
+  status      String
+  details     String?
+  recordCount Int      @default(0)
+  executedAt  DateTime @default(now())
+}
