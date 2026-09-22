@@ -99,14 +99,15 @@ export function ToolOfTheDay() {
           {/* Right: Preview card */}
           <div className="relative">
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, x: 30, scale: 0.95 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="relative mx-auto max-w-sm rounded-2xl border border-amber-200 bg-white/80 p-6 shadow-2xl backdrop-blur dark:border-amber-900/50 dark:bg-slate-900/80"
+              transition={{ duration: 0.5, delay: 0.2 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+              className="group/totd relative mx-auto max-w-sm rounded-2xl border border-amber-200/90 bg-white/90 p-6 shadow-2xl backdrop-blur transition-all duration-300 hover:border-amber-400 hover:shadow-amber-500/15 dark:border-amber-900/50 dark:bg-slate-900/90"
             >
               <div className="mb-4 flex items-center justify-between">
-                <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg", cat?.color)}>
+                <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover/totd:scale-110 group-hover/totd:rotate-3", cat?.color)}>
                   <span className="text-lg font-bold">{tool.name.slice(0, 2).toUpperCase()}</span>
                 </div>
                 <div className="flex items-center gap-1">

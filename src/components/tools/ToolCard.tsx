@@ -32,34 +32,39 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.3) }}
-      whileHover={{ y: -4 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition-all hover:border-emerald-300 hover:shadow-float dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700"
+      initial={{ opacity: 0, y: 24, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.35, delay: Math.min((index % 8) * 0.04, 0.28) }}
+      whileHover={{ y: -6, scale: 1.012 }}
+      whileTap={{ scale: 0.985 }}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-card transition-all duration-300 hover:border-emerald-400 hover:shadow-xl hover:shadow-emerald-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/70 dark:hover:shadow-emerald-950/40"
     >
+      {/* Subtle shine sweep on hover */}
+      <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
+
       {/* Top section */}
       <div className="flex items-start gap-3 p-4">
         <div
           className={cn(
-            "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform group-hover:scale-110",
+            "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:shadow-lg",
             category?.color || "from-emerald-500 to-teal-500"
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-105" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="truncate font-semibold text-slate-900 dark:text-white">
+            <h3 className="truncate font-semibold text-slate-900 dark:text-white transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
               {tool.name}
             </h3>
             {tool.isNew && (
-              <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">
+              <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs animate-pulse">
                 New
               </span>
             )}
             {tool.popular && (
-              <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">
+              <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs">
                 Hot
               </span>
             )}
@@ -73,10 +78,10 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
             e.stopPropagation();
             toggleFavorite(tool.id);
           }}
-          className="flex-shrink-0 rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30"
+          className="flex-shrink-0 rounded-lg p-1.5 text-slate-300 transition-all duration-200 hover:scale-110 active:scale-90 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30"
           aria-label="Add to favorites"
         >
-          <Heart className={cn("h-4 w-4", isFav && "fill-rose-500 text-rose-500")} />
+          <Heart className={cn("h-4 w-4 transition-all duration-200", isFav && "fill-rose-500 text-rose-500 scale-110")} />
         </button>
       </div>
 
@@ -155,14 +160,14 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
         <button
           onClick={() => openTool(tool.id)}
           className={cn(
-            "flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-95",
+            "group/btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95",
             tool.implemented
-              ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40"
+              ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40 group-hover:scale-105"
               : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           )}
         >
           {tool.implemented ? "Launch" : "Preview"}
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-1" />
         </button>
       </div>
     </motion.div>

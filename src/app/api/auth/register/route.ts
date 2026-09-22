@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { hashPassword, generateAvatar } from "@/lib/auth-utils";
+import { findUserByEmail, createUser } from "@/lib/user-store";
 
 export async function POST(req: Request) {
   try {
@@ -25,56 +24,36 @@ export async function POST(req: Request) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = (name || cleanEmail.split("@")[0]).trim();
 
-    // Check if user already exists in Neon DB
-    const existingUsers = await db.$queryRaw<Array<{ id: string }>>`
-      SELECT "id" FROM "User" WHERE "email" = ${cleanEmail} LIMIT 1
-    `;
-
-    if (existingUsers && existingUsers.length > 0) {
+    // Check if user already exists
+    const existing = await findUserByEmail(cleanEmail);
+    if (existing) {
       return NextResponse.json(
         { success: false, error: "An account with this email already exists. Please sign in." },
         { status: 409 }
       );
     }
 
-    // Hash password & generate avatar
-    const hashedPassword = hashPassword(password);
-    const avatar = generateAvatar(cleanName || cleanEmail);
-    const id = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    // Insert directly into Neon PostgreSQL
-    await db.$executeRaw`
-      INSERT INTO "User" ("id", "email", "name", "password", "role", "avatar", "createdAt", "updatedAt")
-      VALUES (${id}, ${cleanEmail}, ${cleanName}, ${hashedPassword}, 'USER', ${avatar}, NOW(), NOW())
-    `;
-
-    const newUser = {
-      id,
-      email: cleanEmail,
+    // Create new user (automatically handles DB or local JSON storage)
+    const newUser = await createUser({
       name: cleanName,
+      email: cleanEmail,
+      password,
       role: "USER",
-      avatar,
-      createdAt: new Date(),
-    };
+    });
 
-    // Log registration event to Neon
-    try {
-      await db.neonSyncLog.create({
-        data: {
-          event: "USER_REGISTERED",
-          status: "SUCCESS",
-          details: `New user registered: ${cleanEmail}`,
-          recordCount: 1,
-        },
-      });
-    } catch {
-      // non-blocking
-    }
+    const safeUser = {
+      id: newUser.id,
+      email: newUser.email,
+      name: newUser.name,
+      role: newUser.role,
+      avatar: newUser.avatar,
+      createdAt: newUser.createdAt,
+    };
 
     return NextResponse.json({
       success: true,
       message: "Account created successfully!",
-      user: newUser,
+      user: safeUser,
     });
   } catch (error: unknown) {
     console.error("Register Error:", error);

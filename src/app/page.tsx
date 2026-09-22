@@ -35,6 +35,7 @@ import { CookieConsent } from "@/components/common/CookieConsent";
 import { AccessibilityProvider } from "@/components/common/AccessibilityProvider";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ProfileModal } from "@/components/auth/ProfileModal";
+import { SignOutModal } from "@/components/auth/SignOutModal";
 import { RequestToolModal } from "@/components/tools/RequestToolModal";
 
 export default function Home() {
@@ -202,6 +203,7 @@ export default function Home() {
       <CookieConsent />
       <AuthModal />
       <ProfileModal />
+      <SignOutModal />
       <RequestToolModal />
       </AccessibilityProvider>
     </div>

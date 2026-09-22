@@ -70,17 +70,21 @@ function TrendingCard({
 
   return (
     <motion.button
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.3, delay: index * 0.06 }}
-      whileHover={{ y: -3 }}
+      initial={{ opacity: 0, y: 20, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-30px" }}
+      transition={{ duration: 0.35, delay: index * 0.05 }}
+      whileHover={{ y: -5, scale: 1.015 }}
+      whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white p-4 text-left shadow-card transition-all hover:border-orange-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-700"
+      className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 text-left shadow-card transition-all duration-300 hover:border-orange-400 hover:shadow-xl hover:shadow-orange-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/60 dark:hover:shadow-orange-950/40"
     >
+      {/* Subtle shine sweep on hover */}
+      <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 dark:via-white/5 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
+
       {/* Rank badge */}
       <div className={cn(
-        "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl font-bold shadow-md",
+        "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl font-bold shadow-md transition-all duration-300 group-hover:scale-105 group-hover:rotate-2 group-hover:shadow-lg",
         rankStyles[rank as keyof typeof rankStyles] || "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
       )}>
         {rank <= 3 ? `#${rank}` : rank}
@@ -89,7 +93,7 @@ function TrendingCard({
       {/* Tool info */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <h3 className="truncate text-sm font-bold text-slate-900 dark:text-white">{tool.name}</h3>
+          <h3 className="truncate text-sm font-bold text-slate-900 dark:text-white transition-colors group-hover:text-orange-600 dark:group-hover:text-orange-400">{tool.name}</h3>
           {tool.implemented && (
             <span className="flex-shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
               Live
@@ -112,11 +116,11 @@ function TrendingCard({
       </div>
 
       {/* Arrow */}
-      <ArrowRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-all group-hover:translate-x-1 group-hover:text-orange-500" />
+      <ArrowRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-orange-500" />
 
       {/* Flame icon for top 3 */}
       {rank <= 3 && (
-        <div className="absolute right-2 top-2 opacity-20">
+        <div className="absolute right-2 top-2 opacity-20 transition-all duration-300 group-hover:opacity-40 group-hover:scale-110">
           <Flame className="h-6 w-6 text-orange-500" />
         </div>
       )}

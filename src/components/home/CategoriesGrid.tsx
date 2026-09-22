@@ -60,18 +60,22 @@ export function CategoriesGrid() {
           return (
             <motion.button
               key={cat.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
-              whileHover={{ y: -4 }}
+              initial={{ opacity: 0, y: 28, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-30px" }}
+              transition={{ duration: 0.38, delay: (idx % 5) * 0.05 }}
+              whileHover={{ y: -6, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => openCategory(cat.id)}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-card transition-all hover:border-emerald-300 hover:shadow-float dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-card transition-all duration-300 hover:border-emerald-400 hover:shadow-xl hover:shadow-emerald-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/60 dark:hover:shadow-emerald-950/40"
             >
+              {/* Shimmer sweep on hover */}
+              <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 dark:via-white/5 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
+
               {/* Hover gradient overlay */}
               <div
                 className={cn(
-                  "absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity group-hover:opacity-5",
+                  "absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300 group-hover:opacity-10",
                   cat.color
                 )}
               />
@@ -80,29 +84,29 @@ export function CategoriesGrid() {
                 {/* Icon */}
                 <div
                   className={cn(
-                    "flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3",
+                    "flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-all duration-300 group-hover:scale-115 group-hover:rotate-6 group-hover:shadow-xl",
                     cat.color
                   )}
                 >
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-6 w-6 transition-transform duration-300 group-hover:scale-105" />
                 </div>
 
                 {/* Text */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-bold text-slate-900 dark:text-white transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
                       {cat.name}
                     </h3>
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-all group-hover:translate-x-1 group-hover:text-emerald-500" />
+                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-emerald-500" />
                   </div>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
                     {cat.description}
                   </p>
                   <div className="mt-3 flex items-center gap-2">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-emerald-950/60 dark:group-hover:text-emerald-300">
                       {toolCount} tools
                     </span>
-                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0">
                       View all →
                     </span>
                   </div>

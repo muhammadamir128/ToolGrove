@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { findUserByEmail } from "@/lib/user-store";
 
 export async function GET(req: Request) {
   try {
@@ -10,23 +10,22 @@ export async function GET(req: Request) {
       return NextResponse.json({ authenticated: false, user: null });
     }
 
-    const user = await db.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar: true,
-        createdAt: true,
-      },
-    });
+    const user = await findUserByEmail(email.trim().toLowerCase());
 
     if (!user) {
       return NextResponse.json({ authenticated: false, user: null });
     }
 
-    return NextResponse.json({ authenticated: true, user });
+    const safeUser = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      avatar: user.avatar,
+      createdAt: user.createdAt,
+    };
+
+    return NextResponse.json({ authenticated: true, user: safeUser });
   } catch (error: unknown) {
     return NextResponse.json({
       authenticated: false,

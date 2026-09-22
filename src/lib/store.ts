@@ -24,6 +24,10 @@ interface AppState {
   authModalTab: "login" | "register";
   profileModalOpen: boolean;
   requestToolModalOpen: boolean;
+  signOutModalOpen: boolean;
+
+  openSignOutModal: () => void;
+  closeSignOutModal: () => void;
 
   setView: (view: View) => void;
   openCategory: (categoryId: string) => void;
@@ -113,6 +117,10 @@ export const useStore = create<AppState>((set, get) => ({
   authModalTab: "login",
   profileModalOpen: false,
   requestToolModalOpen: false,
+  signOutModalOpen: false,
+
+  openSignOutModal: () => set({ signOutModalOpen: true }),
+  closeSignOutModal: () => set({ signOutModalOpen: false }),
 
   setUser: (user) => {
     set({ user });

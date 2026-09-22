@@ -48,23 +48,27 @@ export function RecommendationsSection() {
           return (
             <motion.button
               key={rec.tool.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: idx * 0.06 }}
-              whileHover={{ y: -4 }}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-30px" }}
+              transition={{ duration: 0.35, delay: idx * 0.06 }}
+              whileHover={{ y: -6, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => openTool(rec.tool.id)}
-              className="group relative overflow-hidden rounded-2xl border border-violet-200 bg-white p-4 text-left shadow-card transition-all hover:border-violet-300 hover:shadow-float dark:border-violet-900/50 dark:bg-slate-900 dark:hover:border-violet-700"
+              className="group relative overflow-hidden rounded-2xl border border-violet-200/90 bg-white p-4 text-left shadow-card transition-all duration-300 hover:border-violet-400 hover:shadow-xl hover:shadow-violet-500/10 dark:border-violet-900/50 dark:bg-slate-900 dark:hover:border-violet-600/70 dark:hover:shadow-violet-950/40"
             >
+              {/* Shimmer sweep */}
+              <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 dark:via-white/5 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
+
               {/* Gradient glow */}
               <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-violet-400/20 to-purple-400/20 blur-2xl transition-opacity group-hover:opacity-80" />
 
               <div className="relative flex items-start gap-3">
-                <div className={cn("flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform group-hover:scale-110", cat?.color || "from-violet-500 to-purple-500")}>
-                  <Sparkles className="h-5 w-5" />
+                <div className={cn("flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-all duration-300 group-hover:scale-115 group-hover:rotate-6 group-hover:shadow-lg", cat?.color || "from-violet-500 to-purple-500")}>
+                  <Sparkles className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold text-slate-900 dark:text-white">
+                  <h3 className="truncate font-semibold text-slate-900 dark:text-white transition-colors group-hover:text-violet-600 dark:group-hover:text-violet-400">
                     {rec.tool.name}
                   </h3>
                   <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
@@ -79,7 +83,7 @@ export function RecommendationsSection() {
                   <Wand2 className="h-2.5 w-2.5" />
                   {rec.reason}
                 </span>
-                <span className="flex items-center gap-1 text-xs font-medium text-violet-600 opacity-0 transition-opacity group-hover:opacity-100 dark:text-violet-400">
+                <span className="flex items-center gap-1 text-xs font-medium text-violet-600 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 dark:text-violet-400">
                   Try now
                   <ArrowRight className="h-3 w-3" />
                 </span>

@@ -1,34 +1,24 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getAllUsers, updateUser, deleteUser } from "@/lib/user-store";
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || "";
 
-    const where: any = {};
-    if (search.trim()) {
-      where.OR = [
-        { name: { contains: search.trim(), mode: "insensitive" } },
-        { email: { contains: search.trim(), mode: "insensitive" } },
-      ];
-    }
+    const users = await getAllUsers(search);
 
-    const users = await db.user.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    const safeUsers = users.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      role: u.role,
+      avatar: u.avatar,
+      createdAt: u.createdAt,
+      updatedAt: u.updatedAt || u.createdAt,
+    }));
 
-    return NextResponse.json({ success: true, users });
+    return NextResponse.json({ success: true, users: safeUsers });
   } catch (error: unknown) {
     return NextResponse.json(
       { success: false, error: error instanceof Error ? error.message : "Failed to fetch users" },
@@ -46,26 +36,25 @@ export async function PUT(req: Request) {
       return NextResponse.json({ success: false, error: "User ID is required." }, { status: 400 });
     }
 
-    const updated = await db.user.update({
-      where: { id },
-      data: {
-        ...(role ? { role } : {}),
-        ...(name ? { name } : {}),
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar: true,
-        createdAt: true,
-      },
-    });
+    const updated = await updateUser(id, { role, name });
+
+    if (!updated) {
+      return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
+    }
+
+    const safeUser = {
+      id: updated.id,
+      email: updated.email,
+      name: updated.name,
+      role: updated.role,
+      avatar: updated.avatar,
+      createdAt: updated.createdAt,
+    };
 
     return NextResponse.json({
       success: true,
       message: `User ${updated.name || updated.email} updated to role ${updated.role}.`,
-      user: updated,
+      user: safeUser,
     });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -84,9 +73,11 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ success: false, error: "User ID is required." }, { status: 400 });
     }
 
-    await db.user.delete({
-      where: { id },
-    });
+    const deleted = await deleteUser(id);
+
+    if (!deleted) {
+      return NextResponse.json({ success: false, error: "User not found or cannot be deleted." }, { status: 404 });
+    }
 
     return NextResponse.json({
       success: true,

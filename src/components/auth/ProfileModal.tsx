@@ -19,19 +19,9 @@ import { useStore } from "@/lib/store";
 import { toast } from "sonner";
 
 export function ProfileModal() {
-  const { user, profileModalOpen, closeProfileModal, logout, favorites, recentTools, openFavorites, openRecent } = useStore();
+  const { user, profileModalOpen, closeProfileModal, openSignOutModal, favorites, recentTools, openFavorites, openRecent } = useStore();
 
   if (!profileModalOpen || !user) return null;
-
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      // non-blocking
-    }
-    logout();
-    toast.success("You have been signed out.");
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
@@ -124,7 +114,10 @@ export function ProfileModal() {
 
           <Button
             variant="outline"
-            onClick={handleLogout}
+            onClick={() => {
+              closeProfileModal();
+              openSignOutModal();
+            }}
             className="w-full justify-center gap-2 rounded-xl text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900/40 dark:hover:bg-rose-950/40"
           >
             <LogOut className="h-4 w-4" />
