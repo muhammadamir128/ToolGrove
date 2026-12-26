@@ -1,90 +1,77 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { fail, parseBody, rateLimit, serverError, textSchema } from "@/lib/api";
 import { db } from "@/lib/db";
+import { getCategoryById, getToolById } from "@/lib/tools-data";
+
+const schema = z.object({
+  toolId: z.string().max(120),
+  authorName: textSchema(60),
+  rating: z.number().int().min(1).max(5),
+  comment: textSchema(1000, 3),
+});
 
 export async function GET(req: Request) {
+  const toolId = new URL(req.url).searchParams.get("toolId");
+  if (!toolId) return fail("toolId is required.");
+
   try {
-    const { searchParams } = new URL(req.url);
-    const toolId = searchParams.get("toolId");
-
-    const where: any = {};
-    if (toolId) {
-      where.toolId = toolId;
-    }
-
     const reviews = await db.review.findMany({
-      where,
+      where: { toolId },
       orderBy: { createdAt: "desc" },
       take: 50,
-      include: {
-        tool: {
-          select: { name: true, categoryId: true },
-        },
-      },
+      select: { id: true, authorName: true, rating: true, comment: true, createdAt: true },
     });
-
-    return NextResponse.json({
-      success: true,
-      source: "Neon PostgreSQL Cloud",
-      count: reviews.length,
-      reviews,
-    });
-  } catch (error: unknown) {
-    console.error("Error fetching reviews:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to fetch reviews" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true, reviews });
+  } catch (err) {
+    return serverError("reviews:get", err, "Failed to fetch reviews.");
   }
 }
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "review", 5, 10 * 60_000);
+  if (limited) return limited;
+
+  const { data, error } = await parseBody(req, schema);
+  if (error) return error;
+
+  const tool = getToolById(data.toolId);
+  const category = tool && getCategoryById(tool.categoryId);
+  if (!tool || !category) return fail("Unknown tool.", 404);
+
   try {
-    const body = await req.json();
-    const { toolId, authorName, rating, comment } = body;
-
-    if (!authorName || !comment) {
-      return NextResponse.json({ error: "Author name and comment are required" }, { status: 400 });
-    }
-
+    // Reviews reference a Tool row, so make sure one exists for this tool.
+    await db.category.upsert({
+      where: { id: category.id },
+      update: {},
+      create: {
+        id: category.id,
+        name: category.name,
+        description: category.description,
+        iconName: category.iconName,
+        color: category.color,
+      },
+    });
+    await db.tool.upsert({
+      where: { id: tool.id },
+      update: { reviewsCount: { increment: 1 } },
+      create: {
+        id: tool.id,
+        name: tool.name,
+        slug: tool.id,
+        description: tool.description,
+        categoryId: category.id,
+        iconName: tool.iconName,
+        rating: 0,
+        reviewsCount: 1,
+      },
+    });
     const review = await db.review.create({
-      data: {
-        toolId: toolId || "general-feedback",
-        authorName,
-        rating: Number(rating) || 5,
-        comment,
-        verified: true,
-      },
+      data: { ...data, verified: false },
+      select: { id: true, authorName: true, rating: true, comment: true, createdAt: true },
     });
-
-    // Update tool reviewsCount if toolId exists
-    if (toolId) {
-      try {
-        await db.tool.update({
-          where: { id: toolId },
-          data: {
-            reviewsCount: { increment: 1 },
-          },
-        });
-      } catch {
-        // ignore if tool not in db
-      }
-    }
-
-    await db.neonSyncLog.create({
-      data: {
-        event: "REVIEW_SUBMITTED",
-        status: "SUCCESS",
-        details: `New review by ${authorName} for ${toolId || "general"} (${rating}⭐)`,
-        recordCount: 1,
-      },
-    });
-
     return NextResponse.json({ success: true, review });
-  } catch (error: unknown) {
-    console.error("Error saving review to Neon:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to save review" },
-      { status: 500 }
-    );
+  } catch (err) {
+    return serverError("reviews:post", err, "Failed to save review.");
   }
 }

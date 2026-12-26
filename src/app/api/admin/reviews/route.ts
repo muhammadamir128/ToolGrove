@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { requireAdmin, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const reviews = await db.review.findMany({
       orderBy: { createdAt: "desc" },
@@ -9,14 +13,14 @@ export async function GET() {
     });
     return NextResponse.json({ success: true, reviews });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch reviews" },
-      { status: 500 }
-    );
+    return serverError("admin/reviews", error, "Failed to fetch reviews.");
   }
 }
 
 export async function PUT(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const body = await req.json();
     const { id, verified } = body;
@@ -32,14 +36,14 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({ success: true, review: updated });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update review" },
-      { status: 500 }
-    );
+    return serverError("admin/reviews", error, "Failed to update review.");
   }
 }
 
 export async function DELETE(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -55,9 +59,6 @@ export async function DELETE(req: Request) {
       message: "Review removed successfully.",
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete review" },
-      { status: 500 }
-    );
+    return serverError("admin/reviews", error, "Failed to delete review.");
   }
 }

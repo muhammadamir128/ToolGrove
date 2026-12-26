@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { requireAdmin, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
-    // Run parallel queries against Neon PostgreSQL
+    // Run the dashboard queries in parallel
     const [
       totalTools,
       totalCategories,
@@ -55,21 +59,9 @@ export async function GET() {
         recentUsers,
         recentMessages,
         recentLogs,
-        database: {
-          provider: "Neon Serverless PostgreSQL",
-          status: "CONNECTED",
-          host: "ep-autumn-bird-ay68hpjn-pooler.c-5.us-east-2.aws.neon.tech",
-        },
       },
     });
   } catch (error: unknown) {
-    console.error("Admin stats error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to load admin stats",
-      },
-      { status: 500 }
-    );
+    return serverError("admin/stats", error, "Failed to load admin stats.");
   }
 }

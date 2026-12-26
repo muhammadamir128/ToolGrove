@@ -16,7 +16,7 @@ function ToolLoading() {
 }
 
 // Map each toolType to its file module and export name
-const toolModuleMap: Record<string, { file: "calc" | "text" | "gen"; exportName: string }> = {
+const toolModuleMap: Record<string, { file: "calc" | "text" | "gen" | "pdf"; exportName: string }> = {
   // Calculators / Finance / Health
   "basic-calculator": { file: "calc", exportName: "basicCalculator" },
   "scientific-calculator": { file: "calc", exportName: "scientificCalculator" },
@@ -77,7 +77,19 @@ const toolModuleMap: Record<string, { file: "calc" | "text" | "gen"; exportName:
   "slug-generator": { file: "text", exportName: "slugGenerator" },
   "email-validator": { file: "text", exportName: "emailValidator" },
   "utm-builder": { file: "text", exportName: "utmBuilder" },
-  "password-strength": { file: "text", exportName: "passwordGenerator" },
+  "password-strength": { file: "text", exportName: "passwordStrength" },
+  "px-em": { file: "calc", exportName: "pxEm" },
+  "vat-calculator": { file: "calc", exportName: "vatCalculator" },
+  "profit-loss": { file: "calc", exportName: "profitLoss" },
+
+  // PDF
+  "pdf-merger": { file: "pdf", exportName: "pdfMerger" },
+  "pdf-splitter": { file: "pdf", exportName: "pdfSplitter" },
+  "pdf-extractor": { file: "pdf", exportName: "pdfExtractor" },
+  "pdf-rotator": { file: "pdf", exportName: "pdfRotator" },
+  "pdf-watermark": { file: "pdf", exportName: "pdfWatermark" },
+  "pdf-cropper": { file: "pdf", exportName: "pdfCropper" },
+  "image-to-pdf": { file: "pdf", exportName: "imageToPdf" },
 
   // Generators / DateTime / Image / Misc
   "random-number": { file: "gen", exportName: "randomNumber" },
@@ -116,7 +128,7 @@ const toolModuleMap: Record<string, { file: "calc" | "text" | "gen"; exportName:
 };
 
 // Pre-build all dynamic components at module load time (not during render)
-// This enables code-splitting: each file (calculators, text, generators) becomes a separate chunk
+// This enables code-splitting: each file (calculators, text, generators, pdf) becomes a separate chunk
 const lazyComponents: Record<string, ComponentType> = {};
 
 for (const [toolType, mapping] of Object.entries(toolModuleMap)) {
@@ -128,6 +140,11 @@ for (const [toolType, mapping] of Object.entries(toolModuleMap)) {
   } else if (mapping.file === "text") {
     lazyComponents[toolType] = dynamic(
       () => import("./text").then((m) => m[mapping.exportName as keyof typeof m] as ComponentType),
+      { loading: ToolLoading, ssr: false }
+    );
+  } else if (mapping.file === "pdf") {
+    lazyComponents[toolType] = dynamic(
+      () => import("./pdf").then((m) => m[mapping.exportName as keyof typeof m] as ComponentType),
       { loading: ToolLoading, ssr: false }
     );
   } else {

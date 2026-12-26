@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Plus, X, RotateCcw, History, PlusCircle,
   Trash2, Droplet, Heart, Moon, BarChart3,
@@ -1498,7 +1498,8 @@ function TipCalculator() {
 /* =========================================================
    17. CURRENCY CONVERTER
 ========================================================= */
-const RATES: Record<string, number> = {
+// Used only when the live rate service cannot be reached.
+const FALLBACK_RATES: Record<string, number> = {
   USD: 1, EUR: 0.92, GBP: 0.79, JPY: 149.5, PKR: 278, INR: 83.2,
   CNY: 7.24, AUD: 1.52, CAD: 1.36,
 };
@@ -1512,13 +1513,31 @@ function CurrencyConverter() {
   const [amount, setAmount] = useState("100");
   const [from, setFrom] = useState("USD");
   const [to, setTo] = useState("EUR");
+  const [live, setLive] = useState<{ rates: Record<string, number>; updated: string } | null>(null);
+  const [status, setStatus] = useState<"loading" | "live" | "offline">("loading");
 
-  const result = useMemo(() => {
-    const a = parseFloat(amount);
-    if (isNaN(a)) return null;
-    const usd = a / RATES[from];
-    return usd * RATES[to];
-  }, [amount, from, to]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://open.er-api.com/v6/latest/USD", { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.result !== "success") throw new Error("Rate service error");
+        const rates = Object.fromEntries(
+          Object.keys(FALLBACK_RATES).map((code) => [code, Number(data.rates[code])])
+        );
+        if (!Object.values(rates).every((rate) => rate > 0)) throw new Error("Missing rates");
+        setLive({ rates, updated: new Date(data.time_last_update_unix * 1000).toLocaleDateString() });
+        setStatus("live");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("offline");
+      });
+    return () => controller.abort();
+  }, []);
+
+  const RATES = live?.rates ?? FALLBACK_RATES;
+  const a = parseFloat(amount);
+  const result = isNaN(a) ? null : (a / RATES[from]) * RATES[to];
 
   const swap = () => {
     setFrom(to);
@@ -1534,7 +1553,7 @@ function CurrencyConverter() {
             <Select value={from} onValueChange={setFrom}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {Object.keys(RATES).map((c) => (
+                {Object.keys(FALLBACK_RATES).map((c) => (
                   <SelectItem key={c} value={c}>{c} — {CURRENCY_NAMES[c]}</SelectItem>
                 ))}
               </SelectContent>
@@ -1553,7 +1572,7 @@ function CurrencyConverter() {
             <Select value={to} onValueChange={setTo}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {Object.keys(RATES).map((c) => (
+                {Object.keys(FALLBACK_RATES).map((c) => (
                   <SelectItem key={c} value={c}>{c} — {CURRENCY_NAMES[c]}</SelectItem>
                 ))}
               </SelectContent>
@@ -1570,9 +1589,18 @@ function CurrencyConverter() {
         />
       )}
 
-      <InfoBanner type="warning">
-        ⚠️ Rates are approximate static values for demonstration only. For real transactions, use a live exchange rate service.
-      </InfoBanner>
+      {status === "offline" ? (
+        <InfoBanner type="warning">
+          Live rates could not be loaded, so approximate saved rates are shown. Do not use them for real transactions.
+        </InfoBanner>
+      ) : (
+        <InfoBanner>
+          {live ? `Exchange rates updated ${live.updated}.` : "Loading live exchange rates..."}{" "}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            Rates by Exchange Rate API
+          </a>
+        </InfoBanner>
+      )}
     </div>
   );
 }
@@ -1616,6 +1644,138 @@ function RoiCalculator() {
       <InfoBanner>
         <strong>Formulas:</strong> ROI = (Profit / Initial) × 100 • Annualized = ((Final/Initial)<sup>1/y</sup> − 1) × 100
       </InfoBanner>
+    </div>
+  );
+}
+
+/* =========================================================
+   VAT CALCULATOR
+========================================================= */
+function VatCalculator() {
+  const [amount, setAmount] = useState("1000");
+  const [rate, setRate] = useState("18");
+  const [mode, setMode] = useState<"add" | "remove">("add");
+
+  const a = parseFloat(amount);
+  const r = parseFloat(rate);
+  const valid = a >= 0 && r >= 0;
+  const net = mode === "add" ? a : a / (1 + r / 100);
+  const gross = mode === "add" ? a * (1 + r / 100) : a;
+
+  return (
+    <div className="space-y-4">
+      <Card className={CARD}>
+        <Tabs value={mode} onValueChange={(v) => setMode(v as "add" | "remove")}>
+          <TabsList className="mb-4">
+            <TabsTrigger value="add">Add VAT</TabsTrigger>
+            <TabsTrigger value="remove">Remove VAT</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberInput
+            label={mode === "add" ? "Amount without VAT" : "Amount including VAT"}
+            value={amount}
+            onChange={setAmount}
+            min={0}
+          />
+          <NumberInput label="VAT rate" value={rate} onChange={setRate} min={0} suffix="%" />
+        </div>
+      </Card>
+
+      {valid && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <ToolResult label="Net amount" value={fmtMoney(net)} hint="Without VAT" />
+          <ToolResult label="VAT amount" value={fmtMoney(gross - net)} hint={`At ${r}%`} />
+          <ToolResult label="Gross amount" value={fmtMoney(gross)} hint="Including VAT" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   PROFIT & LOSS CALCULATOR
+========================================================= */
+function ProfitLossCalculator() {
+  const [cost, setCost] = useState("800");
+  const [price, setPrice] = useState("1000");
+  const [quantity, setQuantity] = useState("1");
+
+  const c = parseFloat(cost);
+  const p = parseFloat(price);
+  const q = parseFloat(quantity);
+  const valid = c > 0 && p >= 0 && q > 0;
+  const profit = (p - c) * q;
+  const label = profit > 0 ? "Profit" : profit < 0 ? "Loss" : "Break-even";
+
+  return (
+    <div className="space-y-4">
+      <Card className={CARD}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <NumberInput label="Cost price per item" value={cost} onChange={setCost} min={0} />
+          <NumberInput label="Selling price per item" value={price} onChange={setPrice} min={0} />
+          <NumberInput label="Quantity" value={quantity} onChange={setQuantity} min={1} />
+        </div>
+      </Card>
+
+      {valid ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <ToolResult
+            label={label}
+            value={fmtMoney(Math.abs(profit))}
+            hint={`Cost ${fmtMoney(c * q)} · Revenue ${fmtMoney(p * q)}`}
+          />
+          <ToolResult label={`${label} on cost`} value={`${fmt(Math.abs((p - c) / c) * 100)}%`} hint="Markup" />
+          <ToolResult label="Margin on sales" value={p > 0 ? `${fmt(((p - c) / p) * 100)}%` : "—"} />
+        </div>
+      ) : (
+        <InfoBanner>Enter a cost price and quantity above zero.</InfoBanner>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   PIXEL <-> EM CONVERTER
+========================================================= */
+function PxEmConverter() {
+  const [base, setBase] = useState("16");
+  const [value, setValue] = useState("24");
+  const [unit, setUnit] = useState<"px" | "em">("px");
+
+  const b = parseFloat(base);
+  const v = parseFloat(value);
+  const valid = b > 0 && !isNaN(v);
+  const round = (n: number) => String(Math.round(n * 10000) / 10000);
+  const px = unit === "px" ? v : v * b;
+  const em = unit === "em" ? v : v / b;
+
+  return (
+    <div className="space-y-4">
+      <Card className={CARD}>
+        <Tabs value={unit} onValueChange={(next) => setUnit(next as "px" | "em")}>
+          <TabsList className="mb-4">
+            <TabsTrigger value="px">Pixels to em</TabsTrigger>
+            <TabsTrigger value="em">Em to pixels</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberInput label="Value" value={value} onChange={setValue} suffix={unit} />
+          <NumberInput label="Base font size" value={base} onChange={setBase} min={1} suffix="px" />
+        </div>
+      </Card>
+
+      {valid && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ToolResult label="Pixels" value={`${round(px)}px`} />
+            <ToolResult label="Em" value={`${round(em)}em`} hint={`1em = ${b}px`} />
+          </div>
+          <ToolToolbar>
+            <CopyButton text={unit === "px" ? `${round(em)}em` : `${round(px)}px`} label="Copy result" />
+          </ToolToolbar>
+        </>
+      )}
     </div>
   );
 }
@@ -2156,3 +2316,6 @@ export const bmrCalculator = BmrCalculator;
 export const sleepCalculator = SleepCalculator;
 export const statisticsCalculator = StatisticsCalculator;
 export const chartGenerator = ChartGenerator;
+export const vatCalculator = VatCalculator;
+export const profitLoss = ProfitLossCalculator;
+export const pxEm = PxEmConverter;

@@ -39,10 +39,10 @@ import { categories } from "@/lib/tools-data";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "overview" | "tools" | "users" | "messages" | "reviews" | "database";
+type AdminTab = "overview" | "tools" | "users" | "messages" | "reviews";
 
 export function AdminDashboard() {
-  const { user, goHome, openAuthModal, setUser } = useStore();
+  const { user, goHome, openAuthModal } = useStore();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -178,7 +178,7 @@ export function AdminDashboard() {
       longDescription: formData.get("longDescription") as string,
       popular: formData.get("popular") === "on",
       trending: formData.get("trending") === "on",
-      rating: parseFloat((formData.get("rating") as string) || "4.8"),
+      rating: parseFloat((formData.get("rating") as string) || "0"),
     };
 
     try {
@@ -189,7 +189,7 @@ export function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        toast.success(editingTool ? "Tool updated successfully!" : "Tool created successfully in Neon DB!");
+        toast.success(editingTool ? "Tool updated successfully!" : "Tool created successfully!");
         setToolModalOpen(false);
         setEditingTool(null);
         fetchTools(toolsPage, toolsSearch, toolsCategory);
@@ -204,7 +204,7 @@ export function AdminDashboard() {
 
   // Handle Tool Delete
   const handleDeleteTool = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete "${name}" from Neon PostgreSQL?`)) return;
+    if (!confirm(`Are you sure you want to delete "${name}" from the database?`)) return;
     try {
       const res = await fetch(`/api/admin/tools?id=${id}`, { method: "DELETE" });
       const data = await res.json();
@@ -235,25 +235,6 @@ export function AdminDashboard() {
       }
     } catch {
       toast.error("Failed to toggle badge");
-    }
-  };
-
-  // Update User Role
-  const handleToggleUserRole = async (u: any) => {
-    const newRole = u.role === "ADMIN" ? "USER" : "ADMIN";
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: u.id, role: newRole }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        toast.success(`Role for ${u.name || u.email} updated to ${newRole}`);
-        fetchUsers(usersSearch);
-      }
-    } catch {
-      toast.error("Failed to update user");
     }
   };
 
@@ -307,26 +288,6 @@ export function AdminDashboard() {
     }
   };
 
-  // 1-Click Login as Admin (if not logged in)
-  const handleAdminDemoLogin = async () => {
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "admin@toolsgrove.com", password: "password123" }),
-      });
-      const data = await res.json();
-      if (data.success && data.user) {
-        setUser(data.user);
-        toast.success("Signed in as ToolsGrove Administrator!");
-      } else {
-        openAuthModal("login");
-      }
-    } catch {
-      openAuthModal("login");
-    }
-  };
-
   // Access Control Guard
   if (!user || user.role !== "ADMIN") {
     return (
@@ -348,7 +309,7 @@ export function AdminDashboard() {
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <Button
-              onClick={handleAdminDemoLogin}
+              onClick={() => openAuthModal("login")}
               className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md hover:shadow-lg rounded-xl"
             >
               <ShieldCheck className="mr-2 h-4 w-4" />
@@ -420,7 +381,7 @@ export function AdminDashboard() {
               )}
             >
               <Wrench className="h-3.5 w-3.5 text-teal-600" />
-              Tools ({stats?.counts?.tools || 1044})
+              Tools ({stats?.counts?.tools ?? 0})
             </button>
             <button
               onClick={() => setActiveTab("users")}
@@ -458,18 +419,6 @@ export function AdminDashboard() {
               <Star className="h-3.5 w-3.5 text-yellow-500" />
               Reviews
             </button>
-            <button
-              onClick={() => setActiveTab("database")}
-              className={cn(
-                "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                activeTab === "database"
-                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              )}
-            >
-              <Database className="h-3.5 w-3.5 text-purple-600" />
-              Database
-            </button>
 
             <Button
               variant="ghost"
@@ -502,9 +451,9 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.tools || "1,044"}
+                  {stats?.counts?.tools ?? 0}
                 </div>
-                <p className="mt-1 text-[11px] text-emerald-600 font-medium">All active & synced</p>
+                <p className="mt-1 text-[11px] text-emerald-600 font-medium">In the database</p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -515,9 +464,9 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.categories || "15"}
+                  {stats?.counts?.categories ?? 0}
                 </div>
-                <p className="mt-1 text-[11px] text-teal-600 font-medium">15 high-demand hubs</p>
+                <p className="mt-1 text-[11px] text-teal-600 font-medium">In the database</p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -528,9 +477,9 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.users || "3"}
+                  {stats?.counts?.users ?? 0}
                 </div>
-                <p className="mt-1 text-[11px] text-blue-600 font-medium">Neon PostgreSQL DB</p>
+                <p className="mt-1 text-[11px] text-blue-600 font-medium">In the database</p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -572,7 +521,7 @@ export function AdminDashboard() {
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   ONLINE
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500 truncate">Neon Serverless Pooler</p>
+                <p className="mt-1 text-[11px] text-slate-500 truncate">PostgreSQL</p>
               </div>
             </div>
 
@@ -710,6 +659,10 @@ export function AdminDashboard() {
               </Button>
             </div>
 
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+              These records live in the database only. The public catalogue is built from <code>src/lib/tools-data.ts</code>.
+            </p>
+
             {/* Tools Table */}
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
               <div className="overflow-x-auto">
@@ -728,7 +681,7 @@ export function AdminDashboard() {
                       <tr>
                         <td colSpan={5} className="py-12 text-center text-slate-400">
                           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-emerald-500 mb-2" />
-                          Loading tools from Neon PostgreSQL...
+                          Loading tools...
                         </td>
                       </tr>
                     ) : toolsList.length === 0 ? (
@@ -753,7 +706,7 @@ export function AdminDashboard() {
                             </span>
                           </td>
                           <td className="px-5 py-3.5 font-bold text-amber-500">
-                            ★ {t.rating || 4.8}
+                            {t.rating ? `★ ${t.rating}` : "—"}
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-1.5">
@@ -902,14 +855,6 @@ export function AdminDashboard() {
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleToggleUserRole(u)}
-                            className="h-7 text-[11px] rounded-lg"
-                          >
-                            Set as {u.role === "ADMIN" ? "USER" : "ADMIN"}
-                          </Button>
-                          <Button
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDeleteUser(u.id, u.email)}
@@ -945,7 +890,7 @@ export function AdminDashboard() {
                   {messagesList.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="py-8 text-center text-slate-400">
-                        No contact messages found in Neon PostgreSQL database.
+                        No contact messages found .
                       </td>
                     </tr>
                   ) : (
@@ -1046,32 +991,8 @@ export function AdminDashboard() {
             </div>
           </div>
         )}
-
-        {/* TAB 6: DATABASE TELEMETRY & SYSTEM */}
-        {activeTab === "database" && (
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                <Database className="h-5 w-5 text-emerald-600" /> Neon Serverless PostgreSQL Configuration
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-xs font-mono">
-                <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200 dark:bg-slate-800/50 dark:border-slate-800">
-                  <span className="text-slate-400 block mb-1">Host</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    ep-autumn-bird-ay68hpjn-pooler.c-5.us-east-2.aws.neon.tech
-                  </span>
-                </div>
-                <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200 dark:bg-slate-800/50 dark:border-slate-800">
-                  <span className="text-slate-400 block mb-1">Database & Mode</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    neondb (Prisma ORM • Connection Pooling Enabled)
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
+
 
       {/* Tool Create / Edit Modal */}
       {toolModalOpen && (
@@ -1096,8 +1017,8 @@ export function AdminDashboard() {
             </h2>
             <p className="text-xs text-slate-500 mb-6">
               {editingTool
-                ? "Update tool properties in Neon PostgreSQL database."
-                : "Register a brand new tool in ToolsGrove Neon PostgreSQL."}
+                ? "Update tool properties ."
+                : "Register a new tool record."}
             </p>
 
             <form onSubmit={handleSaveTool} className="space-y-4 text-xs">
@@ -1212,7 +1133,7 @@ export function AdminDashboard() {
                   type="submit"
                   className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl shadow-md"
                 >
-                  {editingTool ? "Update Tool" : "Save Tool to Neon DB"}
+                  {editingTool ? "Update Tool" : "Save Tool"}
                 </Button>
               </div>
             </form>

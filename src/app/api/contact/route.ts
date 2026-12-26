@@ -1,55 +1,28 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { emailSchema, parseBody, rateLimit, serverError, textSchema } from "@/lib/api";
 import { db } from "@/lib/db";
 
-export async function GET() {
-  try {
-    const messages = await db.contactMessage.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    });
-    return NextResponse.json({ success: true, messages });
-  } catch (error: unknown) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to fetch messages" },
-      { status: 500 }
-    );
-  }
-}
+const schema = z.object({
+  name: textSchema(80),
+  email: emailSchema,
+  subject: z.string().trim().max(150).optional(),
+  message: textSchema(5000, 5),
+});
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "contact", 5, 10 * 60_000);
+  if (limited) return limited;
+
+  const { data, error } = await parseBody(req, schema);
+  if (error) return error;
+
   try {
-    const body = await req.json();
-    const { name, email, subject, message } = body;
-
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: "Name, email and message are required" }, { status: 400 });
-    }
-
-    const savedMessage = await db.contactMessage.create({
-      data: {
-        name,
-        email,
-        subject: subject || "General Inquiry",
-        message,
-        status: "NEW",
-      },
+    await db.contactMessage.create({
+      data: { ...data, subject: data.subject || "General Inquiry", status: "NEW" },
     });
-
-    await db.neonSyncLog.create({
-      data: {
-        event: "CONTACT_MESSAGE_RECEIVED",
-        status: "SUCCESS",
-        details: `Message from ${name} (${email}): ${subject || "General"}`,
-        recordCount: 1,
-      },
-    });
-
-    return NextResponse.json({ success: true, message: savedMessage });
-  } catch (error: unknown) {
-    console.error("Error saving contact message in Neon:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to save message" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    return serverError("contact", err, "Failed to send your message.");
   }
 }

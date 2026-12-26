@@ -1,29 +1,34 @@
 import crypto from "crypto";
 
-/**
- * Hashes a plaintext password with a random salt using PBKDF2.
- */
-export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto
-    .pbkdf2Sync(password, salt, 10000, 64, "sha512")
-    .toString("hex");
-  return `${salt}:${hash}`;
+const ITERATIONS = 210_000;
+// Hashes created before the iteration count was stored in the string.
+const LEGACY_ITERATIONS = 10_000;
+
+function derive(password: string, salt: string, iterations: number): Buffer {
+  return crypto.pbkdf2Sync(password, salt, iterations, 64, "sha512");
 }
 
 /**
- * Verifies a plaintext password against a stored salt:hash string.
+ * Hashes a plaintext password with a random salt using PBKDF2.
+ * Format: iterations:salt:hash
+ */
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  return `${ITERATIONS}:${salt}:${derive(password, salt, ITERATIONS).toString("hex")}`;
+}
+
+/**
+ * Verifies a plaintext password against a stored hash (current or legacy salt:hash).
  */
 export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!storedHash || !storedHash.includes(":")) return false;
-  const [salt, originalHash] = storedHash.split(":");
-  const hash = crypto
-    .pbkdf2Sync(password, salt, 10000, 64, "sha512")
-    .toString("hex");
-  return crypto.timingSafeEqual(
-    Buffer.from(hash, "hex"),
-    Buffer.from(originalHash, "hex")
-  );
+  const parts = storedHash?.split(":") ?? [];
+  const [iterations, salt, hash] =
+    parts.length === 3 ? [Number(parts[0]), parts[1], parts[2]] : [LEGACY_ITERATIONS, parts[0], parts[1]];
+  if (!salt || !hash || !Number.isInteger(iterations)) return false;
+
+  const expected = Buffer.from(hash, "hex");
+  const actual = derive(password, salt, iterations);
+  return expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
 }
 
 /**

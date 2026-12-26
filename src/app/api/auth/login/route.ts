@@ -1,95 +1,48 @@
 import { NextResponse } from "next/server";
-import { findUserByEmail, createUser } from "@/lib/user-store";
-import { verifyPassword } from "@/lib/auth-utils";
+import { z } from "zod";
+import { emailSchema, fail, parseBody, rateLimit, serverError } from "@/lib/api";
+import { generateAvatar, verifyPassword } from "@/lib/auth-utils";
+import { adminEmail, safeEqual, setSession } from "@/lib/session";
+import { findUserByEmail, toPublicUser } from "@/lib/user-store";
+
+const schema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Password is required.").max(200),
+});
+
+const INVALID = "Invalid email or password. Please try again.";
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "login", 10, 10 * 60_000);
+  if (limited) return limited;
+
+  const { data, error } = await parseBody(req, schema);
+  if (error) return error;
+  const { email, password } = data;
+
   try {
-    const body = await req.json();
-    const { email, password } = body;
-
-    if (!email || !password) {
-      return NextResponse.json(
-        { success: false, error: "Email and password are required." },
-        { status: 400 }
-      );
+    // The administrator signs in against environment variables only.
+    if (email === adminEmail()) {
+      if (!safeEqual(password, process.env.ADMIN_PASSWORD!)) return fail(INVALID, 401);
+      const user = {
+        id: "admin",
+        email,
+        name: "Administrator",
+        role: "ADMIN" as const,
+        avatar: generateAvatar("admin"),
+        createdAt: new Date(0).toISOString(),
+      };
+      await setSession({ uid: user.id, email, role: "ADMIN" });
+      return NextResponse.json({ success: true, message: "Welcome back, Administrator!", user });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    const record = await findUserByEmail(email);
+    if (!record?.password || !verifyPassword(password, record.password)) return fail(INVALID, 401);
 
-    // Query user from user store (DB or local JSON fallback)
-    let user = await findUserByEmail(cleanEmail);
-
-    // Auto-create demo accounts on the fly if needed
-    if (!user && (cleanEmail === "admin@toolsgrove.com" || cleanEmail.includes("admin"))) {
-      user = await createUser({
-        email: cleanEmail,
-        name: "ToolsGrove Admin",
-        role: "ADMIN",
-        password,
-        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=admin",
-      });
-    } else if (!user && (cleanEmail === "user@toolsgrove.com" || cleanEmail === "demo.user@example.com")) {
-      user = await createUser({
-        email: cleanEmail,
-        name: "ToolsGrove User",
-        role: "USER",
-        password,
-        avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=user1",
-      });
-    }
-
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Invalid email or password. Please try again." },
-        { status: 401 }
-      );
-    }
-
-    // Verify password: Demo users accept password123 or length >= 6, custom users verify hashed password
-    let isValid = false;
-    const isDemoAccount =
-      cleanEmail === "admin@toolsgrove.com" ||
-      cleanEmail === "user@toolsgrove.com" ||
-      cleanEmail === "demo.user@example.com";
-
-    if (isDemoAccount && (password === "password123" || password.length >= 6)) {
-      isValid = true;
-    } else if (!user.password) {
-      isValid = password.length >= 6;
-    } else {
-      isValid = verifyPassword(password, user.password);
-    }
-
-    if (!isValid) {
-      return NextResponse.json(
-        { success: false, error: "Invalid email or password. Please try again." },
-        { status: 401 }
-      );
-    }
-
-    // Return safe user object
-    const safeUser = {
-      id: user.id,
-      email: user.email,
-      name: user.name || user.email.split("@")[0],
-      role: user.role || "USER",
-      avatar: user.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(user.email)}`,
-      createdAt: user.createdAt,
-    };
-
-    return NextResponse.json({
-      success: true,
-      message: `Welcome back, ${safeUser.name}!`,
-      user: safeUser,
-    });
-  } catch (error: unknown) {
-    console.error("Login Error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to sign in.",
-      },
-      { status: 500 }
-    );
+    const user = toPublicUser(record);
+    await setSession({ uid: record.id, email: record.email, role: "USER" });
+    return NextResponse.json({ success: true, message: `Welcome back, ${user.name}!`, user });
+  } catch (err) {
+    return serverError("login", err, "Failed to sign in.");
   }
 }

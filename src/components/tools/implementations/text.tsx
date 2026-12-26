@@ -3255,6 +3255,79 @@ export const passwordGenerator = () => {
 };
 
 // ===========================================================================
+// passwordStrength
+// ===========================================================================
+const COMMON_PASSWORDS = /^(password|passw0rd|qwerty|letmein|welcome|admin|iloveyou|abc123|123456)/i;
+
+export const passwordStrength = () => {
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+
+  const pool =
+    (/[a-z]/.test(password) ? 26 : 0) +
+    (/[A-Z]/.test(password) ? 26 : 0) +
+    (/\d/.test(password) ? 10 : 0) +
+    (/[^a-zA-Z0-9]/.test(password) ? 33 : 0);
+  const predictable = COMMON_PASSWORDS.test(password) || /^(.)\1+$/.test(password);
+  const bits = password ? Math.round(predictable ? 10 : password.length * Math.log2(pool)) : 0;
+  const level =
+    bits >= 80 ? { label: "Strong", color: "bg-emerald-600" }
+    : bits >= 60 ? { label: "Good", color: "bg-lime-500" }
+    : bits >= 40 ? { label: "Fair", color: "bg-amber-500" }
+    : { label: "Weak", color: "bg-red-500" };
+  const checks = [
+    { label: "At least 12 characters", ok: password.length >= 12 },
+    { label: "Upper and lowercase letters", ok: /[a-z]/.test(password) && /[A-Z]/.test(password) },
+    { label: "A number", ok: /\d/.test(password) },
+    { label: "A symbol", ok: /[^a-zA-Z0-9]/.test(password) },
+    { label: "Not a common or repeated pattern", ok: password.length > 0 && !predictable },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <ToolField label="Password to check" hint="Checked in your browser. It is never sent anywhere.">
+        <div className="flex gap-2">
+          <Input
+            type={visible ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="off"
+            className="font-mono"
+          />
+          <Button variant="outline" onClick={() => setVisible(!visible)}>
+            {visible ? "Hide" : "Show"}
+          </Button>
+        </div>
+      </ToolField>
+      <Card className={cn(cardClass, "space-y-3")}>
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-semibold text-slate-700 dark:text-slate-300">{password ? level.label : "—"}</span>
+          <span className="tabular-nums text-slate-500">about {bits} bits</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div className={cn("h-full transition-all", level.color)} style={{ width: `${Math.min(100, bits)}%` }} />
+        </div>
+        <ul className="space-y-1.5">
+          {checks.map((check) => (
+            <li
+              key={check.label}
+              className={cn(
+                "flex items-center gap-2 text-sm",
+                check.ok ? "text-slate-700 dark:text-slate-300" : "text-slate-400"
+              )}
+            >
+              <span className={cn("h-1.5 w-1.5 rounded-full", check.ok ? "bg-emerald-600" : "bg-slate-300 dark:bg-slate-700")} />
+              {check.label}
+              <span className="sr-only">{check.ok ? "(met)" : "(not met)"}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
+  );
+};
+
+// ===========================================================================
 // 31. slugGenerator
 // ===========================================================================
 const STOP_WORDS_SLUG = new Set([

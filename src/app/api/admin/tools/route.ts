@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
+import { requireAdmin, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
 
 export async function GET(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "20", 10);
+    const page = Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "20", 10) || 20, 1), 100);
     const search = searchParams.get("search") || "";
     const categoryId = searchParams.get("category") || "";
 
@@ -43,14 +47,14 @@ export async function GET(req: Request) {
       },
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch tools" },
-      { status: 500 }
-    );
+    return serverError("admin/tools", error, "Failed to fetch tools.");
   }
 }
 
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const body = await req.json();
     const { id, name, slug, description, longDescription, categoryId, tags, popular, trending } = body;
@@ -85,25 +89,25 @@ export async function POST(req: Request) {
         tags: Array.isArray(tags) ? tags : [],
         popular: Boolean(popular),
         trending: Boolean(trending),
-        rating: 4.9,
+        rating: 0,
       },
       include: { category: true },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Tool added successfully to Neon Database!",
+      message: "Tool added successfully!",
       tool: newTool,
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create tool" },
-      { status: 500 }
-    );
+    return serverError("admin/tools", error, "Failed to create tool.");
   }
 }
 
 export async function PUT(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const body = await req.json();
     const { id, name, description, longDescription, categoryId, tags, popular, trending, rating } = body;
@@ -133,14 +137,14 @@ export async function PUT(req: Request) {
       tool: updated,
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update tool" },
-      { status: 500 }
-    );
+    return serverError("admin/tools", error, "Failed to update tool.");
   }
 }
 
 export async function DELETE(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -155,12 +159,9 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Tool deleted successfully from Neon Database.",
+      message: "Tool deleted successfully.",
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete tool" },
-      { status: 500 }
-    );
+    return serverError("admin/tools", error, "Failed to delete tool.");
   }
 }

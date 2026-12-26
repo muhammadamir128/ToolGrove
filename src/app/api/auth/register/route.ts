@@ -1,68 +1,35 @@
 import { NextResponse } from "next/server";
-import { findUserByEmail, createUser } from "@/lib/user-store";
+import { z } from "zod";
+import { emailSchema, fail, parseBody, rateLimit, serverError } from "@/lib/api";
+import { adminEmail, setSession } from "@/lib/session";
+import { createUser, findUserByEmail, toPublicUser } from "@/lib/user-store";
+
+const schema = z.object({
+  name: z.string().trim().max(80).optional(),
+  email: emailSchema,
+  password: z.string().min(8, "Password must be at least 8 characters long.").max(200),
+});
+
+const TAKEN = "An account with this email already exists. Please sign in.";
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "register", 5, 60 * 60_000);
+  if (limited) return limited;
+
+  const { data, error } = await parseBody(req, schema);
+  if (error) return error;
+
   try {
-    const body = await req.json();
-    const { name, email, password } = body;
+    if (data.email === adminEmail() || (await findUserByEmail(data.email))) return fail(TAKEN, 409);
 
-    // Validation
-    if (!email || !email.includes("@")) {
-      return NextResponse.json(
-        { success: false, error: "Please provide a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    if (!password || password.length < 6) {
-      return NextResponse.json(
-        { success: false, error: "Password must be at least 6 characters long." },
-        { status: 400 }
-      );
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = (name || cleanEmail.split("@")[0]).trim();
-
-    // Check if user already exists
-    const existing = await findUserByEmail(cleanEmail);
-    if (existing) {
-      return NextResponse.json(
-        { success: false, error: "An account with this email already exists. Please sign in." },
-        { status: 409 }
-      );
-    }
-
-    // Create new user (automatically handles DB or local JSON storage)
-    const newUser = await createUser({
-      name: cleanName,
-      email: cleanEmail,
-      password,
-      role: "USER",
-    });
-
-    const safeUser = {
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      role: newUser.role,
-      avatar: newUser.avatar,
-      createdAt: newUser.createdAt,
-    };
-
+    const record = await createUser(data);
+    await setSession({ uid: record.id, email: record.email, role: "USER" });
     return NextResponse.json({
       success: true,
       message: "Account created successfully!",
-      user: safeUser,
+      user: toPublicUser(record),
     });
-  } catch (error: unknown) {
-    console.error("Register Error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to register account.",
-      },
-      { status: 500 }
-    );
+  } catch (err) {
+    return serverError("register", err, "Failed to register account.");
   }
 }

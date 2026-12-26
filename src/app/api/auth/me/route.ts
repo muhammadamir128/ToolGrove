@@ -1,35 +1,32 @@
 import { NextResponse } from "next/server";
-import { findUserByEmail } from "@/lib/user-store";
+import { getSession } from "@/lib/session";
+import { generateAvatar } from "@/lib/auth-utils";
+import { findUserByEmail, toPublicUser } from "@/lib/user-store";
 
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const email = searchParams.get("email");
+const signedOut = () => NextResponse.json({ authenticated: false, user: null });
 
-    if (!email) {
-      return NextResponse.json({ authenticated: false, user: null });
-    }
+export async function GET() {
+  const session = await getSession();
+  if (!session) return signedOut();
 
-    const user = await findUserByEmail(email.trim().toLowerCase());
-
-    if (!user) {
-      return NextResponse.json({ authenticated: false, user: null });
-    }
-
-    const safeUser = {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      avatar: user.avatar,
-      createdAt: user.createdAt,
-    };
-
-    return NextResponse.json({ authenticated: true, user: safeUser });
-  } catch (error: unknown) {
+  if (session.role === "ADMIN") {
     return NextResponse.json({
-      authenticated: false,
-      error: error instanceof Error ? error.message : "Failed to fetch user session",
+      authenticated: true,
+      user: {
+        id: session.uid,
+        email: session.email,
+        name: "Administrator",
+        role: "ADMIN",
+        avatar: generateAvatar("admin"),
+      },
     });
+  }
+
+  try {
+    const record = await findUserByEmail(session.email);
+    return record ? NextResponse.json({ authenticated: true, user: toPublicUser(record) }) : signedOut();
+  } catch (error) {
+    console.error("[api] me:", error);
+    return signedOut();
   }
 }

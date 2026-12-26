@@ -1,26 +1,30 @@
 import { NextResponse } from "next/server";
+import { requireAdmin, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const messages = await db.contactMessage.findMany({
       orderBy: { createdAt: "desc" },
     });
     return NextResponse.json({ success: true, messages });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch messages" },
-      { status: 500 }
-    );
+    return serverError("admin/messages", error, "Failed to fetch messages.");
   }
 }
 
 export async function PUT(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const body = await req.json();
     const { id, status } = body;
 
-    if (!id || !status) {
+    if (!id || !["NEW", "READ", "RESOLVED", "REPLIED", "ARCHIVED"].includes(status)) {
       return NextResponse.json({ success: false, error: "ID and status are required." }, { status: 400 });
     }
 
@@ -35,14 +39,14 @@ export async function PUT(req: Request) {
       contactMessage: updated,
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update message" },
-      { status: 500 }
-    );
+    return serverError("admin/messages", error, "Failed to update message.");
   }
 }
 
 export async function DELETE(req: Request) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -58,9 +62,6 @@ export async function DELETE(req: Request) {
       message: "Message deleted successfully.",
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete message" },
-      { status: 500 }
-    );
+    return serverError("admin/messages", error, "Failed to delete message.");
   }
 }

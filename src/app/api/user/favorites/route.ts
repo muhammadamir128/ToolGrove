@@ -1,80 +1,51 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { fail, parseBody, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/session";
 
-export async function GET(req: Request) {
+const schema = z.object({ favorites: z.array(z.string().max(120)).max(500) });
+
+// Favorites are stored as one row per user in the sync log table.
+const eventFor = (uid: string) => `FAVORITES_SYNC_${uid}`;
+
+export async function GET() {
+  const session = await getSession();
+  if (!session) return fail("Please sign in.", 401);
+
   try {
-    const { searchParams } = new URL(req.url);
-    const email = searchParams.get("email");
-
-    if (!email) {
-      return NextResponse.json({ success: false, error: "Email required" }, { status: 400 });
-    }
-
-    // Check if user exists
-    const user = await db.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
-    });
-
-    if (!user) {
-      return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
-    }
-
-    // Retrieve user sync log for favorites or favorites record
-    const syncLog = await db.neonSyncLog.findFirst({
-      where: { event: `FAVORITES_SYNC_${user.id}` },
+    const record = await db.neonSyncLog.findFirst({
+      where: { event: eventFor(session.uid) },
       orderBy: { executedAt: "desc" },
     });
-
-    const favorites = syncLog?.details ? JSON.parse(syncLog.details) : [];
-
-    return NextResponse.json({
-      success: true,
-      favorites,
-    });
-  } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch favorites" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true, favorites: record?.details ? JSON.parse(record.details) : [] });
+  } catch (err) {
+    return serverError("favorites:get", err, "Failed to fetch favorites.");
   }
 }
 
 export async function POST(req: Request) {
+  const session = await getSession();
+  if (!session) return fail("Please sign in.", 401);
+
+  const { data, error } = await parseBody(req, schema);
+  if (error) return error;
+
   try {
-    const body = await req.json();
-    const { email, favorites } = body;
-
-    if (!email || !Array.isArray(favorites)) {
-      return NextResponse.json({ success: false, error: "Email and favorites array required" }, { status: 400 });
-    }
-
-    const user = await db.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
-    });
-
-    if (!user) {
-      return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
-    }
-
-    // Save/update sync log record in Neon DB
-    await db.neonSyncLog.create({
-      data: {
-        event: `FAVORITES_SYNC_${user.id}`,
-        status: "SUCCESS",
-        details: JSON.stringify(favorites),
-        recordCount: favorites.length,
-      },
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Cloud favorites synchronized with Neon PostgreSQL!",
-      count: favorites.length,
-    });
-  } catch (error: unknown) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to sync favorites" },
-      { status: 500 }
-    );
+    const event = eventFor(session.uid);
+    await db.$transaction([
+      db.neonSyncLog.deleteMany({ where: { event } }),
+      db.neonSyncLog.create({
+        data: {
+          event,
+          status: "SUCCESS",
+          details: JSON.stringify(data.favorites),
+          recordCount: data.favorites.length,
+        },
+      }),
+    ]);
+    return NextResponse.json({ success: true, count: data.favorites.length });
+  } catch (err) {
+    return serverError("favorites:save", err, "Failed to sync favorites.");
   }
 }
