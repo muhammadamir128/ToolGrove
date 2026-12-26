@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Home, Search, ArrowLeft, Compass } from "lucide-react";
+import { Home, Search, Compass } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { categoryPath } from "@/lib/routes";
 import { Button } from "@/components/ui/button";

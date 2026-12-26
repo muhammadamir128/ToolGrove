@@ -24,7 +24,7 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const { id, status } = body;
 
-    if (!id || !["NEW", "READ", "RESOLVED", "REPLIED", "ARCHIVED"].includes(status)) {
+    if (!id || !["NEW", "READ", "IN_PROGRESS", "RESOLVED", "REPLIED", "ARCHIVED"].includes(status)) {
       return NextResponse.json({ success: false, error: "ID and status are required." }, { status: 400 });
     }
 

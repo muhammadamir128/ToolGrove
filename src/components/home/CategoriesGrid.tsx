@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import {
   Calculator, FileText, Repeat, Type, Globe, Code2, DollarSign,
   HeartPulse, GraduationCap, Sparkles, Clock, Image as ImageIcon,
-  ShieldCheck, BarChart3, Wrench, ArrowRight, ChevronRight,
+  ShieldCheck, BarChart3, Wrench, ChevronRight,
 } from "lucide-react";
 import { categories, getToolsByCategory } from "@/lib/tools-data";
 import { useStore } from "@/lib/store";

@@ -3,8 +3,8 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search, ArrowRight, CornerDownLeft, Clock, Heart, Home,
-  X, Hash, FileText, Calculator, Repeat, Type, Globe, Code2,
+  Search, CornerDownLeft, Clock, Heart, Home,
+  X, FileText, Calculator, Repeat, Type, Globe, Code2,
   DollarSign, HeartPulse, GraduationCap, Sparkles, Clock as ClockIcon,
   Image as ImageIcon, ShieldCheck, BarChart3, Wrench, Grid3x3,
   History, TrendingUp, BookOpen, GitCompare, Mail, Database,
@@ -224,7 +224,7 @@ export function CommandPalette() {
       });
 
     return items;
-  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openCategory, openTool, favorites, recentTools]);
+  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, openCategory, openTool, favorites, recentTools]);
 
   // Filter items by query (simple fuzzy match)
   const filtered = useMemo(() => {

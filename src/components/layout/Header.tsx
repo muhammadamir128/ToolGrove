@@ -35,7 +35,6 @@ import {
   LogIn,
   LogOut,
   UserPlus,
-  Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,7 +42,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -160,7 +158,7 @@ export function Header() {
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 xl:gap-1.5 lg:flex">
+          <nav className="hidden items-center gap-1 whitespace-nowrap xl:gap-1.5 lg:flex">
             <button
               onClick={goHome}
               className={cn(
@@ -255,28 +253,28 @@ export function Header() {
             {/* Quick Categories */}
             <button
               onClick={() => openCategory("calculators")}
-              className="hidden 2xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="hidden min-[1720px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Calculator className="h-4 w-4 text-emerald-600" />
               Calculators
             </button>
             <button
               onClick={() => openCategory("pdf-tools")}
-              className="hidden xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="hidden min-[1440px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <FileText className="h-4 w-4 text-rose-500" />
               PDF Tools
             </button>
             <button
               onClick={() => openCategory("developer-tools")}
-              className="hidden 2xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="hidden min-[1720px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Code2 className="h-4 w-4 text-indigo-500" />
               Developer
             </button>
             <button
               onClick={() => openCategory("text-tools")}
-              className="hidden xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="hidden min-[1440px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <PenTool className="h-4 w-4 text-teal-500" />
               Text Tools
@@ -306,9 +304,10 @@ export function Header() {
                     ? "bg-amber-500 text-white shadow-md"
                     : "text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800"
                 )}
+                aria-label="Admin Panel"
               >
                 <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                Admin Panel
+                <span className="hidden xl:inline">Admin Panel</span>
               </button>
             )}
           </nav>
@@ -323,8 +322,8 @@ export function Header() {
               title="Search tools (Ctrl+K)"
             >
               <Search className="h-4 w-4 text-slate-400" />
-              <span className="hidden sm:inline font-medium">Search tools...</span>
-              <kbd className="hidden md:inline rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+              <span className="hidden md:inline lg:hidden xl:inline whitespace-nowrap font-medium">Search tools...</span>
+              <kbd className="hidden xl:inline rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">
                 ⌘K
               </kbd>
             </button>
@@ -334,7 +333,7 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openFavorites}
-              className="relative rounded-full text-slate-700 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30 h-9 w-9"
+              className="relative hidden sm:inline-flex rounded-full text-slate-700 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30 h-9 w-9"
               aria-label="View favorites"
               title="Favorites"
             >
@@ -351,7 +350,7 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openRecent}
-              className="relative rounded-full text-slate-700 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/50 h-9 w-9"
+              className="relative hidden sm:inline-flex rounded-full text-slate-700 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/50 h-9 w-9"
               aria-label="View recently used"
               title="Recently Used"
             >
@@ -370,13 +369,13 @@ export function Header() {
             {mounted && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-50/70 p-1 pl-1 pr-2.5 text-xs font-semibold text-slate-800 hover:bg-emerald-100/80 transition-all dark:bg-emerald-950/40 dark:text-slate-200 dark:border-emerald-800">
+                  <button className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-50/70 p-1 pl-1 pr-2.5 text-xs font-semibold text-slate-800 hover:bg-emerald-100/80 transition-all dark:bg-emerald-950/40 dark:text-slate-200 dark:border-emerald-800">
                     <img
                       src={user.avatar}
                       alt={user.name}
                       className="h-7 w-7 rounded-full bg-white object-cover shadow-xs dark:bg-slate-900"
                     />
-                    <span className="hidden sm:inline max-w-[100px] truncate">{user.name}</span>
+                    <span className="hidden md:inline lg:hidden xl:inline max-w-[100px] truncate">{user.name}</span>
                     <ChevronDown className="h-3 w-3 text-slate-400" />
                   </button>
                 </DropdownMenuTrigger>
@@ -403,7 +402,7 @@ export function Header() {
                       className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer bg-amber-50/80 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 font-bold mb-1 border border-amber-200 dark:border-amber-800"
                     >
                       <ShieldCheck className="h-4 w-4 text-amber-600" />
-                      <span>👑 Admin Dashboard</span>
+                      <span>Admin Dashboard</span>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
@@ -438,12 +437,12 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="hidden sm:flex items-center gap-1.5">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => openAuthModal("login")}
-                  className="hidden sm:inline-flex h-9 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="h-9 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <LogIn className="mr-1.5 h-3.5 w-3.5" />
                   Sign In
@@ -462,7 +461,7 @@ export function Header() {
             {/* Mobile menu trigger */}
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9">
+                <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
@@ -483,7 +482,14 @@ export function Header() {
                 <div className="mt-4 mb-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                   {mounted && user ? (
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        onClick={() => {
+                          setMobileOpen(false);
+                          openProfileModal();
+                        }}
+                        className="flex items-center gap-3 min-w-0 text-left"
+                        title="My Profile"
+                      >
                         <img
                           src={user.avatar}
                           alt={user.name}
@@ -493,7 +499,7 @@ export function Header() {
                           <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{user.name}</span>
                           <span className="text-[11px] text-slate-500 truncate">{user.email}</span>
                         </div>
-                      </div>
+                      </button>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -542,7 +548,7 @@ export function Header() {
                       onClick={() => { openAdmin(); setMobileOpen(false); }}
                       className="flex items-center gap-3 rounded-xl bg-amber-500/15 border border-amber-300/60 px-3.5 py-2.5 text-sm font-bold text-amber-800 dark:text-amber-300 dark:bg-amber-950/40"
                     >
-                      <ShieldCheck className="h-4 w-4 text-amber-600" /> 👑 Admin Control Panel
+                      <ShieldCheck className="h-4 w-4 text-amber-600" /> Admin Control Panel
                     </button>
                   )}
 
@@ -558,6 +564,20 @@ export function Header() {
                     className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
                   >
                     <Newspaper className="h-4 w-4 text-blue-500" /> Blog & Guides
+                  </button>
+
+                  <button
+                    onClick={() => { openFavorites(); setMobileOpen(false); }}
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    <Heart className="h-4 w-4 text-rose-500" /> Favorites{mounted && favorites.length > 0 ? ` (${favorites.length})` : ""}
+                  </button>
+
+                  <button
+                    onClick={() => { openRecent(); setMobileOpen(false); }}
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    <History className="h-4 w-4 text-teal-600" /> Recently Used
                   </button>
 
                   <div className="mt-4 border-t pt-4">

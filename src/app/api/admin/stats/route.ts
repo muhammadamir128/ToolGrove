@@ -18,6 +18,7 @@ export async function GET() {
       recentUsers,
       recentMessages,
       recentLogs,
+      ratings,
     ] = await Promise.all([
       db.tool.count(),
       db.category.count(),
@@ -38,6 +39,7 @@ export async function GET() {
         take: 6,
         orderBy: { executedAt: "desc" },
       }),
+      db.review.aggregate({ _avg: { rating: true } }),
     ]);
 
     const newMessagesCount = await db.contactMessage.count({
@@ -55,6 +57,7 @@ export async function GET() {
           newMessages: newMessagesCount,
           reviews: totalReviews,
           blogs: totalBlogs,
+          avgRating: ratings._avg.rating,
         },
         recentUsers,
         recentMessages,

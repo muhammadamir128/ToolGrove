@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { totalToolCount } from "@/lib/tools-data";
-import { cn } from "@/lib/utils";
 import { AnimatedCounter } from "@/components/common/AnimatedCounter";
 
 const heroTags = [
@@ -110,7 +109,7 @@ export function Hero() {
 
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/80 px-4 py-1.5 text-sm font-semibold text-teal-700 shadow-sm backdrop-blur dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
               <Zap className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              100% Free Forever • Instant Access ⚡
+              100% Free Forever • Instant Access
             </div>
           </motion.div>
 

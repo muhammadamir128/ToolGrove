@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  ShieldAlert,
   ShieldCheck,
   LayoutDashboard,
   Wrench,
@@ -15,20 +14,11 @@ import {
   Plus,
   Trash2,
   Edit3,
-  CheckCircle2,
   RefreshCw,
-  ExternalLink,
   Lock,
   ArrowLeft,
-  Sparkles,
-  Zap,
-  TrendingUp,
   FolderTree,
-  Mail,
-  Clock,
-  Eye,
   X,
-  SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -47,6 +37,7 @@ export function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [statsError, setStatsError] = useState("");
 
   // Tools state
   const [toolsList, setToolsList] = useState<any[]>([]);
@@ -79,9 +70,14 @@ export function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setStats(data.data);
+        setStatsError("");
+      } else {
+        setStats(null);
+        setStatsError(data.error || "Failed to load admin stats.");
       }
     } catch {
-      // ignore
+      setStats(null);
+      setStatsError("Could not reach the server.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -99,6 +95,8 @@ export function AdminDashboard() {
         setToolsPage(data.pagination.page);
         setToolsTotalPages(data.pagination.totalPages);
         setToolsTotal(data.pagination.total);
+      } else {
+        toast.error(data.error || "Failed to load tools");
       }
     } catch {
       toast.error("Failed to load tools");
@@ -115,6 +113,8 @@ export function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setUsersList(data.users);
+      } else {
+        toast.error(data.error || "Failed to load users");
       }
     } catch {
       toast.error("Failed to load users");
@@ -131,6 +131,8 @@ export function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setMessagesList(data.messages);
+      } else {
+        toast.error(data.error || "Failed to load messages");
       }
     } catch {
       toast.error("Failed to load messages");
@@ -147,6 +149,8 @@ export function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setReviewsList(data.reviews);
+      } else {
+        toast.error(data.error || "Failed to load reviews");
       }
     } catch {
       toast.error("Failed to load reviews");
@@ -232,6 +236,8 @@ export function AdminDashboard() {
       if (data.success) {
         toast.success(`Updated ${tool.name} ${field} status`);
         fetchTools(toolsPage, toolsSearch, toolsCategory);
+      } else {
+        toast.error(data.error || "Failed to toggle badge");
       }
     } catch {
       toast.error("Failed to toggle badge");
@@ -248,6 +254,8 @@ export function AdminDashboard() {
         toast.success("User deleted");
         fetchUsers(usersSearch);
         fetchStats();
+      } else {
+        toast.error(data.error || "Failed to delete user");
       }
     } catch {
       toast.error("Failed to delete user");
@@ -267,6 +275,8 @@ export function AdminDashboard() {
         toast.success(`Status updated to ${status}`);
         fetchMessages();
         fetchStats();
+      } else {
+        toast.error(data.error || "Failed to update status");
       }
     } catch {
       toast.error("Failed to update status");
@@ -282,6 +292,8 @@ export function AdminDashboard() {
         toast.success("Message removed");
         fetchMessages();
         fetchStats();
+      } else {
+        toast.error(data.error || "Failed to delete message");
       }
     } catch {
       toast.error("Failed to delete message");
@@ -381,7 +393,7 @@ export function AdminDashboard() {
               )}
             >
               <Wrench className="h-3.5 w-3.5 text-teal-600" />
-              Tools ({stats?.counts?.tools ?? 0})
+              Tools {stats ? `(${stats.counts.tools})` : ""}
             </button>
             <button
               onClick={() => setActiveTab("users")}
@@ -393,7 +405,7 @@ export function AdminDashboard() {
               )}
             >
               <Users className="h-3.5 w-3.5 text-blue-600" />
-              Users ({stats?.counts?.users || 0})
+              Users {stats ? `(${stats.counts.users})` : ""}
             </button>
             <button
               onClick={() => setActiveTab("messages")}
@@ -441,6 +453,12 @@ export function AdminDashboard() {
         {/* TAB 1: OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-8">
+            {statsError && (
+              <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+                <strong>Dashboard data is unavailable.</strong> {statsError}
+              </div>
+            )}
+
             {/* KPI Metric Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -451,7 +469,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.tools ?? 0}
+                  {stats?.counts?.tools ?? "—"}
                 </div>
                 <p className="mt-1 text-[11px] text-emerald-600 font-medium">In the database</p>
               </div>
@@ -464,7 +482,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.categories ?? 0}
+                  {stats?.counts?.categories ?? "—"}
                 </div>
                 <p className="mt-1 text-[11px] text-teal-600 font-medium">In the database</p>
               </div>
@@ -477,7 +495,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.users ?? 0}
+                  {stats?.counts?.users ?? "—"}
                 </div>
                 <p className="mt-1 text-[11px] text-blue-600 font-medium">In the database</p>
               </div>
@@ -490,7 +508,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.messages || "0"}
+                  {stats?.counts?.messages ?? "—"}
                 </div>
                 <p className="mt-1 text-[11px] text-amber-600 font-medium">
                   {stats?.counts?.newMessages || 0} unread
@@ -505,9 +523,11 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                  {stats?.counts?.reviews || "10"}
+                  {stats?.counts?.reviews ?? "—"}
                 </div>
-                <p className="mt-1 text-[11px] text-yellow-600 font-medium">Avg Rating: 4.9★</p>
+                <p className="mt-1 text-[11px] text-yellow-600 font-medium">
+                  {stats?.counts?.avgRating ? `Avg rating: ${stats.counts.avgRating.toFixed(1)}★` : "No ratings yet"}
+                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -517,9 +537,15 @@ export function AdminDashboard() {
                     <Database className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="mt-3 text-xl font-bold text-emerald-600 flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  ONLINE
+                <div className={cn(
+                  "mt-3 text-xl font-bold flex items-center gap-1.5",
+                  stats ? "text-emerald-600" : statsError ? "text-rose-600" : "text-slate-400"
+                )}>
+                  <span className={cn(
+                    "h-2.5 w-2.5 rounded-full",
+                    stats ? "bg-emerald-500 animate-pulse" : statsError ? "bg-rose-500" : "bg-slate-300"
+                  )} />
+                  {stats ? "ONLINE" : statsError ? "OFFLINE" : "CHECKING"}
                 </div>
                 <p className="mt-1 text-[11px] text-slate-500 truncate">PostgreSQL</p>
               </div>
@@ -975,9 +1001,11 @@ export function AdminDashboard() {
                           size="icon"
                           onClick={async () => {
                             if (!confirm("Delete review?")) return;
-                            await fetch(`/api/admin/reviews?id=${r.id}`, { method: "DELETE" });
-                            toast.success("Review deleted");
+                            const res = await fetch(`/api/admin/reviews?id=${r.id}`, { method: "DELETE" });
+                            if (res.ok) toast.success("Review deleted");
+                            else toast.error("Failed to delete review");
                             fetchReviews();
+                            fetchStats();
                           }}
                           className="h-7 w-7 text-rose-500"
                         >

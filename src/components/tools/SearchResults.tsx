@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import { Search, ArrowLeft, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { searchTools, categories } from "@/lib/tools-data";

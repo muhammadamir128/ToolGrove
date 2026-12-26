@@ -20,7 +20,6 @@ import { SocialShare } from "./SocialShare";
 import { ToolExportBar } from "./ToolExportBar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Calculator, FileText, Repeat, Type, Globe, Code2, DollarSign,
@@ -139,6 +138,8 @@ export function ToolRunner({ toolId }: { toolId: string }) {
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-6"
             >
               <div id="tool-runner-content">
+                {/* A lookup of components built once at module load, not a new one per render. */}
+                {/* eslint-disable-next-line react-hooks/static-components */}
                 {ToolComponent && <ToolComponent />}
               </div>
 

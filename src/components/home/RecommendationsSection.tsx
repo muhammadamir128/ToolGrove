@@ -5,7 +5,6 @@ import { Sparkles, ArrowRight, Wand2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getRecommendations } from "@/lib/recommendations";
 import { getCategoryById } from "@/lib/tools-data";
-import { ToolCard } from "@/components/tools/ToolCard";
 import { cn } from "@/lib/utils";
 
 export function RecommendationsSection() {
@@ -24,9 +23,9 @@ export function RecommendationsSection() {
         viewport={{ once: true }}
         className="mb-6"
       >
-        <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-100 to-purple-100 px-3 py-1 text-xs font-semibold text-violet-700 dark:from-violet-950/50 dark:to-purple-950/50 dark:text-violet-400">
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-100 to-teal-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:from-emerald-950/50 dark:to-teal-950/50 dark:text-emerald-400">
           <Wand2 className="h-3.5 w-3.5" />
-          AI-POWERED
+          FOR YOU
         </div>
         <div className="flex items-end justify-between">
           <div>

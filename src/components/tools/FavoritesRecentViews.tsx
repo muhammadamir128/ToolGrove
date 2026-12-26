@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowLeft, Heart, History, Trash2, Search } from "lucide-react";
+import { ArrowLeft, Heart, History, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getToolById } from "@/lib/tools-data";
 import { ToolCard } from "@/components/tools/ToolCard";

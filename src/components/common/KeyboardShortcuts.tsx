@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Search, Home, Star, History, BarChart3, BookOpen, GitCompare,
-  Sun, Moon, Keyboard, ArrowUp, CornerDownLeft, ChevronUp, ChevronDown,
+  Sun, Keyboard, CornerDownLeft, ChevronDown,
 } from "lucide-react";
 
 const shortcuts = [

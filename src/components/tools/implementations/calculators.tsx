@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   CopyButton, DownloadButton, ToolField, ToolResult,
-  OutputArea, ToolToolbar, ToolSection, InfoBanner, NumberInput,
+  ToolToolbar, ToolSection, InfoBanner, NumberInput,
 } from "./shared";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,

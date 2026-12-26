@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Share2, Twitter, Facebook, Linkedin, Link2, Mail, Check, X,
+  Share2, Twitter, Facebook, Linkedin, Link2, Mail, Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

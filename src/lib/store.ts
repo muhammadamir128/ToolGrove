@@ -136,12 +136,17 @@ export const useStore = create<AppState>((set, get) => ({
   // Runs once on the client. The session cookie, not localStorage, decides who is signed in.
   hydrate: () => {
     const saved = loadPersisted();
+    const params = new URLSearchParams(window.location.search);
     set({
       favorites: knownTools(saved.favorites),
       recentTools: knownTools(saved.recentTools),
       user: saved.user,
-      searchQuery: new URLSearchParams(window.location.search).get("q") ?? "",
+      searchQuery: params.get("q") ?? "",
     });
+    // Redirects from old ?tool= / ?category= links keep the parameter; drop it.
+    if (params.has("tool") || params.has("category")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
 
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))

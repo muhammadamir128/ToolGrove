@@ -3,20 +3,14 @@
 import { motion } from "framer-motion";
 import {
   X,
-  User,
-  Mail,
   ShieldCheck,
-  Calendar,
   Heart,
   History,
   LogOut,
-  Sparkles,
-  TreePine,
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
-import { toast } from "sonner";
 
 export function ProfileModal() {
   const { user, profileModalOpen, closeProfileModal, openSignOutModal, favorites, recentTools, openFavorites, openRecent } = useStore();

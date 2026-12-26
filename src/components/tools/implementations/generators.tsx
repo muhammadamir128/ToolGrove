@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,9 +30,6 @@ import {
   DownloadButton,
   ToolField,
   ToolResult,
-  OutputArea,
-  ToolToolbar,
-  ToolSection,
   InfoBanner,
   NumberInput,
 } from "./shared";
@@ -46,14 +43,11 @@ import {
   Dice5,
   Shuffle,
   Clock,
-  Globe,
   Zap,
   Heart,
-  Plus,
   RefreshCw,
   Flag,
   Hash,
-  Square,
   Sparkles,
   ArrowRight,
   ArrowLeftRight,
@@ -384,7 +378,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 // ==================== Tool: randomNumber ====================
-export const randomNumber = () => {
+export const RandomNumber = () => {
   const [min, setMin] = useState("1");
   const [max, setMax] = useState("100");
   const [quantity, setQuantity] = useState("5");
@@ -482,7 +476,7 @@ export const randomNumber = () => {
 };
 
 // ==================== Tool: randomName ====================
-export const randomName = () => {
+export const RandomName = () => {
   const [gender, setGender] = useState<"male" | "female" | "any">("any");
   const [quantity, setQuantity] = useState("5");
   const [results, setResults] = useState<string[]>([]);
@@ -548,7 +542,7 @@ export const randomName = () => {
 };
 
 // ==================== Tool: randomQuote ====================
-export const randomQuote = () => {
+export const RandomQuote = () => {
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * QUOTES.length));
 
   const generate = () => {
@@ -593,7 +587,7 @@ export const randomQuote = () => {
 };
 
 // ==================== Tool: randomColor ====================
-export const randomColor = () => {
+export const RandomColor = () => {
   const [quantity, setQuantity] = useState("5");
   const [format, setFormat] = useState<"hex" | "rgb" | "hsl">("hex");
   const [harmony, setHarmony] = useState<"random" | "analogous" | "complementary">("random");
@@ -697,7 +691,7 @@ export const randomColor = () => {
 };
 
 // ==================== Tool: randomIp ====================
-export const randomIp = () => {
+export const RandomIp = () => {
   const [quantity, setQuantity] = useState("5");
   const [format, setFormat] = useState<"v4" | "v4-port" | "v6">("v4");
   const [results, setResults] = useState<string[]>([]);
@@ -767,7 +761,7 @@ export const randomIp = () => {
 };
 
 // ==================== Tool: randomEmail ====================
-export const randomEmail = () => {
+export const RandomEmail = () => {
   const [quantity, setQuantity] = useState("5");
   const [domain, setDomain] = useState("");
   const [useCustom, setUseCustom] = useState(false);
@@ -838,7 +832,7 @@ export const randomEmail = () => {
 };
 
 // ==================== Tool: randomString ====================
-export const randomString = () => {
+export const RandomString = () => {
   const [length, setLength] = useState("16");
   const [quantity, setQuantity] = useState("5");
   const [opts, setOpts] = useState({ lower: true, upper: true, numbers: true, symbols: false, custom: false });
@@ -936,7 +930,7 @@ export const randomString = () => {
 };
 
 // ==================== Tool: randomUsername ====================
-export const randomUsername = () => {
+export const RandomUsername = () => {
   const [style, setStyle] = useState<"gamer" | "professional" | "social">("gamer");
   const [quantity, setQuantity] = useState("5");
   const [maxLen, setMaxLen] = useState("16");
@@ -1016,7 +1010,7 @@ export const randomUsername = () => {
 };
 
 // ==================== Tool: randomWord ====================
-export const randomWord = () => {
+export const RandomWord = () => {
   const [quantity, setQuantity] = useState("10");
   const [minLen, setMinLen] = useState("3");
   const [maxLen, setMaxLen] = useState("10");
@@ -1075,7 +1069,7 @@ export const randomWord = () => {
 };
 
 // ==================== Tool: randomMac ====================
-export const randomMac = () => {
+export const RandomMac = () => {
   const [quantity, setQuantity] = useState("5");
   const [sep, setSep] = useState<":" | "-">(":");
   const [upper, setUpper] = useState(true);
@@ -1147,7 +1141,7 @@ export const randomMac = () => {
 };
 
 // ==================== Tool: randomSentence ====================
-export const randomSentence = () => {
+export const RandomSentence = () => {
   const [quantity, setQuantity] = useState("3");
   const [minWords, setMinWords] = useState("5");
   const [maxWords, setMaxWords] = useState("12");
@@ -1210,7 +1204,7 @@ export const randomSentence = () => {
 };
 
 // ==================== Tool: currentTime ====================
-export const currentTime = () => {
+export const CurrentTime = () => {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -1286,7 +1280,7 @@ export const currentTime = () => {
 };
 
 // ==================== Tool: countdownTimer ====================
-export const countdownTimer = () => {
+export const CountdownTimer = () => {
   const [target, setTarget] = useState("");
   const [remaining, setRemaining] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
   const [totalMs, setTotalMs] = useState(0);
@@ -1382,7 +1376,7 @@ export const countdownTimer = () => {
 };
 
 // ==================== Tool: stopwatch ====================
-export const stopwatch = () => {
+export const Stopwatch = () => {
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0); // ms
   const [laps, setLaps] = useState<number[]>([]);
@@ -1468,7 +1462,7 @@ export const stopwatch = () => {
 };
 
 // ==================== Tool: timezoneConverter ====================
-export const timezoneConverter = () => {
+export const TimezoneConverter = () => {
   const [time, setTime] = useState(() => {
     const d = new Date();
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -1593,7 +1587,7 @@ export const timezoneConverter = () => {
 };
 
 // ==================== Tool: unixConverter ====================
-export const unixConverter = () => {
+export const UnixConverter = () => {
   const [unixInput, setUnixInput] = useState(() => String(Math.floor(Date.now() / 1000)));
   const [dateInput, setDateInput] = useState(() => {
     const d = new Date();
@@ -1704,7 +1698,7 @@ function getRelative(d: Date): string {
 }
 
 // ==================== Tool: daysBetween ====================
-export const daysBetween = () => {
+export const DaysBetween = () => {
   const today = new Date().toISOString().slice(0, 10);
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(() => {
@@ -1776,7 +1770,7 @@ export const daysBetween = () => {
 };
 
 // ==================== Tool: leapYear ====================
-export const leapYear = () => {
+export const LeapYear = () => {
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [rangeStart, setRangeStart] = useState("2000");
   const [rangeEnd, setRangeEnd] = useState("2030");
@@ -1856,7 +1850,7 @@ export const leapYear = () => {
 };
 
 // ==================== Tool: pomodoro ====================
-export const pomodoro = () => {
+export const Pomodoro = () => {
   const DURATIONS: Record<string, number> = {
     work: 25 * 60,
     "short-break": 5 * 60,
@@ -1879,8 +1873,10 @@ export const pomodoro = () => {
   const [cycles, setCycles] = useState(0);
   const phaseRef = useRef(phase);
   const cyclesRef = useRef(cycles);
-  phaseRef.current = phase;
-  cyclesRef.current = cycles;
+  useEffect(() => {
+    phaseRef.current = phase;
+    cyclesRef.current = cycles;
+  }, [phase, cycles]);
 
   useEffect(() => {
     if (!running) return;
@@ -1966,7 +1962,7 @@ export const pomodoro = () => {
 };
 
 // ==================== Tool: imageCompressor ====================
-export const imageCompressor = () => {
+export const ImageCompressor = () => {
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [originalSize, setOriginalSize] = useState(0);
   const [compressedUrl, setCompressedUrl] = useState<string | null>(null);
@@ -2096,7 +2092,7 @@ export const imageCompressor = () => {
 };
 
 // ==================== Tool: imageResizer ====================
-export const imageResizer = () => {
+export const ImageResizer = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [origW, setOrigW] = useState(0);
   const [origH, setOrigH] = useState(0);
@@ -2197,7 +2193,7 @@ export const imageResizer = () => {
 };
 
 // ==================== Tool: imageRotator ====================
-export const imageRotator = () => {
+export const ImageRotator = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [rotation, setRotation] = useState(0);
   const [flipH, setFlipH] = useState(false);
@@ -2304,7 +2300,7 @@ export const imageRotator = () => {
 };
 
 // ==================== Tool: imageFormatConverter ====================
-export const imageFormatConverter = () => {
+export const ImageFormatConverter = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [format, setFormat] = useState<"image/png" | "image/jpeg" | "image/webp">("image/webp");
   const [quality, setQuality] = useState(0.8);
@@ -2404,7 +2400,7 @@ export const imageFormatConverter = () => {
 };
 
 // ==================== Tool: imageToBase64 ====================
-export const imageToBase64 = () => {
+export const ImageToBase64 = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [base64, setBase64] = useState("");
   const [fileName, setFileName] = useState("image");
@@ -2463,7 +2459,7 @@ export const imageToBase64 = () => {
 };
 
 // ==================== Tool: imageFilter ====================
-export const imageFilter = () => {
+export const ImageFilter = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [filters, setFilters] = useState({
     brightness: 100,
@@ -2590,7 +2586,7 @@ export const imageFilter = () => {
 };
 
 // ==================== Tool: morseCode ====================
-export const morseCode = () => {
+export const MorseCode = () => {
   const [direction, setDirection] = useState<"text-to-morse" | "morse-to-text">("text-to-morse");
   const [input, setInput] = useState("HELLO WORLD");
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -2711,7 +2707,7 @@ export const morseCode = () => {
 };
 
 // ==================== Tool: romanNumeral ====================
-export const romanNumeral = () => {
+export const RomanNumeral = () => {
   const [tab, setTab] = useState<"to-roman" | "from-roman">("to-roman");
   const [num, setNum] = useState("2024");
   const [roman, setRoman] = useState("MMXXIV");
@@ -2756,7 +2752,7 @@ export const romanNumeral = () => {
 };
 
 // ==================== Tool: primeChecker ====================
-export const primeChecker = () => {
+export const PrimeChecker = () => {
   const [num, setNum] = useState("97");
   const [limit, setLimit] = useState("50");
 
@@ -2854,7 +2850,7 @@ export const primeChecker = () => {
 };
 
 // ==================== Tool: fibonacci ====================
-export const fibonacci = () => {
+export const Fibonacci = () => {
   const [count, setCount] = useState("10");
   const [nth, setNth] = useState("10");
 
@@ -2924,7 +2920,7 @@ export const fibonacci = () => {
 };
 
 // ==================== Tool: aspectRatio ====================
-export const aspectRatio = () => {
+export const AspectRatio = () => {
   const [w1, setW1] = useState("1920");
   const [h1, setH1] = useState("1080");
   const [ratio, setRatio] = useState("16:9");
@@ -3031,7 +3027,7 @@ export const aspectRatio = () => {
 };
 
 // ==================== Tool: zodiacFinder ====================
-export const zodiacFinder = () => {
+export const ZodiacFinder = () => {
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
 
@@ -3104,7 +3100,7 @@ export const zodiacFinder = () => {
 };
 
 // ==================== Tool: loveCalculator ====================
-export const loveCalculator = () => {
+export const LoveCalculator = () => {
   const [name1, setName1] = useState("");
   const [name2, setName2] = useState("");
   const [result, setResult] = useState<{ pct: number; msg: string } | null>(null);
@@ -3184,29 +3180,31 @@ export const loveCalculator = () => {
   );
 };
 
+function NumberCard({ label, num, hint }: { label: string; num: number | null; hint: string }) {
+  return (
+  <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-4 dark:border-emerald-900 dark:from-emerald-950/30 dark:to-teal-950/30">
+    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{label}</p>
+    {num !== null ? (
+      <>
+        <p className="mt-1 text-4xl font-bold text-slate-900 dark:text-white">{num}</p>
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">{hint}</p>
+        <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{NUMEROLOGY_MEANINGS[num] || ""}</p>
+      </>
+    ) : (
+      <p className="mt-1 text-slate-400">—</p>
+    )}
+  </div>
+  );
+}
+
 // ==================== Tool: numerology ====================
-export const numerology = () => {
+export const Numerology = () => {
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
 
   const lifePath = date ? lifePathNum(date) : null;
   const expression = name ? expressionNum(name) : null;
   const soulUrge = name ? soulUrgeNum(name) : null;
-
-  const NumberCard = ({ label, num, hint }: { label: string; num: number | null; hint: string }) => (
-    <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-4 dark:border-emerald-900 dark:from-emerald-950/30 dark:to-teal-950/30">
-      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{label}</p>
-      {num !== null ? (
-        <>
-          <p className="mt-1 text-4xl font-bold text-slate-900 dark:text-white">{num}</p>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">{hint}</p>
-          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{NUMEROLOGY_MEANINGS[num] || ""}</p>
-        </>
-      ) : (
-        <p className="mt-1 text-slate-400">—</p>
-      )}
-    </div>
-  );
 
   return (
     <div className="space-y-4">

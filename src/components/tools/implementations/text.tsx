@@ -23,7 +23,7 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -235,7 +235,7 @@ async function shaHash(algorithm: string, message: string): Promise<string> {
 // ===========================================================================
 // 1. wordCounter
 // ===========================================================================
-export const wordCounter = () => {
+export const WordCounter = () => {
   const [text, setText] = useState("");
   const stats = useMemo(() => {
     const chars = text.length;
@@ -324,7 +324,7 @@ const pigLatin = (s: string) =>
     return rest + first + "ay";
   });
 
-export const caseConverter = () => {
+export const CaseConverter = () => {
   const [text, setText] = useState("");
   const [output, setOutput] = useState("");
   const [find, setFind] = useState("");
@@ -471,7 +471,7 @@ const makeParagraph = () => {
   return Array.from({ length: len }, makeSentence).join(" ");
 };
 
-export const loremIpsum = () => {
+export const LoremIpsum = () => {
   const [count, setCount] = useState("5");
   const [unit, setUnit] = useState("paragraphs");
   const [startClassic, setStartClassic] = useState(true);
@@ -545,7 +545,7 @@ export const loremIpsum = () => {
 // ===========================================================================
 // 4. jsonFormatter
 // ===========================================================================
-export const jsonFormatter = () => {
+export const JsonFormatter = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -665,7 +665,7 @@ function jsonToXmlString(obj: any, root = "root"): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n${build(obj, root, 0)}`;
 }
 
-export const jsonToXml = () => {
+export const JsonToXml = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -765,7 +765,7 @@ function xmlToJsonObj(xml: string): any {
   return { [doc.documentElement.tagName]: convert(doc.documentElement) };
 }
 
-export const xmlToJson = () => {
+export const XmlToJson = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -854,7 +854,7 @@ function jsonToCsvString(arr: any[]): string {
   return lines.join("\n");
 }
 
-export const jsonToCsv = () => {
+export const JsonToCsv = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -988,7 +988,7 @@ function csvToJsonString(text: string): string {
   return JSON.stringify(arr, null, 2);
 }
 
-export const csvToJson = () => {
+export const CsvToJson = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -1065,7 +1065,7 @@ export const csvToJson = () => {
 // ===========================================================================
 // 9. baseConverter
 // ===========================================================================
-export const baseConverter = () => {
+export const BaseConverter = () => {
   const [value, setValue] = useState("");
   const [fromBase, setFromBase] = useState("10");
 
@@ -1160,7 +1160,7 @@ function binToText(s: string): string {
   return new TextDecoder().decode(new Uint8Array(bytes));
 }
 
-export const textToBinary = () => {
+export const TextToBinary = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
@@ -1208,7 +1208,7 @@ export const textToBinary = () => {
 // ===========================================================================
 // 11. asciiConverter
 // ===========================================================================
-export const asciiConverter = () => {
+export const AsciiConverter = () => {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [output, setOutput] = useState("");
@@ -1303,7 +1303,7 @@ function decodeBase64(s: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export const base64Converter = () => {
+export const Base64Converter = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
@@ -1351,7 +1351,7 @@ export const base64Converter = () => {
 // ===========================================================================
 // 13. urlEncoder
 // ===========================================================================
-export const urlEncoder = () => {
+export const UrlEncoder = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
@@ -1415,7 +1415,7 @@ function decodeHTML(s: string): string {
   return txt.value;
 }
 
-export const htmlEncoder = () => {
+export const HtmlEncoder = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
@@ -1516,7 +1516,7 @@ function rgbToHsv(r: number, g: number, b: number) {
   return { h, s, v };
 }
 
-export const colorConverter = () => {
+export const ColorConverter = () => {
   const [color, setColor] = useState("#10b981");
 
   const rgb = useMemo(() => hexToRgb(color) || { r: 0, g: 0, b: 0 }, [color]);
@@ -1689,7 +1689,7 @@ function mdToHtml(md: string): string {
   return html.join("\n");
 }
 
-export const markdownToHtml = () => {
+export const MarkdownToHtml = () => {
   const [md, setMd] = useState("# Hello World\n\nThis is **bold** and *italic*.\n\n- Item 1\n- Item 2\n\n> A quote\n\n[Link](https://example.com)\n\n```\ncode block\n```");
 
   const html = useMemo(() => mdToHtml(md), [md]);
@@ -1729,7 +1729,7 @@ export const markdownToHtml = () => {
 // ===========================================================================
 // 17. hashGenerator
 // ===========================================================================
-export const hashGenerator = () => {
+export const HashGenerator = () => {
   const [text, setText] = useState("");
   const [hashes, setHashes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -1815,7 +1815,7 @@ function base64UrlDecode(s: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export const jwtDecoder = () => {
+export const JwtDecoder = () => {
   const [token, setToken] = useState("");
   const [decoded, setDecoded] = useState<{
     header: any;
@@ -1921,7 +1921,7 @@ function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export const regexTester = () => {
+export const RegexTester = () => {
   const [pattern, setPattern] = useState("");
   const [flagG, setFlagG] = useState(true);
   const [flagI, setFlagI] = useState(false);
@@ -2060,7 +2060,7 @@ export const regexTester = () => {
 // ===========================================================================
 // 20. gradientGenerator
 // ===========================================================================
-export const gradientGenerator = () => {
+export const GradientGenerator = () => {
   const [type, setType] = useState<"linear" | "radial">("linear");
   const [angle, setAngle] = useState("90");
   const [colors, setColors] = useState(["#10b981", "#3b82f6", "#f59e0b"]);
@@ -2167,7 +2167,7 @@ function uuidv4(): string {
   });
 }
 
-export const uuidGenerator = () => {
+export const UuidGenerator = () => {
   const [count, setCount] = useState("1");
   const [uppercase, setUppercase] = useState(false);
   const [hyphens, setHyphens] = useState(true);
@@ -2232,7 +2232,7 @@ export const uuidGenerator = () => {
 // ===========================================================================
 // 22. htmlBoilerplate
 // ===========================================================================
-export const htmlBoilerplate = () => {
+export const HtmlBoilerplate = () => {
   const [title, setTitle] = useState("My Website");
   const [lang, setLang] = useState("en");
   const [viewport, setViewport] = useState(true);
@@ -2303,7 +2303,7 @@ export const htmlBoilerplate = () => {
 // ===========================================================================
 // 23. shadowGenerator
 // ===========================================================================
-export const shadowGenerator = () => {
+export const ShadowGenerator = () => {
   const [x, setX] = useState("0");
   const [y, setY] = useState("10");
   const [blur, setBlur] = useState("20");
@@ -2456,7 +2456,7 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-export const cronGenerator = () => {
+export const CronGenerator = () => {
   const [minute, setMinute] = useState("*");
   const [hour, setHour] = useState("*");
   const [day, setDay] = useState("*");
@@ -2602,7 +2602,7 @@ export const cronGenerator = () => {
 // ===========================================================================
 // 25. metaTagGenerator
 // ===========================================================================
-export const metaTagGenerator = () => {
+export const MetaTagGenerator = () => {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [keywords, setKeywords] = useState("");
@@ -2697,7 +2697,7 @@ export const metaTagGenerator = () => {
 // ===========================================================================
 // 26. keywordDensity
 // ===========================================================================
-export const keywordDensity = () => {
+export const KeywordDensity = () => {
   const [text, setText] = useState("");
 
   const analysis = useMemo(() => {
@@ -2777,7 +2777,7 @@ export const keywordDensity = () => {
 // ===========================================================================
 // 27. robotsGenerator
 // ===========================================================================
-export const robotsGenerator = () => {
+export const RobotsGenerator = () => {
   const [mode, setMode] = useState<"allow" | "disallow" | "custom">("allow");
   const [customRules, setCustomRules] = useState(
     "User-agent: *\nDisallow: /admin/\nDisallow: /private/",
@@ -2885,7 +2885,7 @@ const categoryColors: Record<string, string> = {
   "5xx Server Error": "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300",
 };
 
-export const httpStatus = () => {
+export const HttpStatus = () => {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<typeof HTTP_STATUSES[0] | null>(null);
 
@@ -2992,7 +2992,7 @@ export const httpStatus = () => {
 // ===========================================================================
 // 29. qrGenerator
 // ===========================================================================
-export const qrGenerator = () => {
+export const QrGenerator = () => {
   const [text, setText] = useState("https://example.com");
   const [size, setSize] = useState("300");
   const [color, setColor] = useState("#000000");
@@ -3118,7 +3118,7 @@ function secureRandomInt(max: number): number {
   return Math.floor(Math.random() * max);
 }
 
-export const passwordGenerator = () => {
+export const PasswordGenerator = () => {
   const [length, setLength] = useState(16);
   const [opts, setOpts] = useState({ lower: true, upper: true, num: true, sym: true });
   const [passwords, setPasswords] = useState<string[]>([]);
@@ -3272,7 +3272,7 @@ export const passwordGenerator = () => {
 // ===========================================================================
 const COMMON_PASSWORDS = /^(password|passw0rd|qwerty|letmein|welcome|admin|iloveyou|abc123|123456)/i;
 
-export const passwordStrength = () => {
+export const PasswordStrength = () => {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
 
@@ -3349,7 +3349,7 @@ const STOP_WORDS_SLUG = new Set([
   "has", "had", "do", "does", "did", "will", "would", "could", "should",
 ]);
 
-export const slugGenerator = () => {
+export const SlugGenerator = () => {
   const [text, setText] = useState("");
   const [sep, setSep] = useState<"-" | "_">("-");
   const [lowercase, setLowercase] = useState(true);
@@ -3458,7 +3458,7 @@ function validateEmail(email: string): {
   return { valid: true, domain, suggestion, reason: "OK" };
 }
 
-export const emailValidator = () => {
+export const EmailValidator = () => {
   const [input, setInput] = useState("");
 
   const results = useMemo(() => {
@@ -3531,7 +3531,7 @@ export const emailValidator = () => {
 // ===========================================================================
 // 33. utmBuilder
 // ===========================================================================
-export const utmBuilder = () => {
+export const UtmBuilder = () => {
   const [url, setUrl] = useState("");
   const [source, setSource] = useState("");
   const [medium, setMedium] = useState("");

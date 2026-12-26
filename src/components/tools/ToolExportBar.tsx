@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import {
-  Download,
   Copy,
   Printer,
   FileCode,
   FileText,
   Check,
-  Share2,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";

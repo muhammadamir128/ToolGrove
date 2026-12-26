@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  History, ChevronRight, Clock,
+  ChevronRight, Clock,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getToolById, getCategoryById } from "@/lib/tools-data";
