@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  Star, Eye, Clock, Heart, Calendar, ArrowRight, Wrench,
+  Heart, ArrowRight, Wrench,
   Calculator, FileText, Repeat, Type, Globe, Code2, DollarSign,
   HeartPulse, GraduationCap, Sparkles, Clock as ClockIcon,
   Image as ImageIcon, ShieldCheck, BarChart3, CheckCircle2,
@@ -58,14 +58,9 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
             <h3 className="truncate font-semibold text-slate-900 dark:text-white transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
               {tool.name}
             </h3>
-            {tool.isNew && (
-              <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs animate-pulse">
-                New
-              </span>
-            )}
             {tool.popular && (
               <span className="flex-shrink-0 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs">
-                Hot
+                Popular
               </span>
             )}
           </div>
@@ -86,7 +81,7 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
       </div>
 
       {/* Category tag */}
-      <div className="px-4">
+      <div className="px-4 pb-4">
         <span
           className={cn(
             "inline-block rounded-md bg-gradient-to-r px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white",
@@ -97,49 +92,9 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
         </span>
       </div>
 
-      {/* Rating */}
-      <div className="flex items-center gap-2 px-4 pt-2">
-        <div className="flex items-center">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <Star
-              key={star}
-              className={cn(
-                "h-3.5 w-3.5",
-                star <= Math.round(tool.rating)
-                  ? "fill-amber-400 text-amber-400"
-                  : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
-              )}
-            />
-          ))}
-        </div>
-        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          {tool.rating.toFixed(1)}
-        </span>
-      </div>
-
-      {/* Stats */}
-      <div className="mt-3 flex items-center gap-4 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        <span className="flex items-center gap-1">
-          <Eye className="h-3.5 w-3.5" />
-          {formatNum(tool.views)}
-        </span>
-        <span className="flex items-center gap-1">
-          <Clock className="h-3.5 w-3.5" />
-          {formatNum(tool.usage)}
-        </span>
-        <span className="flex items-center gap-1">
-          <Heart className="h-3.5 w-3.5" />
-          {formatNum(tool.likes)}
-        </span>
-      </div>
-
       {/* Footer */}
       <div className="mt-auto flex items-center justify-between border-t border-slate-100 px-4 py-3 dark:border-slate-800">
         <div className="flex items-center gap-1.5">
-          <span className="flex items-center gap-1 text-[11px] text-slate-400">
-            <Calendar className="h-3 w-3" />
-            {tool.lastUpdated}
-          </span>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -161,21 +116,13 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
           onClick={() => openTool(tool.id)}
           className={cn(
             "group/btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95",
-            tool.implemented
-              ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40 group-hover:scale-105"
-              : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40 group-hover:scale-105"
           )}
         >
-          {tool.implemented ? "Launch" : "Preview"}
+          Launch
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-1" />
         </button>
       </div>
     </motion.div>
   );
-}
-
-function formatNum(n: number): string {
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "K";
-  return n.toString();
 }

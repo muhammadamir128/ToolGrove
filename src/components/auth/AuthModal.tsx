@@ -10,13 +10,8 @@ import {
   Eye,
   EyeOff,
   TreePine,
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
-  Zap,
-  CheckCircle2,
   AlertCircle,
-  KeyRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,8 +42,9 @@ export function AuthModal() {
       return;
     }
 
-    if (!password || password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    // Accounts need 8+ characters; sign-in leaves the check to the server.
+    if (!password || (!isLogin && password.length < 8)) {
+      setError(isLogin ? "Please enter your password." : "Password must be at least 8 characters.");
       return;
     }
 
@@ -87,45 +83,6 @@ export function AuthModal() {
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDemoLogin = async (demoEmail: string, demoName: string) => {
-    setEmail(demoEmail);
-    setPassword("password123");
-    setName(demoName);
-    setError(null);
-
-    try {
-      setLoading(true);
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: demoEmail, password: "password123" }),
-      });
-      const data = await res.json();
-      if (data.success && data.user) {
-        setUser(data.user);
-        toast.success(`Signed in as ${data.user.name}!`);
-        closeAuthModal();
-      } else {
-        // If demo user wasn't registered yet, register on the fly
-        const regRes = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: demoName, email: demoEmail, password: "password123" }),
-        });
-        const regData = await regRes.json();
-        if (regData.success && regData.user) {
-          setUser(regData.user);
-          toast.success(`Account ready! Signed in as ${regData.user.name}!`);
-          closeAuthModal();
-        }
-      }
-    } catch {
-      toast.error("Demo login error");
     } finally {
       setLoading(false);
     }
@@ -256,22 +213,14 @@ export function AuthModal() {
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Password
               </label>
-              {isLogin && (
-                <button
-                  type="button"
-                  onClick={() => toast.info("Demo accounts allow password: password123")}
-                  className="text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
-                >
-                  Forgot password?
-                </button>
-              )}
             </div>
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 type={showPassword ? "text" : "password"}
                 required
-                placeholder="••••••••"
+                placeholder={isLogin ? "Your password" : "At least 8 characters"}
+                autoComplete={isLogin ? "current-password" : "new-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="pl-10 pr-10 rounded-xl"
@@ -305,30 +254,6 @@ export function AuthModal() {
           </Button>
         </form>
 
-        {/* 1-Click Demo Accounts for Testing */}
-        <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800">
-          <p className="mb-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Quick 1-Click Demo Logins
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleDemoLogin("admin@toolsgrove.com", "ToolsGrove Admin")}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Admin Demo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin("demo.user@example.com", "Pro User")}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <Zap className="h-3.5 w-3.5 text-amber-500" />
-              <span>User Demo</span>
-            </button>
-          </div>
-        </div>
       </motion.div>
     </div>
   );

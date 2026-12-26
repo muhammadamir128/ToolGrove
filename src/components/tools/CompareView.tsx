@@ -2,8 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, X, GitCompare, Star, Eye, Clock, Heart, Calendar,
-  CheckCircle2, XCircle, Search, Plus, Trophy, Download, FileJson,
+  ArrowLeft, X, GitCompare, CheckCircle2, Search, Plus, Download, FileJson,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getToolById, getCategoryById, allTools, type Tool } from "@/lib/tools-data";
@@ -35,16 +34,7 @@ export function CompareView() {
       exportedAt: new Date().toISOString(),
       tools: tools.map((t) => {
         const cat = getCategoryById(t.categoryId);
-        return {
-          name: t.name,
-          category: cat?.name,
-          status: t.implemented ? "Live" : "Coming Soon",
-          rating: t.rating,
-          views: t.views,
-          usage: t.usage,
-          likes: t.likes,
-          lastUpdated: t.lastUpdated,
-        };
+        return { name: t.name, category: cat?.name, description: t.description, popular: Boolean(t.popular) };
       }),
     };
     downloadFile(
@@ -56,37 +46,15 @@ export function CompareView() {
 
   function exportCompareCSV() {
     const rows = [
-      ["Tool Name", "Category", "Status", "Rating", "Views", "Usage", "Likes", "Last Updated"],
+      ["Tool Name", "Category", "Description", "Popular"],
       ...tools.map((t) => {
         const cat = getCategoryById(t.categoryId);
-        return [
-          t.name,
-          cat?.name || "",
-          t.implemented ? "Live" : "Coming Soon",
-          t.rating.toString(),
-          t.views.toString(),
-          t.usage.toString(),
-          t.likes.toString(),
-          t.lastUpdated,
-        ];
+        return [t.name, cat?.name || "", t.description, t.popular ? "Yes" : "No"];
       }),
     ];
     const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
     downloadFile(csv, `toolsgrove-compare-${new Date().toISOString().split("T")[0]}.csv`, "text/csv");
   }
-
-  // Find the "best" tool for each metric
-  const maxViews = Math.max(...tools.map((t) => t.views), 0);
-  const maxUsage = Math.max(...tools.map((t) => t.usage), 0);
-  const maxLikes = Math.max(...tools.map((t) => t.likes), 0);
-  const maxRating = Math.max(...tools.map((t) => t.rating), 0);
-
-  const metrics: { label: string; key: keyof Tool; format: (t: Tool) => string; getValue: (t: Tool) => number; icon: React.ComponentType<{ className?: string }> }[] = [
-    { label: "Rating", key: "rating", format: (t) => t.rating.toFixed(1), getValue: (t) => t.rating, icon: Star },
-    { label: "Views", key: "views", format: (t) => formatNum(t.views), getValue: (t) => t.views, icon: Eye },
-    { label: "Usage", key: "usage", format: (t) => formatNum(t.usage), getValue: (t) => t.usage, icon: Clock },
-    { label: "Likes", key: "likes", format: (t) => formatNum(t.likes), getValue: (t) => t.likes, icon: Heart },
-  ];
 
   return (
     <div className="min-h-[60vh] bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/10 dark:to-slate-950">
@@ -203,22 +171,12 @@ export function CompareView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {/* Status row */}
+                  {/* Description row */}
                   <tr className="border-b border-slate-100 dark:border-slate-800/50">
-                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Status</td>
+                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">What it does</td>
                     {tools.map((tool) => (
-                      <td key={tool.id} className="p-4">
-                        {tool.implemented ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Live
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-400">
-                            <Clock className="h-3.5 w-3.5" />
-                            Coming Soon
-                          </span>
-                        )}
+                      <td key={tool.id} className="p-4 text-sm text-slate-700 dark:text-slate-300">
+                        {tool.description}
                       </td>
                     ))}
                     {tools.length < 4 && <td />}
@@ -240,77 +198,19 @@ export function CompareView() {
                     {tools.length < 4 && <td />}
                   </tr>
 
-                  {/* Metric rows */}
-                  {metrics.map((metric) => (
-                    <tr key={metric.label} className="border-b border-slate-100 dark:border-slate-800/50">
-                      <td className="p-4">
-                        <span className="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
-                          <metric.icon className="h-4 w-4" />
-                          {metric.label}
-                        </span>
-                      </td>
-                      {tools.map((tool) => {
-                        const value = metric.getValue(tool);
-                        const maxVal = metric.label === "Rating" ? maxRating : metric.label === "Views" ? maxViews : metric.label === "Usage" ? maxUsage : maxLikes;
-                        const isBest = value === maxVal && tools.length > 1;
-                        return (
-                          <td key={tool.id} className="p-4">
-                            <div className="flex items-center gap-2">
-                              <span className={cn("text-lg font-bold", isBest ? "text-emerald-600 dark:text-emerald-400" : "text-slate-900 dark:text-white")}>
-                                {metric.format(tool)}
-                              </span>
-                              {isBest && (
-                                <Trophy className="h-4 w-4 text-amber-500" />
-                              )}
-                            </div>
-                            {/* Bar visualization */}
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${maxVal > 0 ? (value / maxVal) * 100 : 0}%` }}
-                                transition={{ duration: 0.5 }}
-                                className={cn("h-full rounded-full", isBest ? "bg-gradient-to-r from-emerald-500 to-teal-500" : "bg-slate-300 dark:bg-slate-600")}
-                              />
-                            </div>
-                          </td>
-                        );
-                      })}
-                      {tools.length < 4 && <td />}
-                    </tr>
-                  ))}
-
-                  {/* Rating stars row */}
-                  <tr className="border-b border-slate-100 dark:border-slate-800/50">
-                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Rating Stars</td>
-                    {tools.map((tool) => (
-                      <td key={tool.id} className="p-4">
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <Star
-                              key={s}
-                              className={cn(
-                                "h-4 w-4",
-                                s <= Math.round(tool.rating)
-                                  ? "fill-amber-400 text-amber-400"
-                                  : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
-                              )}
-                            />
-                          ))}
-                        </div>
-                      </td>
-                    ))}
-                    {tools.length < 4 && <td />}
-                  </tr>
-
-                  {/* Last updated row */}
+                  {/* Popular row */}
                   <tr>
-                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Last Updated</td>
+                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Popular pick</td>
                     {tools.map((tool) => (
                       <td key={tool.id} className="p-4">
-                        <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {tool.lastUpdated}
-                        </span>
+                        {tool.popular ? (
+                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-4 w-4" />
+                            Yes
+                          </span>
+                        ) : (
+                          <span className="text-sm text-slate-400">No</span>
+                        )}
                       </td>
                     ))}
                     {tools.length < 4 && <td />}
@@ -318,32 +218,6 @@ export function CompareView() {
                 </tbody>
               </table>
             </div>
-
-            {/* Winner summary */}
-            {tools.length > 1 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-6 dark:border-amber-900 dark:from-amber-950/30 dark:to-orange-950/30"
-              >
-                <h3 className="mb-3 flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                  <Trophy className="h-5 w-5 text-amber-500" />
-                  Comparison Summary
-                </h3>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {metrics.map((metric) => {
-                    const best = tools.reduce((a, b) => (metric.getValue(a) >= metric.getValue(b) ? a : b));
-                    return (
-                      <div key={metric.label} className="rounded-xl bg-white/60 p-3 dark:bg-slate-900/40">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Best {metric.label}</p>
-                        <p className="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{best.name}</p>
-                        <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{metric.format(best)}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
           </>
         )}
       </div>
@@ -433,10 +307,4 @@ function ToolPicker({ onClose, excludeIds }: { onClose: () => void; excludeIds: 
       </motion.div>
     </motion.div>
   );
-}
-
-function formatNum(n: number): string {
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "K";
-  return n.toString();
 }

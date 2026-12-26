@@ -47,6 +47,8 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useRoute } from "@/hooks/use-route";
+import { scrollToSection } from "@/lib/routes";
 import { useStore } from "@/lib/store";
 import { categories, totalToolCount } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
@@ -72,21 +74,20 @@ export function Header() {
   const {
     goHome,
     openCategory,
-    setSearchQuery,
-    setView,
+    openSearch,
     openFavorites,
     openRecent,
     openBlog,
     openAdmin,
     favorites,
     recentTools,
-    view,
     user,
     openAuthModal,
     openProfileModal,
     openSignOutModal,
     logout,
   } = useStore();
+  const { view } = useRoute();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -97,12 +98,8 @@ export function Header() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchVal.trim()) {
-      setSearchQuery(searchVal);
-      setView("search");
+      openSearch(searchVal.trim());
       setShowSearch(false);
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
     }
   };
 
@@ -114,10 +111,10 @@ export function Header() {
           <div className="flex items-center gap-2">
             <Zap className="h-3.5 w-3.5 flex-shrink-0 animate-pulse text-amber-300" />
             <span className="font-medium hidden sm:inline">
-              <strong>{totalToolCount}+ Free Tools:</strong> PDF, Calculators, Finance, Text, SEO, Developers & more.
+              <strong>{totalToolCount} Free Tools:</strong> PDF, Calculators, Finance, Text, SEO, Developers & more.
             </span>
             <span className="font-medium sm:hidden">
-              {totalToolCount}+ Free Online Utilities
+              {totalToolCount} Free Online Utilities
             </span>
           </div>
 
@@ -157,7 +154,7 @@ export function Header() {
                 Tools<span className="text-emerald-600 dark:text-emerald-400">Grove</span>
               </span>
               <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                1000+ Online Tools
+                {totalToolCount} Online Tools
               </span>
             </div>
           </button>
@@ -205,10 +202,8 @@ export function Header() {
                     <button
                       type="button"
                       onClick={() => {
-                        setView("home");
-                        setTimeout(() => {
-                          document.getElementById("categories-section")?.scrollIntoView({ behavior: "smooth" });
-                        }, 100);
+                        goHome();
+                        scrollToSection("categories-section");
                       }}
                       className="text-xs font-medium text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors flex items-center gap-1 group/btn cursor-pointer"
                     >
@@ -248,7 +243,7 @@ export function Header() {
                 <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 px-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                    <span>1,000+ Free Online Tools</span>
+                    <span>{totalToolCount} Free Online Tools</span>
                   </span>
                   <span className="text-[10px] text-slate-400 dark:text-slate-500">
                     Instant access • No signup required
@@ -479,7 +474,7 @@ export function Header() {
                     </div>
                     <div>
                       <div className="text-base font-bold text-slate-900 dark:text-white">ToolsGrove</div>
-                      <div className="text-xs font-normal text-slate-500">{totalToolCount}+ Free Online Tools</div>
+                      <div className="text-xs font-normal text-slate-500">{totalToolCount} Free Online Tools</div>
                     </div>
                   </SheetTitle>
                 </SheetHeader>
@@ -610,7 +605,7 @@ export function Header() {
                     autoFocus
                     value={searchVal}
                     onChange={(e) => setSearchVal(e.target.value)}
-                    placeholder="Search 1000+ online tools (e.g. PDF converter, BMI calculator, JSON formatter)..."
+                    placeholder={`Search ${totalToolCount} tools (e.g. PDF merger, BMI calculator, JSON formatter)...`}
                     className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-12 pr-4 text-sm shadow-sm outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>

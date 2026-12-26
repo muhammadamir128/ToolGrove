@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
+import QRCode from "qrcode";
 import {
   RefreshCw,
   Eye,
@@ -2998,13 +2999,27 @@ export const qrGenerator = () => {
   const [bg, setBg] = useState("#ffffff");
   const [ecc, setEcc] = useState("L");
 
-  const url = useMemo(() => {
-    if (!text.trim()) return "";
-    const c = color.replace("#", "");
-    const b = bg.replace("#", "");
-    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(
-      text,
-    )}&color=${c}&bgcolor=${b}&ecc=${ecc}`;
+  const [url, setUrl] = useState("");
+
+  // Drawn in the browser, so the encoded text is never sent anywhere.
+  useEffect(() => {
+    let cancelled = false;
+    const width = Math.min(1000, Math.max(64, Number(size) || 300));
+    const draw = text.trim()
+      ? QRCode.toDataURL(text, {
+          width,
+          margin: 2,
+          color: { dark: color, light: bg },
+          errorCorrectionLevel: ecc as "L" | "M" | "Q" | "H",
+        })
+      : Promise.resolve("");
+    draw
+      .then((data) => !cancelled && setUrl(data))
+      // Half-typed colours and over-long text end up here.
+      .catch(() => !cancelled && setUrl(""));
+    return () => {
+      cancelled = true;
+    };
   }, [text, size, color, bg, ecc]);
 
   return (
@@ -3068,8 +3083,6 @@ export const qrGenerator = () => {
               <a
                 href={url}
                 download="qrcode.png"
-                target="_blank"
-                rel="noopener noreferrer"
                 className="mt-4"
               >
                 <Button variant="outline" size="sm" className="gap-1.5">

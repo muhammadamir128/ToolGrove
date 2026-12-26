@@ -1,6 +1,6 @@
 import { create } from "zustand";
-
-export type View = "home" | "category" | "tool" | "search" | "favorites" | "recent" | "stats" | "blog" | "compare" | "contact" | "admin";
+import { categoryPath, navigate, toolPath } from "@/lib/routes";
+import { getToolById } from "@/lib/tools-data";
 
 export interface UserProfile {
   id: string;
@@ -12,9 +12,6 @@ export interface UserProfile {
 }
 
 interface AppState {
-  view: View;
-  activeCategoryId: string | null;
-  activeToolId: string | null;
   searchQuery: string;
   favorites: string[];
   recentTools: string[];
@@ -29,7 +26,8 @@ interface AppState {
   openSignOutModal: () => void;
   closeSignOutModal: () => void;
 
-  setView: (view: View) => void;
+  hydrate: () => void;
+  openSearch: (query: string) => void;
   openCategory: (categoryId: string) => void;
   openTool: (toolId: string) => void;
   goHome: () => void;
@@ -101,18 +99,31 @@ function persistUser(user: UserProfile | null) {
   }
 }
 
-// Initialize with persisted data (lazy on client)
-const initial = typeof window !== "undefined" ? loadPersisted() : { favorites: [], recentTools: [], user: null };
+const knownTools = (ids: string[]) => ids.filter((id) => getToolById(id));
+
+function saveFavorites(favorites: string[]) {
+  fetch("/api/user/favorites", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ favorites }),
+  }).catch(() => {});
+}
+
+async function fetchFavorites(): Promise<string[] | null> {
+  try {
+    const data = await (await fetch("/api/user/favorites")).json();
+    return data.success && Array.isArray(data.favorites) ? data.favorites : null;
+  } catch {
+    return null;
+  }
+}
 
 export const useStore = create<AppState>((set, get) => ({
-  view: "home",
-  activeCategoryId: null,
-  activeToolId: null,
   searchQuery: "",
-  favorites: initial.favorites,
-  recentTools: initial.recentTools,
+  favorites: [],
+  recentTools: [],
   compareList: [],
-  user: initial.user,
+  user: null,
   authModalOpen: false,
   authModalTab: "login",
   profileModalOpen: false,
@@ -122,28 +133,51 @@ export const useStore = create<AppState>((set, get) => ({
   openSignOutModal: () => set({ signOutModalOpen: true }),
   closeSignOutModal: () => set({ signOutModalOpen: false }),
 
+  // Runs once on the client. The session cookie, not localStorage, decides who is signed in.
+  hydrate: () => {
+    const saved = loadPersisted();
+    set({
+      favorites: knownTools(saved.favorites),
+      recentTools: knownTools(saved.recentTools),
+      user: saved.user,
+      searchQuery: new URLSearchParams(window.location.search).get("q") ?? "",
+    });
+
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (data) => {
+        if (!data) return;
+        const user: UserProfile | null = data.authenticated ? data.user : null;
+        set({ user });
+        persistUser(user);
+        if (!user) return;
+        const favorites = await fetchFavorites();
+        if (favorites) {
+          set({ favorites: knownTools(favorites) });
+          persist({ favorites: get().favorites, recentTools: get().recentTools });
+        }
+      })
+      .catch(() => {});
+  },
+
+  // Called after signing in: favorites saved while signed out are merged into the account.
   setUser: (user) => {
     set({ user });
     persistUser(user);
-    // Sync cloud favorites on login
-    if (user?.email) {
-      fetch(`/api/user/favorites?email=${encodeURIComponent(user.email)}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success && Array.isArray(data.favorites) && data.favorites.length > 0) {
-            const currentFavs = get().favorites;
-            const merged = Array.from(new Set([...currentFavs, ...data.favorites]));
-            set({ favorites: merged });
-            persist({ favorites: merged, recentTools: get().recentTools });
-          }
-        })
-        .catch(() => {});
-    }
+    if (!user) return;
+    fetchFavorites().then((remote) => {
+      if (!remote) return;
+      const merged = knownTools(Array.from(new Set([...get().favorites, ...remote])));
+      set({ favorites: merged });
+      persist({ favorites: merged, recentTools: get().recentTools });
+      if (merged.length !== remote.length) saveFavorites(merged);
+    });
   },
 
   logout: () => {
     set({ user: null, profileModalOpen: false });
     persistUser(null);
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   },
 
   openAuthModal: (tab = "login") =>
@@ -164,31 +198,19 @@ export const useStore = create<AppState>((set, get) => ({
   closeRequestToolModal: () =>
     set({ requestToolModalOpen: false }),
 
-  setView: (view) => set({ view }),
+  openCategory: (categoryId) => navigate(categoryPath(categoryId)),
 
-  openCategory: (categoryId) =>
-    set({ view: "category", activeCategoryId: categoryId, activeToolId: null }),
+  openTool: (toolId) => navigate(toolPath(toolId)),
 
-  openTool: (toolId) => {
-    const state = get();
-    const newRecent = [
-      toolId,
-      ...state.recentTools.filter((id) => id !== toolId),
-    ].slice(0, 8);
-    set({
-      view: "tool",
-      activeToolId: toolId,
-      activeCategoryId: null,
-      recentTools: newRecent,
-    });
-    persist({ favorites: state.favorites, recentTools: newRecent });
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  goHome: () => {
+    set({ searchQuery: "" });
+    navigate("/");
   },
 
-  goHome: () =>
-    set({ view: "home", activeCategoryId: null, activeToolId: null, searchQuery: "" }),
+  openSearch: (query) => {
+    set({ searchQuery: query });
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  },
 
   setSearchQuery: (query) => set({ searchQuery: query }),
 
@@ -200,14 +222,7 @@ export const useStore = create<AppState>((set, get) => ({
     set({ favorites: newFavs });
     persist({ favorites: newFavs, recentTools: state.recentTools });
 
-    // Sync to cloud if user logged in
-    if (state.user?.email) {
-      fetch("/api/user/favorites", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: state.user.email, favorites: newFavs }),
-      }).catch(() => {});
-    }
+    if (state.user) saveFavorites(newFavs);
   },
 
   addRecent: (toolId) => {
@@ -226,26 +241,13 @@ export const useStore = create<AppState>((set, get) => ({
     persist({ favorites: state.favorites, recentTools: [] });
   },
 
-  openFavorites: () =>
-    set({ view: "favorites", activeCategoryId: null, activeToolId: null }),
-
-  openRecent: () =>
-    set({ view: "recent", activeCategoryId: null, activeToolId: null }),
-
-  openStats: () =>
-    set({ view: "stats", activeCategoryId: null, activeToolId: null }),
-
-  openBlog: () =>
-    set({ view: "blog", activeCategoryId: null, activeToolId: null }),
-
-  openCompare: () =>
-    set({ view: "compare", activeCategoryId: null, activeToolId: null }),
-
-  openContact: () =>
-    set({ view: "contact", activeCategoryId: null, activeToolId: null }),
-
-  openAdmin: () =>
-    set({ view: "admin", activeCategoryId: null, activeToolId: null }),
+  openFavorites: () => navigate("/favorites"),
+  openRecent: () => navigate("/recent"),
+  openStats: () => navigate("/stats"),
+  openBlog: () => navigate("/blog"),
+  openCompare: () => navigate("/compare"),
+  openContact: () => navigate("/contact"),
+  openAdmin: () => navigate("/admin"),
 
   toggleCompare: (toolId) => {
     const state = get();

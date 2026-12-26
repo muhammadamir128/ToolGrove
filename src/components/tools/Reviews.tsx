@@ -1,7 +1,9 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Star, MessageSquare, Send, ThumbsUp, User, ChevronLeft, ChevronRight, ShieldCheck,
+  Star, MessageSquare, Send, ChevronLeft, ChevronRight, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,113 +11,94 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useReviews } from "@/lib/reviews-store";
 import { useStore } from "@/lib/store";
 
 interface ReviewsProps {
   toolId: string;
   toolName: string;
-  baseRating: number;
 }
 
-export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
-  const { getToolReviews, addReview, getUserRating, setUserRating, getAverageRating, getReviewCount } = useReviews();
+interface Review {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export function Reviews({ toolId, toolName }: ReviewsProps) {
   const { user } = useStore();
   const [showForm, setShowForm] = useState(false);
   const [formRating, setFormRating] = useState(5);
   const [formComment, setFormComment] = useState("");
-  const [formAuthor, setFormAuthor] = useState(user?.name || "");
-  const [neonReviews, setNeonReviews] = useState<any[]>([]);
+  const [formAuthor, setFormAuthor] = useState("");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [sending, setSending] = useState(false);
   const [page, setPage] = useState(0);
 
-  // Fetch Neon reviews on mount
   useEffect(() => {
-    fetch(`/api/reviews?toolId=${encodeURIComponent(toolId)}`)
+    const controller = new AbortController();
+    fetch(`/api/reviews?toolId=${encodeURIComponent(toolId)}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.reviews) {
-          setNeonReviews(data.reviews);
-        }
+        if (!data.success) throw new Error(data.error);
+        setReviews(data.reviews);
+        setStatus("ready");
       })
-      .catch(() => { });
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
+      });
+    return () => controller.abort();
   }, [toolId]);
 
-  useEffect(() => {
-    if (user?.name && !formAuthor) {
-      setFormAuthor(user.name);
-    }
-  }, [user]);
-
-  const localReviews = getToolReviews(toolId);
-  // Merge reviews
-  const allReviews = [
-    ...neonReviews.map((r) => ({
-      id: r.id,
-      rating: r.rating,
-      comment: r.comment,
-      author: r.authorName,
-      date: new Date(r.createdAt).toLocaleDateString(),
-      verified: r.verified,
-    })),
-    ...localReviews.filter((lr) => !neonReviews.some((nr) => nr.id === lr.id)),
-  ];
-
-  const userRating = getUserRating(toolId);
-  const avgRating = getAverageRating(toolId);
-  const reviewCount = allReviews.length > 0 ? allReviews.length : getReviewCount(toolId);
-  const displayRating = reviewCount > 0 ? avgRating : baseRating;
+  const reviewCount = reviews.length;
+  const average = reviewCount ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount : 0;
 
   const PER_PAGE = 5;
-  const totalPages = Math.ceil(allReviews.length / PER_PAGE);
-  const paginatedReviews = allReviews.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
+  const totalPages = Math.ceil(reviewCount / PER_PAGE);
+  const paginatedReviews = reviews.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formComment.trim()) {
-      toast.error("Please write a comment");
+    if (formComment.trim().length < 3) {
+      toast.error("Please write a few words about the tool");
       return;
     }
-    const author = formAuthor.trim() || "Anonymous User";
-    addReview(toolId, formRating, formComment.trim(), author);
-
-    // Asynchronously sync to Neon DB
+    setSending(true);
     try {
-      fetch("/api/reviews", {
+      const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           toolId,
-          authorName: author,
+          authorName: formAuthor.trim() || user?.name || "Anonymous",
           rating: formRating,
           comment: formComment.trim(),
         }),
-      }).catch(() => { });
-    } catch { }
-
-    toast.success("Review submitted and synced with Neon PostgreSQL!");
-    setFormComment("");
-    setFormAuthor("");
-    setFormRating(5);
-    setShowForm(false);
-    setPage(0);
-  };
-
-  const handleQuickRate = (rating: number) => {
-    if (userRating === rating) {
-      setUserRating(toolId, 0);
-      toast.success("Rating removed");
-    } else {
-      setUserRating(toolId, rating);
-      toast.success(`You rated this ${rating} star${rating > 1 ? "s" : ""}`);
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setReviews((current) => [data.review, ...current]);
+      setStatus("ready");
+      setFormComment("");
+      setFormAuthor("");
+      setFormRating(5);
+      setShowForm(false);
+      setPage(0);
+      toast.success("Thanks, your review is posted.");
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : "Could not post your review.");
+    } finally {
+      setSending(false);
     }
   };
 
   // Rating distribution
-  const distribution = [5, 4, 3, 2, 1].map((stars) => ({
-    stars,
-    count: allReviews.filter((r) => r.rating === stars).length,
-    pct: allReviews.length > 0 ? (allReviews.filter((r) => r.rating === stars).length / allReviews.length) * 100 : 0,
-  }));
+  const distribution = [5, 4, 3, 2, 1].map((stars) => {
+    const count = reviews.filter((r) => r.rating === stars).length;
+    return { stars, count, pct: reviewCount ? (count / reviewCount) * 100 : 0 };
+  });
 
   return (
     <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-6">
@@ -129,7 +112,7 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
         <div className="lg:col-span-1">
           <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 text-center dark:from-emerald-950/30 dark:to-teal-950/30">
             <div className="text-4xl font-bold text-slate-900 dark:text-white">
-              {displayRating.toFixed(1)}
+              {reviewCount ? average.toFixed(1) : "—"}
             </div>
             <div className="mt-2 flex items-center justify-center gap-0.5">
               {[1, 2, 3, 4, 5].map((s) => (
@@ -137,7 +120,7 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                   key={s}
                   className={cn(
                     "h-5 w-5",
-                    s <= Math.round(displayRating)
+                    s <= Math.round(average)
                       ? "fill-amber-400 text-amber-400"
                       : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
                   )}
@@ -147,12 +130,12 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               {reviewCount > 0
                 ? `Based on ${reviewCount} review${reviewCount !== 1 ? "s" : ""}`
-                : "Be the first to review!"}
+                : status === "loading" ? "Loading reviews..." : "No ratings yet"}
             </p>
           </div>
 
           {/* Distribution */}
-          {allReviews.length > 0 && (
+          {reviewCount > 0 && (
             <div className="mt-4 space-y-1.5">
               {distribution.map((d) => (
                 <div key={d.stars} className="flex items-center gap-2 text-xs">
@@ -173,32 +156,6 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
               ))}
             </div>
           )}
-
-          {/* Quick rate */}
-          <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
-            <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-              {userRating > 0 ? "Your rating:" : "Rate this tool:"}
-            </p>
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <button
-                  key={s}
-                  onClick={() => handleQuickRate(s)}
-                  className="transition-transform hover:scale-110 active:scale-95"
-                  aria-label={`Rate ${s} stars`}
-                >
-                  <Star
-                    className={cn(
-                      "h-6 w-6",
-                      s <= userRating
-                        ? "fill-amber-400 text-amber-400"
-                        : "fill-slate-200 text-slate-200 hover:fill-amber-200 hover:text-amber-200 dark:fill-slate-700 dark:text-slate-700"
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Reviews list */}
@@ -219,11 +176,11 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-xs font-bold text-white">
-                            {review.author.slice(0, 2).toUpperCase()}
+                            {review.authorName.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{review.author}</p>
-                            <p className="text-xs text-slate-400">{review.date}</p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{review.authorName}</p>
+                            <p className="text-xs text-slate-400">{new Date(review.createdAt).toLocaleDateString()}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-0.5">
@@ -280,8 +237,10 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
                 <MessageSquare className="h-6 w-6 text-slate-400" />
               </div>
-              <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">No reviews yet</p>
-              <p className="mt-1 text-xs text-slate-400">Be the first to share your experience!</p>
+              <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+                {status === "loading" ? "Loading reviews..." : status === "error" ? "Reviews are unavailable right now" : "No reviews yet"}
+              </p>
+              {status === "ready" && <p className="mt-1 text-xs text-slate-400">Be the first to share your experience.</p>}
             </div>
           )}
 
@@ -309,6 +268,8 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                       key={s}
                       type="button"
                       onClick={() => setFormRating(s)}
+                      aria-label={`${s} star${s > 1 ? "s" : ""}`}
+                      aria-pressed={s === formRating}
                       className="transition-transform hover:scale-110 active:scale-95"
                     >
                       <Star
@@ -329,7 +290,8 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                   id="author"
                   value={formAuthor}
                   onChange={(e) => setFormAuthor(e.target.value)}
-                  placeholder="Your name"
+                  placeholder={user?.name || "Your name"}
+                  maxLength={60}
                   className="bg-white dark:bg-slate-900"
                 />
               </div>
@@ -338,6 +300,7 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                 <Textarea
                   id="comment"
                   required
+                  maxLength={1000}
                   value={formComment}
                   onChange={(e) => setFormComment(e.target.value)}
                   placeholder={`Share your experience with ${toolName}...`}
@@ -345,8 +308,8 @@ export function Reviews({ toolId, toolName, baseRating }: ReviewsProps) {
                 />
               </div>
               <div className="flex gap-2">
-                <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">
-                  <Send className="mr-2 h-4 w-4" />
+                <Button type="submit" disabled={sending} className="flex-1 bg-emerald-600 hover:bg-emerald-700">
+                  {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                   Submit Review
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setShowForm(false)}>

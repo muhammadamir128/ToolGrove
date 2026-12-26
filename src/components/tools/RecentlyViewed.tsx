@@ -58,21 +58,6 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
                 </div>
                 <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-500" />
               </div>
-              {/* Mini stats */}
-              <div className="mt-2.5 flex items-center gap-3 border-t border-slate-100 pt-2 dark:border-slate-800">
-                <span className="flex items-center gap-0.5 text-[9px] text-slate-400">
-                  <Clock className="h-2.5 w-2.5" />
-                  {tool.rating.toFixed(1)}
-                </span>
-                <span className={cn(
-                  "rounded px-1.5 py-0.5 text-[9px] font-bold uppercase",
-                  tool.implemented
-                    ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
-                    : "bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400"
-                )}>
-                  {tool.implemented ? "Live" : "Soon"}
-                </span>
-              </div>
             </motion.button>
           );
         })}

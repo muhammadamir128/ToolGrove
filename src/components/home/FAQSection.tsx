@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ChevronDown, HelpCircle, MessageCircleQuestion, Mail,
+  ChevronDown, HelpCircle, MessageCircleQuestion,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
 const faqs = [
   {
@@ -24,7 +23,7 @@ const faqs = [
   {
     question: "Is my data safe? Do you store my information?",
     answer:
-      "Your privacy is our top priority. All tool processing happens locally in your browser. We never upload, store, or transmit your data to our servers. What you type stays on your device.",
+      "Tools process your input in your browser, so the text and files you put into them are not uploaded. Only what you choose to submit is stored on our servers: your account, synced favorites, reviews, contact messages and tool requests.",
   },
   {
     question: "Do the tools work on mobile devices?",
@@ -39,34 +38,21 @@ const faqs = [
   {
     question: "How often are new tools added?",
     answer:
-      "We add new tools regularly. Check the 'New Tools' section on our homepage to see the latest additions. We also update existing tools based on user feedback and feature requests.",
+      "The catalogue grows as new tools are finished and tested. Requests from visitors help decide what comes next.",
   },
   {
     question: "Can I suggest a new tool or feature?",
     answer:
-      "We'd love to hear from you! Use the Contact form in the footer or email us directly. We prioritize user-requested tools and implement the most popular suggestions.",
-  },
-  {
-    question: "Do you offer an API for developers?",
-    answer:
-      "We're working on a developer API that will allow programmatic access to our tools. Sign up for our newsletter below to be notified when it launches. In the meantime, all tools are free to use via the website.",
+      "We'd love to hear from you. Use 'Request a Tool' in the footer or send us a message on the Contact page.",
   },
 ];
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const [email, setEmail] = useState("");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email.trim()) {
-      toast.success("Thanks for subscribing! We'll keep you updated.");
-      setEmail("");
-    }
-  };
+  const openContact = useStore((state) => state.openContact);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/40 to-white py-16 dark:from-emerald-950/10 dark:to-slate-950 sm:py-20">
+    <section id="faq-section" className="relative overflow-hidden bg-gradient-to-b from-emerald-50/40 to-white py-16 dark:from-emerald-950/10 dark:to-slate-950 sm:py-20">
       <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-8 xl:px-12">
         {/* Header */}
         <div className="mb-12 text-center">
@@ -163,59 +149,26 @@ export function FAQSection() {
             </div>
           </div>
 
-          {/* Newsletter signup */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="lg:col-span-1"
           >
-            <div className="sticky top-28 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 p-6 text-white shadow-xl">
-              <div className="absolute right-0 top-0 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
-              <div className="relative">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-                  <Mail className="h-6 w-6" />
-                </div>
-                <h3 className="mb-2 text-xl font-bold">Stay Updated</h3>
-                <p className="mb-4 text-sm text-emerald-50">
-                  Get notified about new tools, features, and tips. No spam, unsubscribe anytime.
-                </p>
-                <form onSubmit={handleSubmit} className="space-y-3">
-                  <Input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
-                    className="border-white/30 bg-white/10 text-white placeholder:text-emerald-100 focus:border-white focus:ring-white/30"
-                  />
-                  <Button
-                    type="submit"
-                    className="w-full bg-white text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-                  >
-                    Subscribe
-                  </Button>
-                </form>
-                <p className="mt-3 text-xs text-emerald-100">
-                  Join 50,000+ developers, designers, and creators
-                </p>
-              </div>
-            </div>
-
             {/* Contact card */}
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="mb-1 font-bold text-slate-900 dark:text-white">
                 Still have questions?
               </h3>
               <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-                Our team is here to help you.
+                Send us a message and we will take a look.
               </p>
               <Button
                 variant="outline"
                 className="w-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
-                onClick={() => toast.info("Contact form coming soon!")}
+                onClick={openContact}
               >
-                Contact Support
+                Contact us
               </Button>
             </div>
           </motion.div>

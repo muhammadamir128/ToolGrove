@@ -11,12 +11,7 @@ export function SignOutModal() {
 
   if (!signOutModalOpen || !user) return null;
 
-  const handleConfirmLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      // non-blocking
-    }
+  const handleConfirmLogout = () => {
     logout();
     closeSignOutModal();
     toast.success("You have been signed out successfully.");

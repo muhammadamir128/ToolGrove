@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Star, Eye, Clock, Heart, Calendar, Share2,
+  ArrowLeft, Heart,
   Bookmark, ChevronRight, Calculator, FileText, Repeat, Type,
   Globe, Code2, DollarSign, HeartPulse, GraduationCap, Sparkles,
   Clock as ClockIcon, Image as ImageIcon, ShieldCheck, BarChart3,
@@ -28,10 +28,10 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   ShieldCheck, BarChart3, Wrench,
 };
 
-export function ToolRunner() {
-  const { activeToolId, goHome, openCategory, toggleFavorite, favorites } = useStore();
+export function ToolRunner({ toolId }: { toolId: string }) {
+  const { goHome, openCategory, toggleFavorite, favorites } = useStore();
 
-  const tool = activeToolId ? getToolById(activeToolId) : null;
+  const tool = getToolById(toolId);
 
   if (!tool) return null;
 
@@ -46,13 +46,6 @@ export function ToolRunner() {
   const ToolComponent = tool.toolType
     ? getLazyToolComponent(tool.toolType)
     : null;
-
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      toast.success("Link copied to clipboard!");
-    }
-  };
 
   return (
     <div className="min-h-[60vh] bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/10 dark:to-slate-950">
@@ -113,22 +106,9 @@ export function ToolRunner() {
                 <p className="mt-1 max-w-2xl text-slate-600 dark:text-slate-400">
                   {tool.description}
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {tool.rating.toFixed(1)} rating
-                  </span>
-                  <span>·</span>
-                  <span className="flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5" />
-                    {tool.views.toLocaleString()} views
-                  </span>
-                  <span>·</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    Updated recently
-                  </span>
-                </div>
+                <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Free to use · No sign-up
+                </p>
               </div>
             </div>
 
@@ -159,11 +139,7 @@ export function ToolRunner() {
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-6"
             >
               <div id="tool-runner-content">
-                {ToolComponent ? (
-                  <ToolComponent />
-                ) : (
-                  <ComingSoon toolName={tool.name} />
-                )}
+                {ToolComponent && <ToolComponent />}
               </div>
 
               {/* Export and Action toolbar */}
@@ -191,7 +167,7 @@ export function ToolRunner() {
             </div>
 
             {/* Reviews & Ratings */}
-            <Reviews toolId={tool.id} toolName={tool.name} baseRating={tool.rating} />
+            <Reviews toolId={tool.id} toolName={tool.name} />
 
             {/* Recently Viewed carousel */}
             <RecentlyViewed currentToolId={tool.id} />
@@ -260,34 +236,4 @@ function MiniToolCard({ toolId, name, desc }: { toolId: string; name: string; de
       <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-emerald-500" />
     </button>
   );
-}
-
-function ComingSoon({ toolName }: { toolName: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="relative mb-6">
-        <div className="absolute inset-0 animate-pulse-ring rounded-full" />
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-xl">
-          <Wrench className="h-10 w-10 text-white" />
-        </div>
-      </div>
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-        {toolName}
-      </h3>
-      <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
-        This tool is being prepared and will be available soon. In the meantime,
-        explore our other fully functional tools.
-      </p>
-      <div className="mt-6 flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-sm text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
-        <Clock className="h-4 w-4" />
-        Coming Soon
-      </div>
-    </div>
-  );
-}
-
-function formatNum(n: number): string {
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "K";
-  return n.toString();
 }

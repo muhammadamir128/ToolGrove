@@ -2,13 +2,15 @@
 
 import { motion } from "framer-motion";
 import { Home, Search, ArrowLeft, Compass } from "lucide-react";
-import { useStore } from "@/lib/store";
+import { useRouter } from "next/navigation";
+import { categoryPath } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 import { categories } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 
 export default function NotFound() {
-  const { goHome, openCategory, setSearchQuery, setView } = useStore();
+  // This page is outside the app shell, so it needs a real navigation.
+  const router = useRouter();
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-emerald-50/50 to-white px-4 py-16 dark:from-emerald-950/20 dark:to-slate-950">
@@ -49,20 +51,14 @@ export default function NotFound() {
         {/* Action buttons */}
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button
-            onClick={goHome}
+            onClick={() => router.push("/")}
             className="w-full gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/40 sm:w-auto"
           >
             <Home className="h-4 w-4" />
             Back to Home
           </Button>
           <Button
-            onClick={() => {
-              setView("search");
-              setTimeout(() => {
-                const input = document.querySelector<HTMLInputElement>('input[placeholder*="1000"]');
-                input?.focus();
-              }, 200);
-            }}
+            onClick={() => router.push("/search")}
             variant="outline"
             className="w-full gap-2 sm:w-auto"
           >
@@ -85,7 +81,7 @@ export default function NotFound() {
             {categories.slice(0, 8).map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => openCategory(cat.id)}
+                onClick={() => router.push(categoryPath(cat.id))}
                 className={cn(
                   "rounded-full bg-gradient-to-r px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-transform hover:scale-105",
                   cat.color

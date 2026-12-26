@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-geist-sans",
@@ -12,9 +14,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ToolsGrove",
-  description:
-    "Free online tools for PDF, calculators, finance, text, SEO, developer tasks and more. 1000+ tools with no signup required. Instant access to all utilities.",
+  metadataBase: new URL(SITE_URL),
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     "free online tools",
     "calculator tools",
@@ -38,17 +40,15 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "ToolsGrove - 1000+ Free Online Utility Tools",
-    description:
-      "Free online tools for PDF, calculators, finance, text, SEO, developer tasks and more. No signup required.",
-    siteName: "ToolsGrove",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    siteName: SITE_NAME,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ToolsGrove - 1000+ Free Online Utility Tools",
-    description:
-      "Free online tools for PDF, calculators, finance, text, SEO, developer tasks and more.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
 };
 

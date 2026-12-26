@@ -1,5 +1,5 @@
 // Tool recommendation engine based on user behavior
-import { fullToolList, getToolById, type Tool } from "./tools-data";
+import { allTools, getToolById, type Tool } from "./tools-data";
 
 export interface Recommendation {
   tool: Tool;
@@ -13,7 +13,6 @@ export interface Recommendation {
  * - Same category as recent/favorite tools (high weight)
  * - Same category as favorites (highest weight)
  * - Popular tools (medium weight)
- * - Implemented tools (small bonus)
  * - Exclude already-used/favorited tools
  */
 export function getRecommendations(
@@ -50,19 +49,19 @@ export function getRecommendations(
 
   // If no history, return popular implemented tools
   if (categoryScores.size === 0) {
-    return fullToolList
-      .filter((t) => t.popular && t.implemented && !usedIds.has(t.id))
+    return allTools
+      .filter((t) => t.popular && !usedIds.has(t.id))
       .slice(0, limit)
       .map((tool) => ({
         tool,
-        reason: "Popular right now",
+        reason: "Popular pick",
         score: 50,
       }));
   }
 
   // Score all unused tools
-  const recommendations: Recommendation[] = fullToolList
-    .filter((t) => !usedIds.has(t.id) && t.implemented)
+  const recommendations: Recommendation[] = allTools
+    .filter((t) => !usedIds.has(t.id))
     .map((tool) => {
       let score = categoryScores.get(tool.categoryId) || 0;
       let reason = "Recommended for you";
@@ -85,11 +84,8 @@ export function getRecommendations(
       // Popular bonus
       if (tool.popular) {
         score += 3;
-        if (reason === "Recommended for you") reason = "Trending tool";
+        if (reason === "Recommended for you") reason = "Popular pick";
       }
-
-      // High rating bonus
-      if (tool.rating >= 4.5) score += 2;
 
       return { tool, reason, score };
     })
@@ -101,12 +97,12 @@ export function getRecommendations(
   if (recommendations.length < limit) {
     const fillCount = limit - recommendations.length;
     const existingIds = new Set(recommendations.map((r) => r.tool.id));
-    const fillers = fullToolList
-      .filter((t) => t.popular && t.implemented && !usedIds.has(t.id) && !existingIds.has(t.id))
+    const fillers = allTools
+      .filter((t) => t.popular && !usedIds.has(t.id) && !existingIds.has(t.id))
       .slice(0, fillCount)
       .map((tool) => ({
         tool,
-        reason: "Popular right now",
+        reason: "Popular pick",
         score: 1,
       }));
     recommendations.push(...fillers);

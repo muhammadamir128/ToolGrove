@@ -72,14 +72,12 @@ const floatingCards = [
 
 export function Hero() {
   const [query, setQuery] = useState("");
-  const { setView, setSearchQuery, openCategory } = useStore();
+  const { openSearch, openCategory } = useStore();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      setSearchQuery(query);
-      setView("search");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      openSearch(query.trim());
     }
   };
 
@@ -107,7 +105,7 @@ export function Hero() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               <CheckCircle2 className="h-4 w-4" />
-              {totalToolCount}+ Online Tools in One Place
+              {totalToolCount} Online Tools in One Place
             </div>
 
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/80 px-4 py-1.5 text-sm font-semibold text-teal-700 shadow-sm backdrop-blur dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
@@ -135,7 +133,7 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mx-auto mt-6 max-w-2xl text-base text-slate-600 dark:text-slate-400 sm:text-lg"
           >
-            Access {totalToolCount}+ free online tools for PDF conversion, calculators,
+            Access {totalToolCount} free online tools for PDF conversion, calculators,
             finance, text processing, SEO, developer utilities and more. No signup
             required, instant access to everything.
           </motion.p>
@@ -153,7 +151,7 @@ export function Hero() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 1000+ online tools..."
+                placeholder={`Search ${totalToolCount} online tools...`}
                 className="w-full bg-transparent py-2.5 pl-12 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
               />
             </div>

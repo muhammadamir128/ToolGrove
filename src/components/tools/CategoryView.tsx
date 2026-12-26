@@ -20,19 +20,18 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   ShieldCheck, BarChart3, Wrench,
 };
 
-type FilterType = "all" | "implemented" | "popular" | "new";
+type FilterType = "all" | "popular";
 
-export function CategoryView() {
-  const { activeCategoryId, goHome, openCategory } = useStore();
+export function CategoryView({ categoryId }: { categoryId: string }) {
+  const { goHome, openCategory } = useStore();
   const [filter, setFilter] = useState<FilterType>("all");
   const [search, setSearch] = useState("");
 
-  const category = activeCategoryId ? getCategoryById(activeCategoryId) : null;
-  const tools = activeCategoryId ? getToolsByCategory(activeCategoryId) : [];
+  const category = getCategoryById(categoryId);
+  const tools = getToolsByCategory(categoryId);
 
   const filtered = useMemo(() => {
     let result = tools;
-    if (filter === "implemented") result = result.filter((t) => t.implemented);
     if (filter === "popular") result = result.filter((t) => t.popular);
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -48,9 +47,7 @@ export function CategoryView() {
 
   const filters: { value: FilterType; label: string }[] = [
     { value: "all", label: "All Tools" },
-    { value: "implemented", label: "Ready to Use" },
     { value: "popular", label: "Popular" },
-    { value: "new", label: "New" },
   ];
 
   return (

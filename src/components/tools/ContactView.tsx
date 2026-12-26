@@ -3,52 +3,15 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Mail, MessageSquare, Send, MapPin, Phone,
-  Twitter, Facebook, Linkedin, Github, CheckCircle2, Clock,
+  ArrowLeft, Mail, Send, CheckCircle2, Lightbulb, Loader2,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import { totalToolCount } from "@/lib/tools-data";
 import { toast } from "sonner";
-
-const contactMethods = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: "support@toolsgrove.com",
-    href: "mailto:support@toolsgrove.com",
-    color: "from-emerald-500 to-teal-500",
-  },
-  {
-    icon: MessageSquare,
-    label: "Live Chat",
-    value: "Available 9am-6pm EST",
-    color: "from-sky-500 to-blue-500",
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: "+1 (555) 123-4567",
-    href: "tel:+15551234567",
-    color: "from-violet-500 to-purple-500",
-  },
-  {
-    icon: MapPin,
-    label: "Office",
-    value: "123 Tech Street, San Francisco, CA",
-    color: "from-amber-500 to-orange-500",
-  },
-];
-
-const socialLinks = [
-  { icon: Twitter, label: "Twitter", color: "hover:bg-sky-500" },
-  { icon: Facebook, label: "Facebook", color: "hover:bg-blue-600" },
-  { icon: Linkedin, label: "LinkedIn", color: "hover:bg-blue-700" },
-  { icon: Github, label: "GitHub", color: "hover:bg-slate-800" },
-];
 
 const faqs = [
   {
@@ -57,20 +20,20 @@ const faqs = [
   },
   {
     q: "Are the tools really free?",
-    a: "Yes! All 1000+ tools are 100% free with no signup required. We're committed to keeping them free forever.",
+    a: `Yes. All ${totalToolCount} tools are free to use with no signup required.`,
   },
   {
     q: "Can I use ToolsGrove for commercial projects?",
     a: "Absolutely. All tools can be used for personal and commercial projects without any restrictions.",
   },
   {
-    q: "Do you offer an API?",
-    a: "We're working on a developer API. Subscribe to our newsletter to be notified when it launches.",
+    q: "Do I need an account?",
+    a: "No. An account only lets you sync your favorites between devices.",
   },
 ];
 
 export function ContactView() {
-  const { goHome } = useStore();
+  const { goHome, openRequestToolModal } = useStore();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -96,7 +59,7 @@ export function ContactView() {
       });
       const data = await res.json();
       if (data.success) {
-        toast.success("Message saved to Neon PostgreSQL DB! We'll get back to you soon.");
+        toast.success("Message sent. Thank you.");
         setSubmitted(true);
         setForm({ name: "", email: "", subject: "General Inquiry", message: "" });
         setTimeout(() => setSubmitted(false), 5000);
@@ -104,7 +67,7 @@ export function ContactView() {
         toast.error(data.error || "Failed to send message");
       }
     } catch {
-      toast.error("Failed to send message to database");
+      toast.error("Could not send your message. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -150,7 +113,7 @@ export function ContactView() {
             >
               <h2 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">Send us a message</h2>
               <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">
-                Fill out the form below and we&apos;ll respond within 24 hours.
+                Fill out the form below. We reply to the email address you give us.
               </p>
 
               {submitted ? (
@@ -231,9 +194,10 @@ export function ContactView() {
                   </div>
                   <Button
                     type="submit"
+                    disabled={isSubmitting}
                     className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/40 sm:w-auto"
                   >
-                    <Send className="mr-2 h-4 w-4" />
+                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                     Send Message
                   </Button>
                 </form>
@@ -243,75 +207,22 @@ export function ContactView() {
 
           {/* Contact info sidebar */}
           <div className="space-y-6">
-            {/* Contact methods */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900"
             >
-              <h3 className="mb-4 font-bold text-slate-900 dark:text-white">Contact Methods</h3>
-              <div className="space-y-3">
-                {contactMethods.map((method) => {
-                  const content = (
-                    <div className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <div className={cn("flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm", method.color)}>
-                        <method.icon className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{method.label}</p>
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{method.value}</p>
-                      </div>
-                    </div>
-                  );
-                  return method.href ? (
-                    <a key={method.label} href={method.href} className="block">{content}</a>
-                  ) : (
-                    <div key={method.label}>{content}</div>
-                  );
-                })}
-              </div>
-            </motion.div>
-
-            {/* Social links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900"
-            >
-              <h3 className="mb-4 font-bold text-slate-900 dark:text-white">Follow Us</h3>
-              <div className="grid grid-cols-4 gap-2">
-                {socialLinks.map((social) => (
-                  <button
-                    key={social.label}
-                    onClick={() => toast.info(`Follow us on ${social.label}!`)}
-                    className={cn(
-                      "flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-transparent hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400",
-                      social.color
-                    )}
-                    aria-label={social.label}
-                  >
-                    <social.icon className="h-4 w-4" />
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Response time */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 p-5 text-white shadow-lg"
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                <h3 className="font-bold">Response Time</h3>
-              </div>
-              <p className="text-sm text-emerald-50">
-                We typically respond within 24 hours during business days. For urgent issues, use live chat.
+              <h3 className="mb-3 flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                <Lightbulb className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                Reporting a problem?
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Tell us which tool you used, what you entered, what you expected and what happened instead.
               </p>
+              <Button variant="outline" onClick={openRequestToolModal} className="mt-4 w-full">
+                Request a new tool
+              </Button>
             </motion.div>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, TreePine } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { categories } from "@/lib/tools-data";
+import { categories, totalToolCount } from "@/lib/tools-data";
 
 export function CTASection() {
   const { openCategory } = useStore();
@@ -43,7 +43,7 @@ export function CTASection() {
               Ready to get started?
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-base text-emerald-50 sm:text-lg">
-              Explore our complete collection of {categories.length} categories and 1000+ tools.
+              Explore our complete collection of {categories.length} categories and {totalToolCount} tools.
               No signup required — just pick a tool and start using it instantly.
             </p>
 
@@ -66,7 +66,7 @@ export function CTASection() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-emerald-50">
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                1000+ Tools
+                {totalToolCount} Tools
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />

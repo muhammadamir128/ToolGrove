@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { Calendar, Star, ArrowRight, Sparkles, Eye, Heart } from "lucide-react";
+import { Calendar, ArrowRight, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { fullToolList, getCategoryById } from "@/lib/tools-data";
+import { allTools, getCategoryById } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 
 // Deterministic selection based on day of year so it's stable per day
@@ -19,15 +19,8 @@ export function ToolOfTheDay() {
   const { openTool } = useStore();
 
   const tool = useMemo(() => {
-    // Only consider implemented tools
-    const implemented = fullToolList.filter((t) => t.implemented);
-    if (implemented.length === 0) return null;
-    const dayOfYear = getDayOfYear();
-    const idx = dayOfYear % implemented.length;
-    return implemented[idx];
+    return allTools[getDayOfYear() % allTools.length];
   }, []);
-
-  if (!tool) return null;
 
   const cat = getCategoryById(tool.categoryId);
 
@@ -69,18 +62,6 @@ export function ToolOfTheDay() {
               <span className={cn("rounded-md bg-gradient-to-r px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white", cat?.color)}>
                 {cat?.name}
               </span>
-              <span className="inline-flex items-center gap-1 text-sm text-amber-700 dark:text-amber-400">
-                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                {tool.rating.toFixed(1)}
-              </span>
-              <span className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
-                <Eye className="h-3.5 w-3.5" />
-                {(tool.views / 1000).toFixed(1)}K
-              </span>
-              <span className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
-                <Heart className="h-3.5 w-3.5" />
-                {tool.likes}
-              </span>
             </div>
 
             <p className="mb-6 text-slate-600 dark:text-slate-300">
@@ -110,28 +91,15 @@ export function ToolOfTheDay() {
                 <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover/totd:scale-110 group-hover/totd:rotate-3", cat?.color)}>
                   <span className="text-lg font-bold">{tool.name.slice(0, 2).toUpperCase()}</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={cn(
-                        "h-4 w-4",
-                        s <= Math.round(tool.rating)
-                          ? "fill-amber-400 text-amber-400"
-                          : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
-                      )}
-                    />
-                  ))}
-                </div>
               </div>
               <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-white">{tool.name}</h3>
               <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{tool.description}</p>
               <div className="flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Live
+                  Free to use
                 </span>
-                <span className="text-xs text-slate-400">{tool.lastUpdated}</span>
+                <span className="text-xs text-slate-400">No sign-up</span>
               </div>
             </motion.div>
           </div>

@@ -10,7 +10,7 @@ import {
   History, TrendingUp, BookOpen, GitCompare, Mail, Database,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { fullToolList, categories, getToolById, getCategoryById } from "@/lib/tools-data";
+import { allTools, categories, getToolById, getCategoryById } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -206,16 +206,15 @@ export function CommandPalette() {
       });
     });
 
-    // Popular/implemented tools (include all so search is comprehensive)
-    fullToolList
-      .filter((t) => t.popular || t.implemented)
+    // Every tool, so search is comprehensive
+    allTools
       .forEach((tool) => {
         const cat = getCategoryById(tool.categoryId);
         const Icon = iconMap[tool.iconName] || (cat ? iconMap[cat.iconName] : Wrench) || Wrench;
         items.push({
           id: `tool-${tool.id}`,
           label: tool.name,
-          description: `${cat?.name || ""}${tool.implemented ? " · Live" : ""}`,
+          description: cat?.name || "",
           type: "tool",
           icon: Icon,
           color: cat?.color,
@@ -235,7 +234,7 @@ export function CommandPalette() {
       items = items.filter((item) => {
         if (item.type === "tool") {
           // Check if the tool's category matches
-          const tool = fullToolList.find((t) => t.id === item.id.replace("tool-", "").replace("recent-", "").replace("fav-", ""));
+          const tool = allTools.find((t) => t.id === item.id.replace("tool-", "").replace("recent-", "").replace("fav-", ""));
           return tool?.categoryId === activeCategory;
         }
         if (item.type === "category") {

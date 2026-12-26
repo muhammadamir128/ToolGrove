@@ -1,39 +1,36 @@
 "use client";
 
-import {
-  TreePine, Twitter, Facebook, Linkedin, Youtube, Instagram, Github,
-  Mail, ArrowUp, Heart, Keyboard,
-} from "lucide-react";
-import { categories } from "@/lib/tools-data";
+import { TreePine, ArrowUp, Heart, Keyboard } from "lucide-react";
+import { allTools, categories } from "@/lib/tools-data";
+import { scrollToSection } from "@/lib/routes";
 import { useStore } from "@/lib/store";
-import { Button } from "@/components/ui/button";
 
 const footerLinks = {
-  Company: ["About Us", "Privacy Policy", "Terms of Service", "Contact Us", "Platform Stats"],
-  Resources: ["Blog", "Request a Tool", "FAQ", "Help Center", "API Docs"],
-  Tools: ["Popular Tools", "New Tools", "All Categories", "Compare Tools", "Sitemap"],
+  Company: ["Contact Us", "Statistics"],
+  Resources: ["Blog", "Request a Tool", "FAQ"],
+  Tools: ["Popular Tools", "All Categories", "Compare Tools", "Sitemap"],
 };
 
-const socialLinks = [
-  { icon: Twitter, label: "Twitter", href: "#" },
-  { icon: Facebook, label: "Facebook", href: "#" },
-  { icon: Linkedin, label: "LinkedIn", href: "#" },
-  { icon: Youtube, label: "YouTube", href: "#" },
-  { icon: Instagram, label: "Instagram", href: "#" },
-  { icon: Github, label: "GitHub", href: "#" },
-];
+const linkHrefs: Record<string, string> = {
+  "Contact Us": "/contact",
+  Statistics: "/stats",
+  Blog: "/blog",
+  "Compare Tools": "/compare",
+  Sitemap: "/sitemap.xml",
+};
 
 export function Footer() {
-  const { openCategory, goHome, openStats, openBlog, openCompare, openContact, openRequestToolModal, setView } = useStore();
+  const { openCategory, goHome, openStats, openBlog, openCompare, openContact, openRequestToolModal } = useStore();
 
   const handleLinkClick = (link: string) => {
-    if (link === "Platform Stats") openStats();
+    if (link === "Statistics") openStats();
     else if (link === "Blog") openBlog();
     else if (link === "Compare Tools") openCompare();
     else if (link === "Contact Us") openContact();
     else if (link === "Request a Tool") openRequestToolModal();
-    else if (link === "Popular Tools") { setView("home"); setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100); }
-    else if (link === "All Categories") { setView("home"); setTimeout(() => document.getElementById("categories-section")?.scrollIntoView({ behavior: "smooth" }), 100); }
+    else if (link === "Popular Tools") { goHome(); scrollToSection("popular-section"); }
+    else if (link === "All Categories") { goHome(); scrollToSection("categories-section"); }
+    else if (link === "FAQ") { goHome(); scrollToSection("faq-section"); }
   };
 
   return (
@@ -77,33 +74,10 @@ export function Footer() {
               </div>
             </button>
             <p className="mt-4 max-w-sm text-sm text-slate-600 dark:text-slate-400">
-              Your one-stop destination for 1000+ free online tools. PDF converters,
+              Your one-stop destination for {allTools.length} free online tools. PDF converters,
               calculators, developer utilities, SEO tools and much more. No signup
               required, instant access.
             </p>
-
-            {/* Newsletter */}
-            <div className="mt-5">
-              <p className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Subscribe to updates
-              </p>
-              <form
-                onSubmit={(e) => e.preventDefault()}
-                className="flex max-w-sm items-center gap-2"
-              >
-                <div className="relative flex-1">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="email"
-                    placeholder="your@email.com"
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                  />
-                </div>
-                <Button type="submit" size="sm" className="bg-emerald-600 hover:bg-emerald-700">
-                  Subscribe
-                </Button>
-              </form>
-            </div>
           </div>
 
           {/* Link columns */}
@@ -116,8 +90,10 @@ export function Footer() {
                 {links.map((link) => (
                   <li key={link}>
                     <a
-                      href="#"
+                      href={linkHrefs[link] ?? "/"}
                       onClick={(e) => {
+                        // The sitemap is a real file; everything else switches views in place.
+                        if (link === "Sitemap" || e.ctrlKey || e.metaKey) return;
                         e.preventDefault();
                         handleLinkClick(link);
                       }}
@@ -132,22 +108,8 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Social + back to top */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-6 dark:border-slate-900 sm:flex-row">
-          <div className="flex items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                onClick={(e) => e.preventDefault()}
-                aria-label={social.label}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/50"
-              >
-                <social.icon className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
-
+        {/* Shortcuts + back to top */}
+        <div className="mt-10 flex justify-center border-t border-slate-100 pt-6 dark:border-slate-900 sm:justify-end">
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "?" }))}

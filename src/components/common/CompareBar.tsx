@@ -2,12 +2,14 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { X, GitCompare, ArrowRight } from "lucide-react";
+import { useRoute } from "@/hooks/use-route";
 import { useStore } from "@/lib/store";
 import { getToolById, getCategoryById } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 
 export function CompareBar() {
-  const { compareList, toggleCompare, openCompare, view } = useStore();
+  const { compareList, toggleCompare, openCompare } = useStore();
+  const { view } = useRoute();
 
   // Don't show on the compare page itself
   if (view === "compare" || compareList.length === 0) return null;
