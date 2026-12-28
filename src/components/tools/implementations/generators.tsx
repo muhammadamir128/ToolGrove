@@ -2302,96 +2302,246 @@ export const ImageRotator = () => {
 // ==================== Tool: imageFormatConverter ====================
 export const ImageFormatConverter = () => {
   const [imgUrl, setImgUrl] = useState<string | null>(null);
-  const [format, setFormat] = useState<"image/png" | "image/jpeg" | "image/webp">("image/webp");
-  const [quality, setQuality] = useState(0.8);
+  const [sourceName, setSourceName] = useState<string>("");
+  const [sourceSize, setSourceSize] = useState<number>(0);
+  const [sourceDims, setSourceDims] = useState<{ w: number; h: number } | null>(null);
+  const [format, setFormat] = useState<"image/png" | "image/jpeg" | "image/webp">("image/png");
+  const [quality, setQuality] = useState(0.92);
+  const [preserveDims, setPreserveDims] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
   const [outUrl, setOutUrl] = useState<string | null>(null);
   const [outSize, setOutSize] = useState(0);
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file.");
+      toast.error("Please select a valid image file.");
       return;
     }
-    setImgUrl(URL.createObjectURL(file));
+    const url = URL.createObjectURL(file);
+    setImgUrl(url);
+    setSourceName(file.name);
+    setSourceSize(file.size);
     setOutUrl(null);
+    setOutSize(0);
+    try {
+      const img = await loadImage(url);
+      setSourceDims({ w: img.naturalWidth, h: img.naturalHeight });
+    } catch {
+      setSourceDims(null);
+    }
+  };
+
+  const resetAll = () => {
+    setImgUrl(null);
+    setSourceName("");
+    setSourceSize(0);
+    setSourceDims(null);
+    setOutUrl(null);
+    setOutSize(0);
   };
 
   const convert = async () => {
     if (!imgUrl) return;
     const img = await loadImage(imgUrl);
     const canvas = document.createElement("canvas");
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
+    const targetW = preserveDims ? img.naturalWidth : Math.min(img.naturalWidth, 1920);
+    const targetH = preserveDims
+      ? img.naturalHeight
+      : Math.round((img.naturalHeight / img.naturalWidth) * targetW);
+    canvas.width = targetW;
+    canvas.height = targetH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if (format === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(img, 0, 0, targetW, targetH);
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
         setOutUrl(URL.createObjectURL(blob));
         setOutSize(blob.size);
-        toast.success("Converted!");
+        toast.success("Image converted successfully!");
       },
       format,
-      quality
+      format === "image/png" ? undefined : quality
     );
   };
 
   const ext = format === "image/png" ? "png" : format === "image/jpeg" ? "jpg" : "webp";
+  const baseName = sourceName ? sourceName.replace(/\.[^.]+$/, "") : "converted";
 
   return (
     <div className="space-y-4">
-      <div className={cardCls}>
-        <Label className="block">
-          <div className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg cursor-pointer hover:border-emerald-500 transition">
-            <div className="text-center">
-              <Upload className="h-8 w-8 mx-auto text-slate-400" />
-              <p className="mt-2 text-sm text-slate-500">Click to upload an image</p>
+      {/* Dashed Drag & Drop Zone */}
+      <Label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f) handleFile(f);
+        }}
+        className="block cursor-pointer"
+      >
+        <div
+          className={`relative flex min-h-[210px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-all ${
+            isDragging
+              ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30"
+              : "border-slate-300/90 bg-slate-50/60 hover:border-emerald-500/70 hover:bg-emerald-50/30 dark:border-white/[0.14] dark:bg-[#091319] dark:hover:border-emerald-500/50 dark:hover:bg-[#0c1a22]"
+          }`}
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-pattern-sm opacity-60 dark:opacity-35" />
+          <div className="relative flex flex-col items-center">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-200 bg-violet-50 text-violet-600 shadow-xs dark:border-violet-400/25 dark:bg-violet-500/12 dark:text-violet-400">
+              <Upload className="h-6 w-6" />
+            </div>
+            <p className="text-base font-semibold text-slate-900 dark:text-white">
+              {sourceName ? sourceName : "Drag & drop your image here, or click to browse"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {sourceName
+                ? `${formatBytes(sourceSize)}${sourceDims ? ` · ${sourceDims.w}×${sourceDims.h}px` : ""} — Click or drop to replace`
+                : "Supports JPG, PNG, WebP, GIF · Instant local conversion"}
+            </p>
+            <div className="mt-3.5 flex items-center gap-2 text-[11px] font-semibold">
+              <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300">
+                IMAGE
+              </span>
+              <ArrowLeftRight className="h-3.5 w-3.5 text-emerald-500" />
+              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/12 dark:text-emerald-300">
+                {ext.toUpperCase()}
+              </span>
             </div>
           </div>
-          <Input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
-        </Label>
+        </div>
+        <Input
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) handleFile(f);
+          }}
+        />
+      </Label>
+
+      {/* Conversion Options Bar */}
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 sm:grid-cols-3 sm:items-center dark:border-white/[0.08] dark:bg-white/[0.03]">
+        <div>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Output Format
+          </label>
+          <Select value={format} onValueChange={(v) => { setFormat(v as typeof format); setOutUrl(null); }}>
+            <SelectTrigger className="h-9 w-full bg-white dark:border-white/[0.1] dark:bg-[#0e1b22]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="image/png">PNG (Lossless)</SelectItem>
+              <SelectItem value="image/jpeg">JPEG (Compact)</SelectItem>
+              <SelectItem value="image/webp">WebP (Modern)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span>{format === "image/png" ? "Compression" : "Quality"}</span>
+            <span className="text-slate-700 dark:text-slate-200">
+              {format === "image/png" ? "Lossless" : `${Math.round(quality * 100)}%`}
+            </span>
+          </div>
+          {format === "image/png" ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">Max quality with alpha support</p>
+          ) : (
+            <Slider
+              value={[quality * 100]}
+              min={10}
+              max={100}
+              step={5}
+              onValueChange={(v) => setQuality(v[0] / 100)}
+            />
+          )}
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={preserveDims}
+            onChange={(e) => setPreserveDims(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
+          />
+          Preserve original dimensions
+        </label>
       </div>
 
-      {imgUrl && (
-        <div className={cardCls}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <ToolField label="Output Format">
-              <Select value={format} onValueChange={(v) => setFormat(v as typeof format)}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="image/png">PNG (lossless)</SelectItem>
-                  <SelectItem value="image/jpeg">JPEG</SelectItem>
-                  <SelectItem value="image/webp">WebP</SelectItem>
-                </SelectContent>
-              </Select>
-            </ToolField>
-            {format !== "image/png" && (
-              <ToolField label={`Quality: ${Math.round(quality * 100)}%`}>
-                <Slider value={[quality * 100]} min={10} max={100} step={5} onValueChange={(v) => setQuality(v[0] / 100)} />
-              </ToolField>
-            )}
-          </div>
-          <Button onClick={convert} className="mt-3 bg-emerald-600 hover:bg-emerald-700 gap-1.5">
-            <ArrowLeftRight className="h-4 w-4" /> Convert
+      {/* Actions Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            onClick={convert}
+            disabled={!imgUrl}
+            className="h-9 gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            Convert to {ext.toUpperCase()}
           </Button>
-        </div>
-      )}
-
-      {outUrl && (
-        <div className={cardCls}>
-          <img src={outUrl} alt="converted" className="w-full max-h-72 object-contain rounded mb-3" />
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500">{formatBytes(outSize)}</span>
-            <a href={outUrl} download={`converted.${ext}`}>
-              <Button className="bg-emerald-600 hover:bg-emerald-700 gap-1.5">
-                <Download className="h-4 w-4" /> Download {ext.toUpperCase()}
+          {outUrl && (
+            <a href={outUrl} download={`${baseName}.${ext}`}>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 gap-1.5 rounded-lg border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500/35 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download {ext.toUpperCase()} ({formatBytes(outSize)})
               </Button>
             </a>
+          )}
+          {(imgUrl || outUrl) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={resetAll}
+              className="h-9 rounded-lg text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          100% Private · Processed locally in your browser
+        </p>
+      </div>
+
+      {/* Preview Output */}
+      {outUrl && (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
+          <img
+            src={outUrl}
+            alt="Converted preview"
+            className="mx-auto max-h-80 w-full rounded-lg object-contain"
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 text-xs text-slate-600 dark:border-white/[0.08] dark:text-slate-400">
+            <span>
+              Original: <strong className="text-slate-900 dark:text-white">{formatBytes(sourceSize)}</strong>
+              {" → "}
+              Output ({ext.toUpperCase()}):{" "}
+              <strong className="text-emerald-700 dark:text-emerald-400">{formatBytes(outSize)}</strong>
+            </span>
+            {sourceDims && (
+              <span>
+                {sourceDims.w}×{sourceDims.h}px
+              </span>
+            )}
           </div>
         </div>
       )}

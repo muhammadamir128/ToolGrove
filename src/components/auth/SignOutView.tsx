@@ -10,7 +10,8 @@ import { useStore } from "@/lib/store";
 export function SignOutView() {
   const { user, authReady, logout, openAuth, goHome } = useStore();
 
-  const cancel = () => navigate(returnPath(new URLSearchParams(window.location.search).get("next")) ?? "/");
+  const cancel = () =>
+    navigate(returnPath(new URLSearchParams(window.location.search).get("next")) ?? "/");
 
   const confirm = () => {
     logout();
@@ -29,12 +30,21 @@ export function SignOutView() {
   if (!user) {
     return (
       <>
-        <AuthHeading title="You are signed out">Every tool still works without an account.</AuthHeading>
+        <AuthHeading title="You are signed out">
+          Every tool still works without an account.
+        </AuthHeading>
         <div className="space-y-3">
-          <Button onClick={goHome} className="h-12 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white hover:bg-emerald-800">
+          <Button
+            onClick={goHome}
+            className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(5,150,105,0.55)] hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+          >
             Back to home
           </Button>
-          <Button variant="outline" onClick={() => openAuth("login")} className="h-12 w-full rounded-xl text-sm font-semibold">
+          <Button
+            variant="outline"
+            onClick={() => openAuth("login")}
+            className="h-11 w-full rounded-xl border-slate-200 text-sm font-semibold dark:border-white/[0.1] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
+          >
             Sign in again
           </Button>
         </div>
@@ -49,11 +59,18 @@ export function SignOutView() {
       </AuthHeading>
       <UserSummary user={user} />
       <div className="mt-6 space-y-3">
-        <Button onClick={confirm} className="h-12 w-full rounded-xl bg-rose-600 text-sm font-semibold text-white hover:bg-rose-700">
+        <Button
+          onClick={confirm}
+          className="h-11 w-full rounded-xl bg-rose-600 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(225,29,72,0.45)] hover:bg-rose-700"
+        >
           <LogOut className="h-4 w-4" />
           Sign out
         </Button>
-        <Button variant="outline" onClick={cancel} className="h-12 w-full rounded-xl text-sm font-semibold">
+        <Button
+          variant="outline"
+          onClick={cancel}
+          className="h-11 w-full rounded-xl border-slate-200 text-sm font-semibold dark:border-white/[0.1] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
+        >
           Stay signed in
         </Button>
       </div>

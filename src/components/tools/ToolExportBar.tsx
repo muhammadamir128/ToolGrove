@@ -73,7 +73,7 @@ export function ToolExportBar({ toolName }: ToolExportBarProps) {
   };
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
       <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
         <Sparkles className="h-4 w-4 text-emerald-600" />
         <span>Export & Actions:</span>

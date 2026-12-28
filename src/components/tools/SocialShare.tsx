@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Share2, Twitter, Facebook, Linkedin, Link2, Mail, Check,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -65,15 +64,14 @@ export function SocialShare({ toolName, toolDescription }: SocialShareProps) {
 
   return (
     <div className="relative">
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="gap-1.5"
+        className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/[0.2] dark:hover:bg-white/[0.08]"
       >
-        <Share2 className="h-4 w-4" />
-        Share
-      </Button>
+        <Share2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+        <span>Share Tool</span>
+      </button>
 
       <AnimatePresence>
         {open && (

@@ -42,7 +42,7 @@ export function SearchResults() {
                 Search results for &ldquo;{searchQuery}&rdquo;
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                {results.length} tools found
+                {results.length} {results.length === 1 ? "tool" : "tools"} found
               </p>
             </div>
             <button
