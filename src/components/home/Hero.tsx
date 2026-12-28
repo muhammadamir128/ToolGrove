@@ -52,7 +52,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate border-b border-emerald-100 bg-emerald-50/60 dark:border-emerald-950 dark:bg-emerald-950/30"
+      className="relative isolate -mt-[84px] border-b border-emerald-100 bg-emerald-50/60 pt-[84px] dark:border-emerald-950 dark:bg-emerald-950/30"
     >
       <HeroBackground />
       <div className="mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6 xl:px-12">

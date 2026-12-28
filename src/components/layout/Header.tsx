@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import {
   Menu,
-  X,
   Search,
   Zap,
   ChevronDown,
@@ -12,7 +11,6 @@ import {
   Home as HomeIcon,
   Calculator,
   FileText,
-  PenTool,
   Newspaper,
   Repeat,
   Type,
@@ -34,6 +32,8 @@ import {
   LogIn,
   LogOut,
   UserPlus,
+  Flame,
+  Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,23 +47,57 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useRoute } from "@/hooks/use-route";
 import { scrollToSection } from "@/lib/routes";
 import { useStore } from "@/lib/store";
-import { categories, totalToolCount } from "@/lib/tools-data";
+import {
+  categories,
+  getCategoryById,
+  getPopularTools,
+  getToolsByCategory,
+  totalToolCount,
+} from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoMark, Wordmark } from "@/components/common/Logo";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Calculator, FileText, Repeat, Type, Globe, Code2, DollarSign,
-  HeartPulse, GraduationCap, Sparkles, Clock, Image: ImageIcon,
-  ShieldCheck, BarChart3, Wrench, Grid3x3,
+  Calculator,
+  FileText,
+  Repeat,
+  Type,
+  Globe,
+  Code2,
+  DollarSign,
+  HeartPulse,
+  GraduationCap,
+  Sparkles,
+  Clock,
+  Image: ImageIcon,
+  ShieldCheck,
+  BarChart3,
+  Wrench,
+  Grid3x3,
+  Database,
 };
+
+function ActiveTopBar() {
+  return (
+    <motion.span
+      layoutId="header-active-indicator"
+      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+      className="pointer-events-none absolute inset-x-1.5 top-0 h-[2.5px] rounded-b-full bg-emerald-500 shadow-[0_2px_10px_rgba(16,185,129,0.65)] dark:bg-emerald-400"
+    />
+  );
+}
 
 export function Header() {
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
-  const [searchVal, setSearchVal] = useState("");
+
+  const popularTools = useMemo(() => getPopularTools().slice(0, 8), []);
+  const categoryCounts = useMemo(
+    () => Object.fromEntries(categories.map((cat) => [cat.id, getToolsByCategory(cat.id).length])),
+    []
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -72,7 +106,7 @@ export function Header() {
   const {
     goHome,
     openCategory,
-    openSearch,
+    openTool,
     openFavorites,
     openRecent,
     openBlog,
@@ -83,349 +117,431 @@ export function Header() {
     openAuth,
     openAccount,
     openSignOut,
-    logout,
   } = useStore();
-  const { view } = useRoute();
+  const { view, categoryId } = useRoute();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchVal.trim()) {
-      openSearch(searchVal.trim());
-      setShowSearch(false);
-    }
+  const openCommandPalette = () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
   };
 
-  return (
-    <header className="sticky top-0 z-50 w-full">
-      {/* Announcement bar - Full width */}
-      <div className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white">
-        <div className="mx-auto flex w-full max-w-[1720px] items-center justify-between px-4 py-1.5 text-xs sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <Zap className="h-3.5 w-3.5 flex-shrink-0 animate-pulse text-amber-300" />
-            <span className="font-medium hidden sm:inline">
-              <strong>{totalToolCount} Free Tools:</strong> PDF, Calculators, Finance, Text, SEO, Developers & more.
-            </span>
-            <span className="font-medium sm:hidden">
-              {totalToolCount} Free Online Utilities
-            </span>
-          </div>
+  const isHomeActive = view === "home";
+  const isCategoriesActive = view === "category" && categoryId !== "developer-tools";
+  const isBlogActive = view === "blog";
+  const isDevActive = view === "category" && categoryId === "developer-tools";
+  const isAdminActive = view === "admin";
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-100">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-              </span>
-              100% Free & Fast
+  const navButtonClass = (active: boolean) =>
+    cn(
+      "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm",
+      active
+        ? "text-emerald-600 dark:text-emerald-400"
+        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+    );
+
+  return (
+    <>
+      {/* Top Announcement Bar */}
+      <div
+        role="region"
+        aria-label="Announcement"
+        className="w-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white"
+      >
+        <div className="mx-auto flex w-full max-w-[1640px] items-center justify-center px-4 py-1.5 text-center text-xs font-medium tracking-[0.01em] sm:px-6">
+          <div className="flex items-center justify-center gap-2 truncate">
+            <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-300 text-amber-300" aria-hidden />
+            <span className="truncate md:hidden">
+              {totalToolCount} Free Tools · 100% Free &amp; Fast · Instant Access
             </span>
-            <span className="text-[11px] text-emerald-200 hidden md:inline">• Instant Access</span>
+            <span className="hidden truncate md:inline">
+              <strong className="font-semibold">{totalToolCount} Free Tools:</strong> PDF, Calculators, Finance, Text, SEO, Developers &amp; more
+              <span className="mx-2 opacity-60">·</span>
+              100% Free &amp; Fast
+              <span className="mx-2 opacity-60">·</span>
+              Instant Access
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Main nav - Full width fluid */}
-      <div
-        className={cn(
-          "w-full border-b backdrop-blur-xl transition-all duration-300",
-          scrolled
-            ? "bg-white/95 dark:bg-slate-950/95 shadow-sm"
-            : "bg-white/85 dark:bg-slate-950/85"
-        )}
-      >
-        <div className="mx-auto flex h-16 w-full max-w-[1720px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-10">
-          {/* Logo */}
-          <button
-            onClick={goHome}
-            className="flex items-center gap-2.5 transition-transform hover:scale-[1.02] flex-shrink-0"
-          >
-            <LogoMark className="h-11 w-11" />
-            <div className="flex flex-col text-left leading-none">
-              <Wordmark className="text-xl" />
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {totalToolCount} Online Tools
-              </span>
-            </div>
-          </button>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 whitespace-nowrap xl:gap-1.5 lg:flex">
+      {/* Floating Sticky Header */}
+      <header className="sticky top-0 z-50 w-full px-3 pt-3 pb-2 sm:px-5 lg:px-8">
+        <div
+          className={cn(
+            "mx-auto flex h-16 w-full max-w-[1640px] items-center justify-between gap-3 rounded-2xl border px-3.5 backdrop-blur-xl transition-all duration-300 sm:px-5 lg:px-6",
+            scrolled
+              ? "border-slate-200 bg-white/95 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.16)] dark:border-white/[0.12] dark:bg-[#0e191f]/95 dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.72)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
+              : "border-slate-200/90 bg-white/90 shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] dark:border-white/[0.09] dark:bg-[#122026]/88 dark:shadow-[0_10px_32px_-10px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
+          )}
+        >
+          {/* Left: Brand + Primary Nav */}
+          <div className="flex h-full min-w-0 items-center gap-4 xl:gap-8">
             <button
+              type="button"
               onClick={goHome}
-              className={cn(
-                "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                view === "home"
-                  ? "bg-emerald-50 text-emerald-700 font-semibold dark:bg-emerald-950/50 dark:text-emerald-400"
-                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-              )}
+              className="flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform hover:scale-[1.015] focus-visible:outline-emerald-500"
             >
-              <HomeIcon className="h-4 w-4" />
-              Home
+              <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
+              <div className="flex flex-col text-left leading-tight">
+                <Wordmark className="text-[18px] sm:text-[19px]" />
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {totalToolCount} Online Tools
+                </span>
+              </div>
             </button>
 
-            {/* Categories Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
-                  <Grid3x3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  Categories
-                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+            {/* Desktop Navigation */}
+            <nav aria-label="Main navigation" className="hidden h-full items-center gap-0.5 whitespace-nowrap lg:flex xl:gap-1">
+              {/* Home */}
+              <div className="relative flex h-full items-center">
+                {isHomeActive && <ActiveTopBar />}
+                <button type="button" onClick={goHome} className={navButtonClass(isHomeActive)}>
+                  <HomeIcon className="h-4 w-4" aria-hidden />
+                  <span>Home</span>
                 </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-[94vw] max-w-[720px] sm:w-[720px] p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl"
-                align="start"
-                sideOffset={8}
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between px-2 py-1 pb-2 border-b border-slate-100 dark:border-slate-800/80 mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                      Tool Categories
-                    </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">
-                      {categories.length} Categories
-                    </span>
-                  </div>
-                  <DropdownMenuItem asChild>
+              </div>
+
+              {/* Categories Mega Dropdown */}
+              <div className="relative flex h-full items-center">
+                {isCategoriesActive && <ActiveTopBar />}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      onClick={() => {
-                        goHome();
-                        scrollToSection("categories-section");
-                      }}
-                      className="text-xs font-medium text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors flex items-center gap-1 group/btn cursor-pointer"
+                      className={cn(
+                        navButtonClass(isCategoriesActive),
+                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
+                      )}
                     >
-                      Explore all
-                      <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
+                      <span>Categories</span>
+                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                     </button>
-                  </DropdownMenuItem>
-                </div>
-
-                {/* Categories 3-column grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 p-0.5">
-                  {categories.map((cat) => {
-                    const Icon = iconMap[cat.iconName] || Grid3x3;
-                    return (
-                      <DropdownMenuItem
-                        key={cat.id}
-                        onClick={() => openCategory(cat.id)}
-                        className="group flex items-center gap-2.5 rounded-xl p-2 cursor-pointer transition-all duration-150 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 focus:bg-emerald-50/80 dark:focus:bg-emerald-950/40"
-                      >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs group-hover:scale-105 group-hover:shadow-md group-hover:shadow-emerald-500/20 transition-all">
-                          <Icon className="h-4 w-4 text-white" />
-                        </div>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 truncate">
-                            {cat.name}
-                          </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {cat.description}
-                          </span>
-                        </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-[94vw] max-w-[740px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[740px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                    align="start"
+                    sideOffset={14}
+                  >
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-100 px-2 pb-2.5 pt-1 dark:border-white/[0.08]">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                          Tool Categories
+                        </span>
+                        <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                          {categories.length} Categories
+                        </span>
+                      </div>
+                      <DropdownMenuItem asChild>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            goHome();
+                            scrollToSection("categories-section");
+                          }}
+                          className="group/btn flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+                        >
+                          Explore all
+                          <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
+                        </button>
                       </DropdownMenuItem>
-                    );
-                  })}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-1.5 p-0.5 sm:grid-cols-2 md:grid-cols-3">
+                      {categories.map((cat) => {
+                        const Icon = iconMap[cat.iconName] || Grid3x3;
+                        const active = view === "category" && categoryId === cat.id;
+                        return (
+                          <DropdownMenuItem
+                            key={cat.id}
+                            onClick={() => openCategory(cat.id)}
+                            className={cn(
+                              "group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-all duration-150",
+                              active
+                                ? "bg-emerald-50 dark:bg-emerald-950/50"
+                                : "hover:bg-emerald-50/80 focus:bg-emerald-50/80 dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
+                            )}
+                          >
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs transition-transform group-hover:scale-105">
+                              <Icon className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="truncate text-xs font-semibold text-slate-900 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
+                                  {cat.name}
+                                </span>
+                                <span className="shrink-0 text-[10px] font-medium tabular-nums text-slate-400 dark:text-slate-500">
+                                  {categoryCounts[cat.id]}
+                                </span>
+                              </div>
+                              <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                {cat.description}
+                              </span>
+                            </div>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between border-t border-slate-100 px-2 pt-2.5 text-[11px] text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+                      <span className="flex items-center gap-1.5">
+                        <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                        <span>{totalToolCount} Free Online Tools</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                        Instant access · No signup required
+                      </span>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              {/* Popular Dropdown */}
+              <div className="relative flex h-full items-center">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        navButtonClass(false),
+                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
+                      )}
+                    >
+                      <span>Popular</span>
+                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-[92vw] max-w-[520px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[520px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                    align="start"
+                    sideOffset={14}
+                  >
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-100 px-2 pb-2.5 pt-1 dark:border-white/[0.08]">
+                      <div className="flex items-center gap-2">
+                        <Flame className="h-3.5 w-3.5 text-orange-500" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                          Most Popular Tools
+                        </span>
+                      </div>
+                      <DropdownMenuItem asChild>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            goHome();
+                            scrollToSection("popular-section");
+                          }}
+                          className="group/btn flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                        >
+                          View all
+                          <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
+                        </button>
+                      </DropdownMenuItem>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                      {popularTools.map((tool) => {
+                        const cat = getCategoryById(tool.categoryId);
+                        const Icon = (cat && iconMap[cat.iconName]) || Wrench;
+                        return (
+                          <DropdownMenuItem
+                            key={tool.id}
+                            onClick={() => openTool(tool.id)}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-emerald-50/80 focus:bg-emerald-50/80 dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
+                          >
+                            <div
+                              className={cn(
+                                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-xs",
+                                cat?.color ?? "from-emerald-500 to-teal-600"
+                              )}
+                            >
+                              <Icon className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <span className="truncate text-xs font-semibold text-slate-900 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
+                                {tool.name}
+                              </span>
+                              <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                {tool.description}
+                              </span>
+                            </div>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              {/* Blog */}
+              <div className="relative flex h-full items-center">
+                {isBlogActive && <ActiveTopBar />}
+                <button type="button" onClick={openBlog} className={navButtonClass(isBlogActive)}>
+                  <span>Blog</span>
+                </button>
+              </div>
+
+              {/* API / Dev */}
+              <div className="relative flex h-full items-center">
+                {isDevActive && <ActiveTopBar />}
+                <button
+                  type="button"
+                  onClick={() => openCategory("developer-tools")}
+                  className={navButtonClass(isDevActive)}
+                >
+                  <span>API / Dev</span>
+                </button>
+              </div>
+
+              {/* Admin Panel (ADMIN only) */}
+              {mounted && user?.role === "ADMIN" && (
+                <div className="relative flex h-full items-center pl-1">
+                  <button
+                    type="button"
+                    onClick={openAdmin}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all",
+                      isAdminActive
+                        ? "border-amber-500 bg-amber-500 text-white shadow-sm"
+                        : "border-amber-300/70 bg-amber-50/80 text-amber-800 hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                    )}
+                    aria-label="Admin Panel"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span className="hidden xl:inline">Admin</span>
+                  </button>
                 </div>
-
-                {/* Footer bar */}
-                <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 px-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                    <span>{totalToolCount} Free Online Tools</span>
-                  </span>
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                    Instant access • No signup required
-                  </span>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Quick Categories */}
-            <button
-              onClick={() => openCategory("calculators")}
-              className="hidden min-[1720px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <Calculator className="h-4 w-4 text-emerald-600" />
-              Calculators
-            </button>
-            <button
-              onClick={() => openCategory("pdf-tools")}
-              className="hidden min-[1440px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <FileText className="h-4 w-4 text-rose-500" />
-              PDF Tools
-            </button>
-            <button
-              onClick={() => openCategory("developer-tools")}
-              className="hidden min-[1720px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <Code2 className="h-4 w-4 text-indigo-500" />
-              Developer
-            </button>
-            <button
-              onClick={() => openCategory("text-tools")}
-              className="hidden min-[1440px]:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <PenTool className="h-4 w-4 text-teal-500" />
-              Text Tools
-            </button>
-
-            {/* Blog */}
-            <button
-              onClick={() => openBlog()}
-              className={cn(
-                "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                view === "blog"
-                  ? "bg-emerald-50 text-emerald-700 font-semibold dark:bg-emerald-950/50 dark:text-emerald-400"
-                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               )}
-            >
-              <Newspaper className="h-4 w-4 text-blue-500" />
-              Blog
-            </button>
+            </nav>
+          </div>
 
-            {/* Admin Panel Button (Exclusive for ADMIN role) */}
-            {user?.role === "ADMIN" && (
-              <button
-                onClick={() => openAdmin()}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition-all",
-                  view === "admin"
-                    ? "bg-amber-500 text-white shadow-md"
-                    : "text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800"
-                )}
-                aria-label="Admin Panel"
-              >
-                <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                <span className="hidden xl:inline">Admin Panel</span>
-              </button>
-            )}
-          </nav>
-
-          {/* Right actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            {/* Search Trigger */}
+          {/* Right: Search + Utility Icons + Auth */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Search Box (md tablet & xl+ desktop) */}
             <button
-              onClick={() => setShowSearch(!showSearch)}
-              className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-emerald-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-emerald-600"
-              aria-label="Search tools"
+              type="button"
+              onClick={openCommandPalette}
+              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-52 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
+              aria-label="Search tools (Ctrl+K)"
               title="Search tools (Ctrl+K)"
             >
-              <Search className="h-4 w-4 text-slate-400" />
-              <span className="hidden md:inline lg:hidden xl:inline whitespace-nowrap font-medium">Search tools...</span>
-              <kbd className="hidden xl:inline rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+              <span className="flex min-w-0 items-center gap-2">
+                <Search className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                <span className="truncate font-normal">Search tools...</span>
+              </span>
+              <kbd className="shrink-0 rounded-md border border-slate-200/80 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-slate-400">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Favorites button */}
+            {/* Compact Search Icon (mobile & lg breakpoint) */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openCommandPalette}
+              className="h-9 w-9 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden lg:inline-flex xl:hidden dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              aria-label="Search tools"
+              title="Search tools (Ctrl+K)"
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </Button>
+
+            {/* Favorites */}
             <Button
               variant="ghost"
               size="icon"
               onClick={openFavorites}
-              className="relative hidden sm:inline-flex rounded-full text-slate-700 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30 h-9 w-9"
+              className="relative hidden h-9 w-9 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-500 sm:inline-flex dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
               aria-label="View favorites"
               title="Favorites"
             >
-              <Heart className="h-4 w-4" />
+              <Heart className="h-[18px] w-[18px]" />
               {mounted && favorites.length > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#122026]">
                   {favorites.length}
                 </span>
               )}
             </Button>
 
-            {/* Recent button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={openRecent}
-              className="relative hidden sm:inline-flex rounded-full text-slate-700 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/50 h-9 w-9"
-              aria-label="View recently used"
-              title="Recently Used"
-            >
-              <History className="h-4 w-4" />
-              {mounted && recentTools.length > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white">
-                  {recentTools.length}
-                </span>
-              )}
-            </Button>
-
-            {/* Theme toggle */}
+            {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* Authentication UI / User Profile Dropdown */}
+            {/* Auth Actions / User Profile */}
             {mounted && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-50/70 p-1 pl-1 pr-2.5 text-xs font-semibold text-slate-800 hover:bg-emerald-100/80 transition-all dark:bg-emerald-950/40 dark:text-slate-200 dark:border-emerald-800">
+                  <button
+                    type="button"
+                    className="hidden h-9 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-50/70 pl-1 pr-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-emerald-100/80 sm:flex dark:border-emerald-500/30 dark:bg-emerald-950/45 dark:text-slate-100 dark:hover:bg-emerald-900/50"
+                  >
                     <img
                       src={user.avatar}
                       alt={user.name}
-                      className="h-7 w-7 rounded-full bg-white object-cover shadow-xs dark:bg-slate-900"
+                      className="h-7 w-7 rounded-lg bg-white object-cover dark:bg-slate-900"
                     />
-                    <span className="hidden md:inline lg:hidden xl:inline max-w-[100px] truncate">{user.name}</span>
-                    <ChevronDown className="h-3 w-3 text-slate-400" />
+                    <span className="hidden max-w-[96px] truncate xl:inline">{user.name}</span>
+                    <ChevronDown className="h-3 w-3 opacity-60" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-60 p-2" align="end">
+                <DropdownMenuContent
+                  className="w-60 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                  align="end"
+                  sideOffset={14}
+                >
                   <div className="flex items-center gap-3 p-2">
                     <img
                       src={user.avatar}
                       alt={user.name}
                       className="h-10 w-10 rounded-xl bg-slate-100 object-cover dark:bg-slate-800"
                     />
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-bold text-slate-900 dark:text-white">
                         {user.name}
                       </span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                         {user.email}
                       </span>
                     </div>
                   </div>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="dark:bg-white/[0.08]" />
                   {user.role === "ADMIN" && (
                     <DropdownMenuItem
                       onClick={openAdmin}
-                      className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer bg-amber-50/80 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 font-bold mb-1 border border-amber-200 dark:border-amber-800"
+                      className="mb-1 flex cursor-pointer items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-2 font-semibold text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300"
                     >
-                      <ShieldCheck className="h-4 w-4 text-amber-600" />
+                      <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                       <span>Admin Dashboard</span>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
                     onClick={openAccount}
-                    className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl p-2"
                   >
-                    <User className="h-4 w-4 text-emerald-600" />
+                    <User className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     <span>My Profile</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={openFavorites}
-                    className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl p-2"
                   >
                     <Heart className="h-4 w-4 text-rose-500" />
-                    <span>Favorite Tools ({favorites.length})</span>
+                    <span>Favorites ({favorites.length})</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={openRecent}
-                    className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl p-2"
                   >
-                    <History className="h-4 w-4 text-teal-600" />
+                    <History className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                     <span>Recent Activity ({recentTools.length})</span>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="dark:bg-white/[0.08]" />
                   <DropdownMenuItem
                     onClick={openSignOut}
-                    className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl p-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700 dark:text-rose-400 dark:focus:bg-rose-950/40 dark:focus:text-rose-300"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Sign Out</span>
@@ -433,65 +549,78 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <div className="hidden items-center gap-1.5 sm:flex">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => openAuth("login")}
-                  className="h-9 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="h-9 rounded-xl px-3 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
                 >
-                  <LogIn className="mr-1.5 h-3.5 w-3.5" />
                   Sign In
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => openAuth("register")}
-                  className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md hover:shadow-lg transition-all h-9 px-3.5 text-xs font-semibold rounded-xl"
+                  className="h-9 rounded-xl bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-[0_2px_12px_-3px_rgba(16,185,129,0.55)] transition-all hover:bg-emerald-500 hover:shadow-[0_4px_16px_-3px_rgba(16,185,129,0.7)] dark:bg-emerald-500 dark:text-white dark:hover:bg-emerald-400"
                 >
-                  <UserPlus className="mr-1.5 h-3.5 w-3.5" />
                   Register
                 </Button>
               </div>
             )}
 
-            {/* Mobile menu trigger */}
+            {/* Mobile Menu Trigger */}
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9" aria-label="Open menu">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 rounded-xl text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-white/[0.08]"
+                  aria-label="Open menu"
+                >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[320px] sm:w-[380px] overflow-y-auto p-6">
+              <SheetContent
+                side="right"
+                className="w-[320px] overflow-y-auto p-6 sm:w-[370px] dark:border-white/[0.08] dark:bg-[#0e191f]"
+              >
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2.5 text-left">
                     <LogoMark className="h-10 w-10" />
                     <div>
                       <Wordmark className="block text-lg" />
-                      <div className="text-xs font-normal text-slate-500">{totalToolCount} Free Online Tools</div>
+                      <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                        {totalToolCount} Free Online Tools
+                      </div>
                     </div>
                   </SheetTitle>
                 </SheetHeader>
 
-                {/* Mobile User Profile or Login CTA */}
-                <div className="mt-4 mb-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                {/* Mobile Auth Card */}
+                <div className="mb-2 mt-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/[0.08] dark:bg-white/[0.03]">
                   {mounted && user ? (
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           setMobileOpen(false);
                           openAccount();
                         }}
-                        className="flex items-center gap-3 min-w-0 text-left"
+                        className="flex min-w-0 items-center gap-3 text-left"
                         title="My Profile"
                       >
                         <img
                           src={user.avatar}
                           alt={user.name}
-                          className="h-9 w-9 rounded-xl bg-white object-cover dark:bg-slate-950 shadow-xs"
+                          className="h-9 w-9 rounded-xl bg-white object-cover dark:bg-slate-900"
                         />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{user.name}</span>
-                          <span className="text-[11px] text-slate-500 truncate">{user.email}</span>
+                        <div className="flex min-w-0 flex-col">
+                          <span className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                            {user.name}
+                          </span>
+                          <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                            {user.email}
+                          </span>
                         </div>
                       </button>
                       <Button
@@ -501,7 +630,7 @@ export function Header() {
                           setMobileOpen(false);
                           openSignOut();
                         }}
-                        className="text-rose-500 h-8 w-8 rounded-lg"
+                        className="h-8 w-8 shrink-0 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                         title="Sign Out"
                       >
                         <LogOut className="h-4 w-4" />
@@ -516,10 +645,10 @@ export function Header() {
                           setMobileOpen(false);
                         }}
                         variant="outline"
-                        className="w-full justify-center text-xs rounded-xl"
+                        className="w-full justify-center rounded-xl text-xs"
                       >
                         <LogIn className="mr-1.5 h-3.5 w-3.5" />
-                        Sign In to Account
+                        Sign In
                       </Button>
                       <Button
                         size="sm"
@@ -527,54 +656,127 @@ export function Header() {
                           openAuth("register");
                           setMobileOpen(false);
                         }}
-                        className="w-full justify-center bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs rounded-xl"
+                        className="w-full justify-center rounded-xl bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400"
                       >
                         <UserPlus className="mr-1.5 h-3.5 w-3.5" />
-                        Create Free Account
+                        Register Free Account
                       </Button>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-col gap-1.5">
+                {/* Mobile Primary Links */}
+                <div className="mt-4 flex flex-col gap-1">
                   {mounted && user?.role === "ADMIN" && (
                     <button
-                      onClick={() => { openAdmin(); setMobileOpen(false); }}
-                      className="flex items-center gap-3 rounded-xl bg-amber-500/15 border border-amber-300/60 px-3.5 py-2.5 text-sm font-bold text-amber-800 dark:text-amber-300 dark:bg-amber-950/40"
+                      type="button"
+                      onClick={() => {
+                        openAdmin();
+                        setMobileOpen(false);
+                      }}
+                      className="flex items-center gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
                     >
-                      <ShieldCheck className="h-4 w-4 text-amber-600" /> Admin Control Panel
+                      <ShieldCheck className="h-4 w-4" /> Admin Control Panel
                     </button>
                   )}
 
                   <button
-                    onClick={() => { goHome(); setMobileOpen(false); }}
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    type="button"
+                    onClick={() => {
+                      goHome();
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      isHomeActive
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                    )}
                   >
-                    <HomeIcon className="h-4 w-4 text-emerald-600" /> Home
+                    <HomeIcon className="h-4 w-4" /> Home
                   </button>
 
                   <button
-                    onClick={() => { openBlog(); setMobileOpen(false); }}
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    type="button"
+                    onClick={() => {
+                      goHome();
+                      scrollToSection("popular-section");
+                      setMobileOpen(false);
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
                   >
-                    <Newspaper className="h-4 w-4 text-blue-500" /> Blog & Guides
+                    <Flame className="h-4 w-4 text-orange-500" /> Popular Tools
                   </button>
 
                   <button
-                    onClick={() => { openFavorites(); setMobileOpen(false); }}
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    type="button"
+                    onClick={() => {
+                      openBlog();
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      isBlogActive
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                    )}
                   >
-                    <Heart className="h-4 w-4 text-rose-500" /> Favorites{mounted && favorites.length > 0 ? ` (${favorites.length})` : ""}
+                    <Newspaper className="h-4 w-4" /> Blog
                   </button>
 
                   <button
-                    onClick={() => { openRecent(); setMobileOpen(false); }}
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    type="button"
+                    onClick={() => {
+                      openCategory("developer-tools");
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      isDevActive
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                    )}
                   >
-                    <History className="h-4 w-4 text-teal-600" /> Recently Used
+                    <Code2 className="h-4 w-4" /> API / Dev
                   </button>
 
-                  <div className="mt-4 border-t pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openFavorites();
+                      setMobileOpen(false);
+                    }}
+                    className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Heart className="h-4 w-4 text-rose-500" /> Favorites
+                    </span>
+                    {mounted && favorites.length > 0 && (
+                      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                        {favorites.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openRecent();
+                      setMobileOpen(false);
+                    }}
+                    className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <History className="h-4 w-4 text-teal-600 dark:text-teal-400" /> Recently Used
+                    </span>
+                    {mounted && recentTools.length > 0 && (
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {recentTools.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-white/[0.08]">
                     <div className="px-3.5 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
                       All Tool Categories
                     </div>
@@ -583,14 +785,23 @@ export function Header() {
                         const Icon = iconMap[cat.iconName] || Grid3x3;
                         return (
                           <button
+                            type="button"
                             key={cat.id}
-                            onClick={() => { openCategory(cat.id); setMobileOpen(false); }}
-                            className="flex items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                            onClick={() => {
+                              openCategory(cat.id);
+                              setMobileOpen(false);
+                            }}
+                            className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-emerald-400"
                           >
-                            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                              <Icon className="h-3.5 w-3.5 text-white" />
-                            </div>
-                            <span className="truncate">{cat.name}</span>
+                            <span className="flex min-w-0 items-center gap-3">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+                                <Icon className="h-3.5 w-3.5 text-white" />
+                              </span>
+                              <span className="truncate">{cat.name}</span>
+                            </span>
+                            <span className="shrink-0 text-xs tabular-nums text-slate-400 dark:text-slate-500">
+                              {categoryCounts[cat.id]}
+                            </span>
                           </button>
                         );
                       })}
@@ -601,39 +812,7 @@ export function Header() {
             </Sheet>
           </div>
         </div>
-
-        {/* Expandable search bar */}
-        <AnimatePresence>
-          {showSearch && (
-            <motion.form
-              onSubmit={handleSearch}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden border-t border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50"
-            >
-              <div className="mx-auto flex w-full max-w-[1720px] items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                  <input
-                    autoFocus
-                    value={searchVal}
-                    onChange={(e) => setSearchVal(e.target.value)}
-                    placeholder={`Search ${totalToolCount} tools (e.g. PDF merger, BMI calculator, JSON formatter)...`}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-12 pr-4 text-sm shadow-sm outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900"
-                  />
-                </div>
-                <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700 rounded-xl">
-                  Search
-                </Button>
-                <Button type="button" variant="ghost" size="icon" onClick={() => setShowSearch(false)} className="rounded-xl">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-            </motion.form>
-          )}
-        </AnimatePresence>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

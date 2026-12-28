@@ -5,7 +5,6 @@ import { ArrowLeft, Heart, MonitorSmartphone, ShieldCheck, Zap } from "lucide-re
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { UserProfile } from "@/lib/store";
 import { useStore } from "@/lib/store";
-import { SITE_NAME } from "@/lib/site";
 import { allTools, totalToolCount } from "@/lib/tools-data";
 import { LogoMark, Wordmark } from "@/components/common/Logo";
 

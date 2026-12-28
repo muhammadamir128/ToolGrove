@@ -6,7 +6,9 @@ import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
-export function ThemeToggle() {
+import { cn } from "@/lib/utils";
+
+export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -14,8 +16,13 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="rounded-full" aria-label="Toggle theme">
-        <Sun className="h-5 w-5" />
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn("h-9 w-9 rounded-xl", className)}
+        aria-label="Toggle theme"
+      >
+        <Sun className="h-[18px] w-[18px]" />
       </Button>
     );
   }
@@ -27,7 +34,10 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="rounded-full hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400"
+      className={cn(
+        "h-9 w-9 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-emerald-400",
+        className
+      )}
       aria-label="Toggle theme"
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -39,7 +49,7 @@ export function ThemeToggle() {
             exit={{ rotate: 90, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Sun className="h-5 w-5" />
+            <Sun className="h-[18px] w-[18px]" />
           </motion.div>
         ) : (
           <motion.div
@@ -49,7 +59,7 @@ export function ThemeToggle() {
             exit={{ rotate: -90, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Moon className="h-5 w-5" />
+            <Moon className="h-[18px] w-[18px]" />
           </motion.div>
         )}
       </AnimatePresence>
