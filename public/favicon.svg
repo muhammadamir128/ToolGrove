@@ -1,26 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="treeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10b981" />
-      <stop offset="100%" stop-color="#0d9488" />
+    <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="780" y1="140" x2="520" y2="500">
+      <stop offset="0" stop-color="#4ade80"/><stop offset="0.5" stop-color="#10b981"/><stop offset="1" stop-color="#0f8a80"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#059669" flood-opacity="0.35"/>
-    </filter>
+    <linearGradient id="trunk" gradientUnits="userSpaceOnUse" x1="648" y1="332" x2="648" y2="618">
+      <stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/>
+    </linearGradient>
   </defs>
-
-  <!-- Background container with rounded corners -->
-  <rect width="64" height="64" rx="16" fill="url(#treeGrad)" filter="url(#shadow)" />
-
-  <!-- Inner subtle border glow -->
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="white" stroke-opacity="0.2" stroke-width="1.5" />
-
-  <!-- Pine Tree Icon in White (Lucide TreePine exact match) -->
-  <g stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <!-- Tree canopy -->
-    <!-- Top triangle tier -->
-    <path d="M32 12 L20 25 H26 L17 37 H24 L14 48 H50 L40 37 H47 L38 25 H44 Z" fill="white" fill-opacity="0.18" />
-    <!-- Tree trunk -->
-    <path d="M32 48 V54" stroke-width="4" />
-  </g>
+  <rect width="64" height="64" rx="15" fill="#0b1720"/>
+  <svg x="5" y="5" width="54" height="54" viewBox="386 125 524 500">
+    <path fill="url(#leaf)" fill-rule="evenodd" d="M648.0 308.0Q748.4 230.3 649.0 134.0Q548.5 229.1 648.0 308.0ZM648.0 304.5Q659.2 273.3 648.6 200.1Q637.2 273.1 648.0 304.5ZM592.0 325.0Q618.4 226.4 508.0 212.0Q490.0 321.9 592.0 325.0ZM590.3 322.7Q582.3 297.2 539.9 254.9Q568.1 307.6 590.3 322.7ZM566.0 394.0Q546.4 294.9 438.0 320.0Q470.4 426.5 566.0 394.0ZM563.4 392.5Q544.6 372.0 486.6 348.1Q536.2 386.4 563.4 392.5ZM576.0 442.0Q499.4 409.1 477.0 497.0Q563.5 524.4 576.0 442.0ZM574.0 443.1Q552.7 446.7 514.6 476.1Q559.7 459.3 574.0 443.1ZM586.0 220.0Q605.0 168.3 547.0 151.0Q531.9 209.6 586.0 220.0ZM585.2 218.6Q582.2 203.9 561.8 177.2Q574.2 208.5 585.2 218.6ZM499.0 296.0Q500.3 243.0 442.0 244.0Q446.4 302.2 499.0 296.0ZM497.9 295.0Q490.6 282.3 463.7 263.8Q484.6 288.9 497.9 295.0ZM456.0 389.0Q439.4 342.8 391.0 366.0Q414.1 414.5 456.0 389.0ZM454.7 388.5Q444.4 380.5 415.7 374.7Q441.6 388.3 454.7 388.5ZM499.0 425.0Q448.1 388.4 412.0 447.0Q471.6 481.4 499.0 425.0ZM497.3 425.4Q480.3 424.3 445.1 438.6Q482.9 434.5 497.3 425.4ZM704.0 325.0Q806.0 321.9 788.0 212.0Q677.6 226.4 704.0 325.0ZM705.7 322.7Q727.9 307.6 756.1 254.9Q713.7 297.2 705.7 322.7ZM730.0 394.0Q825.6 426.5 858.0 320.0Q749.6 294.9 730.0 394.0ZM732.6 392.5Q759.8 386.4 809.4 348.1Q751.4 372.0 732.6 392.5ZM720.0 442.0Q732.5 524.4 819.0 497.0Q796.6 409.1 720.0 442.0ZM722.0 443.1Q736.3 459.3 781.4 476.1Q743.3 446.7 722.0 443.1ZM710.0 220.0Q764.1 209.6 749.0 151.0Q691.0 168.3 710.0 220.0ZM710.8 218.6Q721.8 208.5 734.2 177.2Q713.8 203.9 710.8 218.6ZM797.0 296.0Q849.6 302.2 854.0 244.0Q795.7 243.0 797.0 296.0ZM798.1 295.0Q811.4 288.9 832.3 263.8Q805.4 282.3 798.1 295.0ZM840.0 389.0Q881.9 414.5 905.0 366.0Q856.6 342.8 840.0 389.0ZM841.3 388.5Q854.4 388.3 880.3 374.7Q851.6 380.5 841.3 388.5ZM797.0 425.0Q824.4 481.4 884.0 447.0Q847.9 388.4 797.0 425.0ZM798.7 425.4Q813.1 434.5 850.9 438.6Q815.7 424.3 798.7 425.4Z"/>
+    <path fill="url(#trunk)" d="M618 332C596 342 581 364 581 389C581 413 594 431 612 443C618 451 619 463 616 479L603 560C598 592 578 603 533 618H634C639 590 643 540 643 493Q648 479 653 493C653 540 657 590 662 618H763C718 603 698 592 693 560L680 479C677 463 678 451 684 443C702 431 715 413 715 389C715 364 700 342 678 332V378L648 398L618 378Z"/>
+  </svg>
 </svg>
