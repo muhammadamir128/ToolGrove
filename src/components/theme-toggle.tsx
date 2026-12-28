@@ -19,7 +19,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         variant="ghost"
         size="icon"
-        className={cn("h-9 w-9 rounded-xl", className)}
+        className={cn("h-9 w-9 rounded-md", className)}
         aria-label="Toggle theme"
       >
         <Sun className="h-[18px] w-[18px]" />
@@ -35,7 +35,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "h-9 w-9 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-emerald-400",
+        "h-9 w-9 rounded-md text-slate-600 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-emerald-400",
         className
       )}
       aria-label="Toggle theme"

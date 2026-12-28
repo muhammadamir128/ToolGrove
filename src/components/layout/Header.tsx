@@ -93,7 +93,21 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const popularTools = useMemo(() => getPopularTools().slice(0, 8), []);
+  const popularTools = useMemo(() => {
+    const allPopular = getPopularTools();
+    const seen = new Set<string>();
+    const diverse: typeof allPopular = [];
+    for (const tool of allPopular) {
+      if (!seen.has(tool.categoryId)) {
+        seen.add(tool.categoryId);
+        diverse.push(tool);
+        if (diverse.length === 8) break;
+      }
+    }
+    return diverse.length === 8
+      ? diverse
+      : [...diverse, ...allPopular.filter((t) => !diverse.includes(t))].slice(0, 8);
+  }, []);
   const categoryCounts = useMemo(
     () => Object.fromEntries(categories.map((cat) => [cat.id, getToolsByCategory(cat.id).length])),
     []
@@ -139,7 +153,7 @@ export function Header() {
 
   const navButtonClass = (active: boolean) =>
     cn(
-      "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm",
+      "inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm",
       active
         ? "text-emerald-600 dark:text-emerald-400"
         : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
@@ -176,8 +190,8 @@ export function Header() {
           className={cn(
             "mx-auto flex h-16 w-full max-w-[1640px] items-center justify-between gap-3 rounded-2xl border px-3.5 backdrop-blur-xl transition-all duration-300 sm:px-5 lg:px-6",
             scrolled
-              ? "border-slate-200 bg-white/95 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.16)] dark:border-white/[0.12] dark:bg-[#0e191f]/95 dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.72)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
-              : "border-slate-200/90 bg-white/90 shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] dark:border-white/[0.09] dark:bg-[#122026]/88 dark:shadow-[0_10px_32px_-10px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
+              ? "border-slate-200 bg-white/95 shadow-[0_12px_36px_-10px_rgba(15,23,42,0.16),0_1px_2px_rgba(15,23,42,0.05)] dark:border-white/[0.12] dark:bg-[#0e191f]/95 dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.72)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
+              : "border-slate-200/95 bg-white/95 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.10),0_1px_2px_rgba(15,23,42,0.04)] dark:border-white/[0.09] dark:bg-[#122026]/88 dark:shadow-[0_10px_32px_-10px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
           )}
         >
           {/* Left: Brand + Primary Nav */}
@@ -317,7 +331,7 @@ export function Header() {
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    className="w-[92vw] max-w-[520px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[520px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                    className="w-[92vw] max-w-[580px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[580px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
                     align="start"
                     sideOffset={14}
                   >
@@ -425,7 +439,7 @@ export function Header() {
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-52 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
+              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-52 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
               aria-label="Search tools (Ctrl+K)"
               title="Search tools (Ctrl+K)"
             >
@@ -433,7 +447,7 @@ export function Header() {
                 <Search className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <span className="truncate font-normal">Search tools...</span>
               </span>
-              <kbd className="shrink-0 rounded-md border border-slate-200/80 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-slate-400">
+              <kbd className="shrink-0 rounded border border-slate-200/80 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-slate-400">
                 ⌘K
               </kbd>
             </button>
@@ -443,7 +457,7 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openCommandPalette}
-              className="h-9 w-9 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden lg:inline-flex xl:hidden dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="h-9 w-9 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden lg:inline-flex xl:hidden dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
               aria-label="Search tools"
               title="Search tools (Ctrl+K)"
             >
@@ -455,7 +469,7 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openFavorites}
-              className="relative hidden h-9 w-9 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-500 sm:inline-flex dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+              className="relative hidden h-9 w-9 rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-500 sm:inline-flex dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
               aria-label="View favorites"
               title="Favorites"
             >
@@ -554,14 +568,14 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   onClick={() => openAuth("login")}
-                  className="h-9 rounded-xl px-3 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  className="h-9 rounded-md px-3 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
                 >
                   Sign In
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => openAuth("register")}
-                  className="h-9 rounded-xl bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-[0_2px_12px_-3px_rgba(16,185,129,0.55)] transition-all hover:bg-emerald-500 hover:shadow-[0_4px_16px_-3px_rgba(16,185,129,0.7)] dark:bg-emerald-500 dark:text-white dark:hover:bg-emerald-400"
+                  className="h-9 rounded-md bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-[0_2px_10px_-2px_rgba(5,150,105,0.45)] transition-all hover:bg-emerald-700 hover:shadow-[0_4px_14px_-2px_rgba(5,150,105,0.55)] dark:bg-emerald-500 dark:text-white dark:hover:bg-emerald-400"
                 >
                   Register
                 </Button>
@@ -574,7 +588,7 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-xl text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-white/[0.08]"
+                  className="h-9 w-9 rounded-md text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-white/[0.08]"
                   aria-label="Open menu"
                 >
                   <Menu className="h-5 w-5" />

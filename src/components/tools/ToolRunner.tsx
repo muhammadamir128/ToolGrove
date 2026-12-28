@@ -234,7 +234,7 @@ function MiniToolCard({ toolId, name, desc }: { toolId: string; name: string; de
         <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{name}</p>
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">{desc}</p>
       </div>
-      <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-emerald-500" />
+      <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
     </button>
   );
 }

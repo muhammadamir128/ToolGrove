@@ -24,13 +24,13 @@ const PATHS = [
 export function HeroBackground() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgb(16_185_129/0.16),transparent_72%)] dark:bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgb(16_185_129/0.22),transparent_72%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_65%_at_50%_0%,rgb(16_185_129/0.14),transparent_72%)] dark:bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgb(16_185_129/0.22),transparent_72%)]" />
       <svg
         viewBox="0 0 1440 720"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
         stroke="currentColor"
-        className="absolute inset-0 h-full w-full text-emerald-700/20 [mask-image:radial-gradient(ellipse_55%_65%_at_50%_45%,transparent_40%,black_100%)] dark:text-emerald-400/20"
+        className="absolute inset-0 h-full w-full text-emerald-700/25 [mask-image:radial-gradient(ellipse_55%_65%_at_50%_45%,transparent_36%,black_100%)] dark:text-emerald-400/20"
       >
         {PATHS.map((d) => (
           <path key={d} d={d} vectorEffect="non-scaling-stroke" />

@@ -110,7 +110,7 @@ export function StatsView() {
                           {getCategoryById(tool.categoryId)?.name}
                         </span>
                       </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-emerald-500" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
                     </button>
                   </li>
                 ))}

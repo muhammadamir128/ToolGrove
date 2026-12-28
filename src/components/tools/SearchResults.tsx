@@ -19,7 +19,7 @@ export function SearchResults() {
       arr.push(tool);
       map.set(tool.categoryId, arr);
     });
-    return Array.from(map.entries()).slice(0, 4);
+    return Array.from(map.entries());
   }, [results]);
 
   return (
@@ -77,8 +77,8 @@ export function SearchResults() {
                       View all →
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-                    {tools.slice(0, 4).map((tool, idx) => (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {tools.map((tool, idx) => (
                       <ToolCard key={tool.id} tool={tool} index={idx} />
                     ))}
                   </div>

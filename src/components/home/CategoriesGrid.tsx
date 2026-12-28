@@ -97,7 +97,7 @@ export function CategoriesGrid() {
                     <h3 className="font-bold text-slate-900 dark:text-white transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
                       {cat.name}
                     </h3>
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-emerald-500" />
+                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
                   </div>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
                     {cat.description}

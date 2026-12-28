@@ -56,7 +56,7 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
                   <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{tool.name}</p>
                   <p className="truncate text-[10px] text-slate-400">{cat?.name}</p>
                 </div>
-                <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-500" />
+                <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
               </div>
             </motion.button>
           );
