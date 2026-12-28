@@ -80,7 +80,7 @@ export function StatsView() {
               <BarChart data={categoryData} layout="vertical" margin={{ left: 10, right: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} horizontal={false} />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#94a3b8" }} width={120} interval={0} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} width={145} interval={0} />
                 <Tooltip
                   cursor={{ fill: "rgba(16,185,129,0.08)" }}
                   contentStyle={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "12px", color: "#0f172a" }}

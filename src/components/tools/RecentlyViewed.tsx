@@ -31,7 +31,9 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
           <Clock className="h-4 w-4 text-emerald-500" />
           Recently Viewed
         </h3>
-        <span className="text-xs text-slate-400">{recent.length} tools</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {recent.length} {recent.length === 1 ? "tool" : "tools"}
+        </span>
       </div>
 
       {/* Horizontal scrollable carousel */}
@@ -46,7 +48,7 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: idx * 0.05 }}
               onClick={() => openTool(tool.id)}
-              className="group flex w-44 flex-shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-3 text-left transition-all hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700"
+              className="group flex w-56 flex-shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-3 text-left transition-all hover:border-emerald-300 hover:shadow-md dark:border-white/[0.08] dark:bg-[#0e1b22] dark:hover:border-emerald-500/45"
             >
               <div className="flex items-center gap-2.5">
                 <div className={cn("flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm transition-transform group-hover:scale-110", cat?.color || "from-emerald-500 to-teal-500")}>

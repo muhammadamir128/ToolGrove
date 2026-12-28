@@ -256,7 +256,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <nav
         aria-label="Sign in or register"
-        className="mb-6 flex rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/[0.08] dark:bg-white/[0.04]"
+        className="mb-4 flex rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/[0.08] dark:bg-white/[0.04]"
       >
         {TABS.map((tab) => (
           <a
@@ -290,7 +290,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       )}
 
       {/* method="post" keeps the password out of the address bar if the form is sent before scripts load. */}
-      <form method="post" onSubmit={handleSubmit} noValidate className="@container space-y-4">
+      <form method="post" onSubmit={handleSubmit} noValidate className="@container space-y-3.5">
         {!isLogin && (
           <Field
             {...field("name")}
@@ -327,6 +327,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               type={passwordType}
               autoComplete="new-password"
               placeholder="Re-enter password"
+              trailing={reveal}
             />
           )}
         </div>
@@ -349,7 +350,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
         {isLogin ? (
           <>
             Don&apos;t have an account?{" "}

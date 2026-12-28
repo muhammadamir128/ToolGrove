@@ -308,20 +308,19 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
         </div>
       </div>
 
-      {/* Tags row */}
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300">
-          {category?.name || "Tool"}
-        </span>
-        {tool.popular && (
-          <span className="inline-flex items-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-            Popular
-          </span>
-        )}
-      </div>
-
-      {/* Footer */}
+      {/* Tags + Footer anchored to bottom so rows align evenly across cards */}
       <div className="mt-auto pt-4">
+        <div className="flex flex-wrap items-center gap-1.5 pb-3.5">
+          <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300">
+            {category?.name || "Tool"}
+          </span>
+          {tool.popular && (
+            <span className="inline-flex items-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+              Popular
+            </span>
+          )}
+        </div>
+
         <div className="flex items-center justify-between border-t border-slate-100 pt-3.5 dark:border-white/[0.07]">
         <button
           type="button"

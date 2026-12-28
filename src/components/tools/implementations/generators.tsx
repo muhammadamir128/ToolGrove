@@ -2432,7 +2432,7 @@ export const ImageFormatConverter = () => {
       </Label>
 
       {/* Conversion Options Bar */}
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 sm:grid-cols-3 sm:items-center dark:border-white/[0.08] dark:bg-white/[0.03]">
+      <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 md:grid-cols-[1fr_1fr_auto] md:items-end dark:border-white/[0.08] dark:bg-white/[0.03]">
         <div>
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Output Format
@@ -2449,27 +2449,31 @@ export const ImageFormatConverter = () => {
           </Select>
         </div>
 
-        <div>
-          <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="md:border-r md:border-slate-200/80 md:pr-5 dark:md:border-white/[0.08]">
+          <div className="mb-2 flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <span>{format === "image/png" ? "Compression" : "Quality"}</span>
-            <span className="text-slate-700 dark:text-slate-200">
+            <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
               {format === "image/png" ? "Lossless" : `${Math.round(quality * 100)}%`}
             </span>
           </div>
           {format === "image/png" ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">Max quality with alpha support</p>
+            <p className="flex h-9 items-center text-xs text-slate-600 dark:text-slate-400">
+              Max quality with alpha support
+            </p>
           ) : (
-            <Slider
-              value={[quality * 100]}
-              min={10}
-              max={100}
-              step={5}
-              onValueChange={(v) => setQuality(v[0] / 100)}
-            />
+            <div className="flex h-9 items-center">
+              <Slider
+                value={[quality * 100]}
+                min={10}
+                max={100}
+                step={5}
+                onValueChange={(v) => setQuality(v[0] / 100)}
+              />
+            </div>
           )}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+        <label className="flex h-9 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg px-1 text-xs font-medium text-slate-700 dark:text-slate-300">
           <input
             type="checkbox"
             checked={preserveDims}
@@ -2487,7 +2491,7 @@ export const ImageFormatConverter = () => {
             type="button"
             onClick={convert}
             disabled={!imgUrl}
-            className="h-9 gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+            className="h-9 gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:disabled:bg-white/[0.08] dark:disabled:text-slate-400"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
             Convert to {ext.toUpperCase()}

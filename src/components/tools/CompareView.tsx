@@ -116,7 +116,7 @@ export function CompareView() {
             </p>
             <Button
               onClick={() => setShowPicker(true)}
-              className="mt-4 bg-violet-600 hover:bg-violet-700 gap-1.5"
+              className="mt-4 gap-1.5 bg-violet-600 text-white hover:bg-violet-700"
             >
               <Plus className="h-4 w-4" />
               Add Tools to Compare
