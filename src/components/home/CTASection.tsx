@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, TreePine } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { categories, totalToolCount } from "@/lib/tools-data";
+import { LogoMark } from "@/components/common/Logo";
 
 export function CTASection() {
   const { openCategory } = useStore();
@@ -22,7 +23,7 @@ export function CTASection() {
           <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-teal-300/20 blur-3xl" />
           <div className="absolute right-8 top-8 animate-float-slow">
-            <TreePine className="h-12 w-12 text-white/20" />
+            <LogoMark mono className="h-12 w-12 text-white/20" />
           </div>
           <div className="absolute bottom-8 left-8 animate-float-medium">
             <Sparkles className="h-10 w-10 text-white/20" />
@@ -36,7 +37,7 @@ export function CTASection() {
               transition={{ type: "spring", stiffness: 200, damping: 15 }}
               className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm"
             >
-              <TreePine className="h-9 w-9 text-white" />
+              <LogoMark mono className="h-11 w-11 text-white" />
             </motion.div>
 
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">

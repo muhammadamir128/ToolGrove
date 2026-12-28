@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { emailSchema, fail, parseBody, rateLimit, serverError } from "@/lib/api";
+import { nameError, newPasswordError } from "@/lib/auth-validation";
 import { adminEmail, setSession } from "@/lib/session";
 import { createUser, findUserByEmail, toPublicUser } from "@/lib/user-store";
 
+const checked = (check: (value: string) => string | undefined) =>
+  z.string().superRefine((value, ctx) => {
+    const message = check(value);
+    if (message) ctx.addIssue({ code: "custom", message });
+  });
+
 const schema = z.object({
-  name: z.string().trim().max(80).optional(),
+  name: checked(nameError).transform((name) => name.trim()),
   email: emailSchema,
-  password: z.string().min(8, "Password must be at least 8 characters long.").max(200),
+  password: checked(newPasswordError),
 });
 
 const TAKEN = "An account with this email already exists. Please sign in.";

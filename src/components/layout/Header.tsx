@@ -8,7 +8,6 @@ import {
   Search,
   Zap,
   ChevronDown,
-  TreePine,
   Grid3x3,
   Home as HomeIcon,
   Calculator,
@@ -51,6 +50,7 @@ import { useStore } from "@/lib/store";
 import { categories, totalToolCount } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LogoMark, Wordmark } from "@/components/common/Logo";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Calculator, FileText, Repeat, Type, Globe, Code2, DollarSign,
@@ -80,9 +80,9 @@ export function Header() {
     favorites,
     recentTools,
     user,
-    openAuthModal,
-    openProfileModal,
-    openSignOutModal,
+    openAuth,
+    openAccount,
+    openSignOut,
     logout,
   } = useStore();
   const { view } = useRoute();
@@ -144,13 +144,9 @@ export function Header() {
             onClick={goHome}
             className="flex items-center gap-2.5 transition-transform hover:scale-[1.02] flex-shrink-0"
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-md shadow-emerald-500/25">
-              <TreePine className="h-6 w-6 text-white" />
-            </div>
+            <LogoMark className="h-11 w-11" />
             <div className="flex flex-col text-left leading-none">
-              <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Tools<span className="text-emerald-600 dark:text-emerald-400">Grove</span>
-              </span>
+              <Wordmark className="text-xl" />
               <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {totalToolCount} Online Tools
               </span>
@@ -406,7 +402,7 @@ export function Header() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
-                    onClick={openProfileModal}
+                    onClick={openAccount}
                     className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer"
                   >
                     <User className="h-4 w-4 text-emerald-600" />
@@ -428,7 +424,7 @@ export function Header() {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={openSignOutModal}
+                    onClick={openSignOut}
                     className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                   >
                     <LogOut className="h-4 w-4" />
@@ -441,7 +437,7 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => openAuthModal("login")}
+                  onClick={() => openAuth("login")}
                   className="h-9 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <LogIn className="mr-1.5 h-3.5 w-3.5" />
@@ -449,7 +445,7 @@ export function Header() {
                 </Button>
                 <Button
                   size="sm"
-                  onClick={() => openAuthModal("register")}
+                  onClick={() => openAuth("register")}
                   className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md hover:shadow-lg transition-all h-9 px-3.5 text-xs font-semibold rounded-xl"
                 >
                   <UserPlus className="mr-1.5 h-3.5 w-3.5" />
@@ -468,11 +464,9 @@ export function Header() {
               <SheetContent side="right" className="w-[320px] sm:w-[380px] overflow-y-auto p-6">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2.5 text-left">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
-                      <TreePine className="h-5 w-5" />
-                    </div>
+                    <LogoMark className="h-10 w-10" />
                     <div>
-                      <div className="text-base font-bold text-slate-900 dark:text-white">ToolsGrove</div>
+                      <Wordmark className="block text-lg" />
                       <div className="text-xs font-normal text-slate-500">{totalToolCount} Free Online Tools</div>
                     </div>
                   </SheetTitle>
@@ -485,7 +479,7 @@ export function Header() {
                       <button
                         onClick={() => {
                           setMobileOpen(false);
-                          openProfileModal();
+                          openAccount();
                         }}
                         className="flex items-center gap-3 min-w-0 text-left"
                         title="My Profile"
@@ -505,7 +499,7 @@ export function Header() {
                         size="icon"
                         onClick={() => {
                           setMobileOpen(false);
-                          openSignOutModal();
+                          openSignOut();
                         }}
                         className="text-rose-500 h-8 w-8 rounded-lg"
                         title="Sign Out"
@@ -518,7 +512,7 @@ export function Header() {
                       <Button
                         size="sm"
                         onClick={() => {
-                          openAuthModal("login");
+                          openAuth("login");
                           setMobileOpen(false);
                         }}
                         variant="outline"
@@ -530,7 +524,7 @@ export function Header() {
                       <Button
                         size="sm"
                         onClick={() => {
-                          openAuthModal("register");
+                          openAuth("register");
                           setMobileOpen(false);
                         }}
                         className="w-full justify-center bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs rounded-xl"

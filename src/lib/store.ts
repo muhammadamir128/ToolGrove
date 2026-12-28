@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { categoryPath, navigate, toolPath } from "@/lib/routes";
+import { categoryPath, isAuthScreen, navigate, parsePath, toolPath } from "@/lib/routes";
 import { getToolById } from "@/lib/tools-data";
 
 export interface UserProfile {
@@ -17,14 +17,9 @@ interface AppState {
   recentTools: string[];
   compareList: string[];
   user: UserProfile | null;
-  authModalOpen: boolean;
-  authModalTab: "login" | "register";
-  profileModalOpen: boolean;
+  /** True once the server has said who is signed in. */
+  authReady: boolean;
   requestToolModalOpen: boolean;
-  signOutModalOpen: boolean;
-
-  openSignOutModal: () => void;
-  closeSignOutModal: () => void;
 
   hydrate: () => void;
   openSearch: (query: string) => void;
@@ -46,10 +41,9 @@ interface AppState {
   clearCompare: () => void;
   setUser: (user: UserProfile | null) => void;
   logout: () => void;
-  openAuthModal: (tab?: "login" | "register") => void;
-  closeAuthModal: () => void;
-  openProfileModal: () => void;
-  closeProfileModal: () => void;
+  openAuth: (page?: "login" | "register") => void;
+  openSignOut: () => void;
+  openAccount: () => void;
   openRequestToolModal: () => void;
   closeRequestToolModal: () => void;
 }
@@ -109,6 +103,14 @@ function saveFavorites(favorites: string[]) {
   }).catch(() => {});
 }
 
+/** Auth pages remember where the visitor came from, so they can be sent back. */
+function authHref(page: string) {
+  const { pathname, search } = window.location;
+  const current = parsePath(pathname);
+  if (current && isAuthScreen(current.view)) return page + search;
+  return pathname === "/" && !search ? page : `${page}?next=${encodeURIComponent(pathname + search)}`;
+}
+
 async function fetchFavorites(): Promise<string[] | null> {
   try {
     const data = await (await fetch("/api/user/favorites")).json();
@@ -124,14 +126,8 @@ export const useStore = create<AppState>((set, get) => ({
   recentTools: [],
   compareList: [],
   user: null,
-  authModalOpen: false,
-  authModalTab: "login",
-  profileModalOpen: false,
+  authReady: false,
   requestToolModalOpen: false,
-  signOutModalOpen: false,
-
-  openSignOutModal: () => set({ signOutModalOpen: true }),
-  closeSignOutModal: () => set({ signOutModalOpen: false }),
 
   // Runs once on the client. The session cookie, not localStorage, decides who is signed in.
   hydrate: () => {
@@ -153,7 +149,7 @@ export const useStore = create<AppState>((set, get) => ({
       .then(async (data) => {
         if (!data) return;
         const user: UserProfile | null = data.authenticated ? data.user : null;
-        set({ user });
+        set({ user, authReady: true });
         persistUser(user);
         if (!user) return;
         const favorites = await fetchFavorites();
@@ -162,7 +158,8 @@ export const useStore = create<AppState>((set, get) => ({
           persist({ favorites: get().favorites, recentTools: get().recentTools });
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => set({ authReady: true }));
   },
 
   // Called after signing in: favorites saved while signed out are merged into the account.
@@ -180,22 +177,14 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   logout: () => {
-    set({ user: null, profileModalOpen: false });
+    set({ user: null });
     persistUser(null);
     fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   },
 
-  openAuthModal: (tab = "login") =>
-    set({ authModalOpen: true, authModalTab: tab }),
-
-  closeAuthModal: () =>
-    set({ authModalOpen: false }),
-
-  openProfileModal: () =>
-    set({ profileModalOpen: true }),
-
-  closeProfileModal: () =>
-    set({ profileModalOpen: false }),
+  openAuth: (page = "login") => navigate(authHref(`/${page}`)),
+  openSignOut: () => navigate(authHref("/logout")),
+  openAccount: () => navigate("/account"),
 
   openRequestToolModal: () =>
     set({ requestToolModalOpen: true }),

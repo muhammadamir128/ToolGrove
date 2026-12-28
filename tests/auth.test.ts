@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { hashPassword, verifyPassword } from "../src/lib/auth-utils";
 import { createToken, readToken } from "../src/lib/session";
+import { confirmError, emailError, nameError, newPasswordError } from "../src/lib/auth-validation";
 
 process.env.AUTH_SECRET = "test-secret";
 process.env.ADMIN_EMAIL = "admin@site.test";
@@ -38,4 +39,19 @@ test("admin rights end when the configured admin changes", () => {
   process.env.ADMIN_EMAIL = "someone-else@site.test";
   assert.equal(readToken(token), null);
   process.env.ADMIN_EMAIL = "admin@site.test";
+});
+
+test("registration needs a real name, email and strong password", () => {
+  for (const name of ["", "  ", "A", "1234", "user@123"]) assert.ok(nameError(name), name);
+  for (const name of ["Amir", "Muhammad Amir", "O'Brien-Smith Jr.", "محمد عامر"]) assert.equal(nameError(name), undefined, name);
+
+  for (const email of ["", "amir", "amir@site", "a..b@site.com", "a b@site.com", ".a@site.com"]) assert.ok(emailError(email), email);
+  assert.equal(emailError(" Amir.Ali+tools@mail.example.co "), undefined);
+
+  for (const password of ["", "Ab1", "abcdefg1", "ABCDEFG1", "Abcdefgh"]) assert.ok(newPasswordError(password), password);
+  assert.equal(newPasswordError("Abcdefg1"), undefined);
+
+  assert.ok(confirmError("Abcdefg1", ""));
+  assert.ok(confirmError("Abcdefg1", "Abcdefg2"));
+  assert.equal(confirmError("Abcdefg1", "Abcdefg1"), undefined);
 });

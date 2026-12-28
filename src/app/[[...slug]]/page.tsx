@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { title, description } = pageMeta(route);
   const path = routePath(route);
-  const isPrivate = ["admin", "search", "favorites", "recent"].includes(route.view);
+  const isPrivate = ["admin", "search", "favorites", "recent", "login", "register", "logout", "account"].includes(
+    route.view
+  );
 
   return {
     title,

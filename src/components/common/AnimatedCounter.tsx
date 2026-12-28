@@ -31,7 +31,8 @@ export function AnimatedCounter({
           startedRef.current = true;
           const start = performance.now();
           const animate = (now: number) => {
-            const elapsed = now - start;
+            // The first frame's timestamp can be slightly earlier than start.
+            const elapsed = Math.max(now - start, 0);
             const progress = Math.min(elapsed / duration, 1);
             // Ease out cubic
             const eased = 1 - Math.pow(1 - progress, 3);

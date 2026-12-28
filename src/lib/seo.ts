@@ -44,6 +44,14 @@ export function pageMeta({ view, categoryId, toolId }: Route): { title: string; 
       return page("Contact Us", "Send us a question, a bug report or a tool request.");
     case "admin":
       return page("Admin", "Administrator dashboard.");
+    case "login":
+      return page("Sign In", "Sign in to keep your favorite tools on every device.");
+    case "register":
+      return page("Create Account", "Create a free account and save your favorite tools.");
+    case "logout":
+      return page("Sign Out", "End your session on this device.");
+    case "account":
+      return page("Your Account", "Your profile, saved tools and recent activity.");
   }
   return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION };
 }

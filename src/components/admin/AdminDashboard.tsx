@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 type AdminTab = "overview" | "tools" | "users" | "messages" | "reviews";
 
 export function AdminDashboard() {
-  const { user, goHome, openAuthModal } = useStore();
+  const { user, goHome, openAuth } = useStore();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -321,7 +321,7 @@ export function AdminDashboard() {
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <Button
-              onClick={() => openAuthModal("login")}
+              onClick={() => openAuth("login")}
               className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md hover:shadow-lg rounded-xl"
             >
               <ShieldCheck className="mr-2 h-4 w-4" />

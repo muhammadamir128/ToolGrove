@@ -17,7 +17,7 @@ import { ContactView } from "@/components/tools/ContactView";
 import { BlogView } from "@/components/blog/BlogView";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { useRoute } from "@/hooks/use-route";
-import type { Route } from "@/lib/routes";
+import { isAuthScreen, type Route } from "@/lib/routes";
 import { useStore } from "@/lib/store";
 import { FeaturesSection } from "@/components/home/FeaturesSection";
 import { CTASection } from "@/components/home/CTASection";
@@ -33,9 +33,10 @@ import { KeyboardNav } from "@/components/common/KeyboardNav";
 import { SEOMeta } from "@/components/common/SEOMeta";
 import { CookieConsent } from "@/components/common/CookieConsent";
 import { AccessibilityProvider } from "@/components/common/AccessibilityProvider";
-import { AuthModal } from "@/components/auth/AuthModal";
-import { ProfileModal } from "@/components/auth/ProfileModal";
-import { SignOutModal } from "@/components/auth/SignOutModal";
+import { AccountView } from "@/components/auth/AccountView";
+import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SignOutView } from "@/components/auth/SignOutView";
 import { RequestToolModal } from "@/components/tools/RequestToolModal";
 
 function renderView({ view, categoryId, toolId }: Route): ReactNode {
@@ -60,6 +61,8 @@ function renderView({ view, categoryId, toolId }: Route): ReactNode {
       return <ContactView />;
     case "admin":
       return <AdminDashboard />;
+    case "account":
+      return <AccountView />;
     default:
       return (
         <>
@@ -95,6 +98,24 @@ export function AppShell() {
     return () => window.removeEventListener("popstate", onPopState);
   }, [setSearchQuery]);
 
+  if (isAuthScreen(route.view)) {
+    return (
+      <>
+        <SEOMeta />
+        <AccessibilityProvider>
+          <AuthShell>
+            {route.view === "logout" ? (
+              <SignOutView />
+            ) : (
+              // Keyed so typed passwords and errors do not carry over between the two forms.
+              <AuthForm key={route.view} mode={route.view as "login" | "register"} />
+            )}
+          </AuthShell>
+        </AccessibilityProvider>
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollProgress />
@@ -123,9 +144,6 @@ export function AppShell() {
         <KeyboardShortcuts />
         <KeyboardNav />
         <CookieConsent />
-        <AuthModal />
-        <ProfileModal />
-        <SignOutModal />
         <RequestToolModal />
       </AccessibilityProvider>
     </div>

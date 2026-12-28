@@ -2,6 +2,7 @@ import { getCategoryById, getToolById } from "@/lib/tools-data";
 
 export const PAGES = [
   "search", "favorites", "recent", "stats", "blog", "compare", "contact", "admin",
+  "login", "register", "logout", "account",
 ] as const;
 
 export type View = "home" | "category" | "tool" | (typeof PAGES)[number];
@@ -29,14 +30,27 @@ export function parsePath(pathname: string): Route | null {
   return null;
 }
 
+/** These take over the whole screen, without the site header and footer. */
+export const isAuthScreen = (view: View) => view === "login" || view === "register" || view === "logout";
+
+/**
+ * Checks a `?next=` value before sending someone there: only real pages of this site,
+ * and never back to a sign-in screen.
+ */
+export function returnPath(next: string | null): string | null {
+  if (!next?.startsWith("/") || next.startsWith("//")) return null;
+  const target = parsePath(next.split(/[?#]/)[0]);
+  return target && !isAuthScreen(target.view) ? next : null;
+}
+
 export const toolPath = (toolId: string) => `/tools/${toolId}`;
 export const categoryPath = (categoryId: string) => `/category/${categoryId}`;
 
 /** Every view lives in one page component, so moving between them only needs a history entry. */
-export function navigate(path: string) {
+export function navigate(path: string, { replace = false } = {}) {
   if (typeof window === "undefined") return;
   if (window.location.pathname + window.location.search !== path) {
-    window.history.pushState(null, "", path);
+    window.history[replace ? "replaceState" : "pushState"](null, "", path);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
