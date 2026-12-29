@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { blogArticles } from "@/lib/blog-data";
 import { PAGES, parsePath } from "@/lib/routes";
 import { pageMeta, routePath } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
@@ -14,6 +15,7 @@ export function generateStaticParams() {
     ...PAGES.map((page) => ({ slug: [page] })),
     ...categories.map((cat) => ({ slug: ["category", cat.id] })),
     ...allTools.map((tool) => ({ slug: ["tools", tool.id] })),
+    ...blogArticles.map((article) => ({ slug: ["blog", article.id] })),
   ];
 }
 
@@ -32,9 +34,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { title, description } = pageMeta(route);
   const path = routePath(route);
-  const isPrivate = ["admin", "search", "favorites", "recent", "login", "register", "logout", "account"].includes(
-    route.view
-  );
+  const isPrivate = [
+    "admin",
+    "search",
+    "favorites",
+    "recent",
+    "login",
+    "register",
+    "logout",
+    "forgot-password",
+    "reset-password",
+    "account",
+  ].includes(route.view);
 
   return {
     title,

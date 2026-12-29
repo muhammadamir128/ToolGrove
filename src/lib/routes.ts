@@ -1,8 +1,27 @@
+import { getArticleById } from "@/lib/blog-data";
 import { getCategoryById, getToolById } from "@/lib/tools-data";
 
 export const PAGES = [
-  "search", "favorites", "recent", "stats", "blog", "compare", "contact", "admin",
-  "login", "register", "logout", "account",
+  "search",
+  "favorites",
+  "recent",
+  "stats",
+  "blog",
+  "tools",
+  "compare",
+  "contact",
+  "request-tool",
+  "about",
+  "privacy",
+  "terms",
+  "cookies",
+  "admin",
+  "login",
+  "register",
+  "logout",
+  "forgot-password",
+  "reset-password",
+  "account",
 ] as const;
 
 export type View = "home" | "category" | "tool" | (typeof PAGES)[number];
@@ -11,12 +30,19 @@ export interface Route {
   view: View;
   categoryId: string | null;
   toolId: string | null;
+  blogSlug: string | null;
 }
 
-const route = (view: View, categoryId: string | null = null, toolId: string | null = null): Route => ({
+const route = (
+  view: View,
+  categoryId: string | null = null,
+  toolId: string | null = null,
+  blogSlug: string | null = null
+): Route => ({
   view,
   categoryId,
   toolId,
+  blogSlug,
 });
 
 /** Maps a pathname to what should be on screen; null means there is no such page. */
@@ -24,14 +50,29 @@ export function parsePath(pathname: string): Route | null {
   const [first, second, ...rest] = pathname.split("/").filter(Boolean);
   if (!first) return route("home");
   if (rest.length) return null;
-  if (first === "tools") return second && getToolById(second) ? route("tool", null, second) : null;
+  if (first === "tools") {
+    if (!second) return route("tools");
+    return getToolById(second) ? route("tool", null, second) : null;
+  }
   if (first === "category") return second && getCategoryById(second) ? route("category", second) : null;
+  if (first === "blog") {
+    if (!second) return route("blog");
+    // Accept static slugs and any valid kebab-case slug so DB-created posts also resolve smoothly.
+    return getArticleById(second) || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(second)
+      ? route("blog", null, null, second)
+      : null;
+  }
   if (!second && (PAGES as readonly string[]).includes(first)) return route(first as View);
   return null;
 }
 
 /** These take over the whole screen, without the site header and footer. */
-export const isAuthScreen = (view: View) => view === "login" || view === "register" || view === "logout";
+export const isAuthScreen = (view: View) =>
+  view === "login" ||
+  view === "register" ||
+  view === "logout" ||
+  view === "forgot-password" ||
+  view === "reset-password";
 
 /**
  * Checks a `?next=` value before sending someone there: only real pages of this site,
@@ -45,6 +86,7 @@ export function returnPath(next: string | null): string | null {
 
 export const toolPath = (toolId: string) => `/tools/${toolId}`;
 export const categoryPath = (categoryId: string) => `/category/${categoryId}`;
+export const blogPath = (slug?: string) => (slug ? `/blog/${slug}` : "/blog");
 
 /** Every view lives in one page component, so moving between them only needs a history entry. */
 export function navigate(path: string, { replace = false } = {}) {

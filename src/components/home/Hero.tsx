@@ -86,7 +86,7 @@ export function Hero() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search tools"
-              placeholder={`Search ${totalToolCount} online tools...`}
+              placeholder="Search tools"
               className="h-11 min-w-0 flex-1 bg-transparent px-1 text-base text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none dark:text-white dark:placeholder:text-slate-400"
             />
             <button
