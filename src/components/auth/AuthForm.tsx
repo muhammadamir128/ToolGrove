@@ -333,6 +333,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
         {!isLogin && <PasswordRules value={values.password} invalid={!!errors.password} />}
 
+        {isLogin && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => navigate("/forgot-password")}
+              className="text-xs font-medium text-emerald-600 transition-colors hover:text-emerald-700 hover:underline dark:text-emerald-400"
+            >
+              Forgot password?
+            </button>
+          </div>
+        )}
+
         <div className="pt-1">
           <Button type="submit" disabled={loading} className={PRIMARY}>
             {loading ? (

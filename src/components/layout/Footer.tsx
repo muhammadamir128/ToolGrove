@@ -72,14 +72,12 @@ export function Footer() {
     }
     setSubscribing(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: "Newsletter Subscriber",
           email: trimmed,
-          subject: "Newsletter Subscription",
-          message: "Please keep me updated about new ToolsGrove tools.",
+          source: "footer",
         }),
       });
       const data = await res.json();
@@ -98,17 +96,22 @@ export function Footer() {
 
   const {
     openCategory,
+    openTools,
     openTool,
     goHome,
     openStats,
     openBlog,
     openCompare,
     openContact,
+    openAbout,
+    openPrivacy,
+    openTerms,
+    openCookies,
+    openRequestTool,
     openFavorites,
     openRecent,
     openAuth,
     openAccount,
-    openRequestToolModal,
     user,
   } = useStore();
 
@@ -131,8 +134,9 @@ export function Footer() {
   const topCategories = useMemo(() => categories.slice(0, 7), []);
 
   const resourceLinks = [
+    { label: "All Tools", href: "/tools", onClick: () => openTools() },
     { label: "Blog & Guides", href: "/blog", onClick: () => openBlog() },
-    { label: "Request a Tool", href: "/", onClick: () => openRequestToolModal() },
+    { label: "Request a Tool", href: "/request-tool", onClick: () => openRequestTool() },
     {
       label: "FAQ",
       href: "/",
@@ -141,35 +145,18 @@ export function Footer() {
         scrollToSection("faq-section");
       },
     },
-    {
-      label: "Keyboard Shortcuts",
-      href: "/",
-      onClick: () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "?" })),
-    },
     { label: "Compare Tools", href: "/compare", onClick: () => openCompare() },
     { label: "Favorites", href: "/favorites", onClick: () => openFavorites() },
     { label: "Recently Used", href: "/recent", onClick: () => openRecent() },
   ];
 
   const companyLinks = [
+    { label: "About Us", href: "/about", onClick: () => openAbout() },
     { label: "Contact Us", href: "/contact", onClick: () => openContact() },
     { label: "Statistics", href: "/stats", onClick: () => openStats() },
-    {
-      label: "All Categories",
-      href: "/",
-      onClick: () => {
-        goHome();
-        scrollToSection("categories-section");
-      },
-    },
-    {
-      label: "Popular Tools",
-      href: "/",
-      onClick: () => {
-        goHome();
-        scrollToSection("popular-section");
-      },
-    },
+    { label: "Privacy Policy", href: "/privacy", onClick: () => openPrivacy() },
+    { label: "Terms of Service", href: "/terms", onClick: () => openTerms() },
+    { label: "Cookie Policy", href: "/cookies", onClick: () => openCookies() },
     {
       label: user ? "My Account" : "Sign In",
       href: user ? "/account" : "/login",

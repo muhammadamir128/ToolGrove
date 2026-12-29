@@ -22,8 +22,6 @@ import {
   BarChart3,
   Wrench,
   Home as HomeIcon,
-  Lightbulb,
-  Lock,
   Zap,
   ArrowRight,
   FunctionSquare,
@@ -69,6 +67,7 @@ import {
 } from "@/lib/tools-data";
 import { ToolCard } from "./ToolCard";
 import { getLazyToolComponent } from "./implementations";
+import { ToolGuideCard } from "./ToolGuideCard";
 import { Reviews } from "./Reviews";
 import { RecentlyViewed } from "./RecentlyViewed";
 import { SocialShare } from "./SocialShare";
@@ -324,74 +323,8 @@ export function ToolRunner({ toolId }: { toolId: string }) {
               <ToolExportBar toolName={tool.name} />
             </motion.div>
 
-            {/* How to use */}
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0e1b22]">
-              {tool.toolType === "url-encoder" ? (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                      How to use {tool.name}
-                    </h2>
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300/85">
-                      <li>Paste your plain or percent-encoded URL text in the input box.</li>
-                      <li>Click <strong className="font-semibold text-slate-900 dark:text-white">Encode URL</strong> or <strong className="font-semibold text-slate-900 dark:text-white">Decode URL</strong> to convert instantly.</li>
-                      <li>Use the quick actions above or export bar below to copy, download, or print results.</li>
-                    </ol>
-                    <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200/70 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        <strong>100% Client-Side:</strong> Processing happens locally in your browser — your data never leaves your device.
-                      </span>
-                    </p>
-                  </div>
-                  <div className="md:border-l md:border-slate-100 md:pl-6 dark:md:border-white/[0.07]">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                      Common URL Encoded Characters
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm">
-                      {[
-                        { code: "%20", char: " ", label: "[Space]" },
-                        { code: "%2F", char: "/", label: "[Slash]" },
-                        { code: "%3F", char: "?", label: "[Question]" },
-                        { code: "%26", char: "&", label: "[Ampersand]" },
-                        { code: "%3D", char: "=", label: "[Equals]" },
-                        { code: "%3A", char: ":", label: "[Colon]" },
-                      ].map((row) => (
-                        <li
-                          key={row.code}
-                          className="grid grid-cols-[64px_24px_28px_1fr] items-center gap-2 text-xs sm:text-sm"
-                        >
-                          <code className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                            {row.code}
-                          </code>
-                          <span className="text-slate-400">→</span>
-                          <span className="font-mono font-semibold text-slate-900 dark:text-white">
-                            {row.char.trim() || "\u00A0"}
-                          </span>
-                          <span className="text-slate-500 dark:text-slate-400">{row.label}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
-                    <Lightbulb className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                      How to use {tool.name}
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300/85">
-                      Enter your data or upload files above and the tool processes everything
-                      instantly in your browser. All calculations run locally — your data never
-                      leaves your device. Use the export toolbar to copy, download, or print results.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* How to use & quick reference */}
+            <ToolGuideCard tool={tool} />
 
             {/* Reviews & Ratings */}
             <Reviews toolId={tool.id} toolName={tool.name} />

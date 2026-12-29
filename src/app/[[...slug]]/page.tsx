@@ -7,7 +7,7 @@ import { pageMeta, routePath } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 import { allTools, categories } from "@/lib/tools-data";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return [

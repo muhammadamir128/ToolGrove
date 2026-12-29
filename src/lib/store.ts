@@ -11,11 +11,17 @@ export interface UserProfile {
   createdAt?: string | Date;
 }
 
+export interface ToolRating {
+  rating: number;
+  count: number;
+}
+
 interface AppState {
   searchQuery: string;
   favorites: string[];
   recentTools: string[];
   compareList: string[];
+  ratings: Record<string, ToolRating>;
   user: UserProfile | null;
   /** True once the server has said who is signed in. */
   authReady: boolean;
@@ -24,6 +30,7 @@ interface AppState {
   hydrate: () => void;
   openSearch: (query: string) => void;
   openCategory: (categoryId: string) => void;
+  openTools: () => void;
   openTool: (toolId: string) => void;
   goHome: () => void;
   setSearchQuery: (query: string) => void;
@@ -33,9 +40,14 @@ interface AppState {
   openFavorites: () => void;
   openRecent: () => void;
   openStats: () => void;
-  openBlog: () => void;
+  openBlog: (slug?: string) => void;
   openCompare: () => void;
   openContact: () => void;
+  openAbout: () => void;
+  openPrivacy: () => void;
+  openTerms: () => void;
+  openCookies: () => void;
+  openRequestTool: () => void;
   openAdmin: () => void;
   toggleCompare: (toolId: string) => void;
   clearCompare: () => void;
@@ -46,6 +58,7 @@ interface AppState {
   openAccount: () => void;
   openRequestToolModal: () => void;
   closeRequestToolModal: () => void;
+  setRating: (toolId: string, rating: ToolRating) => void;
 }
 
 const STORAGE_KEY = "toolsgrove-state";
@@ -125,6 +138,7 @@ export const useStore = create<AppState>((set, get) => ({
   favorites: [],
   recentTools: [],
   compareList: [],
+  ratings: {},
   user: null,
   authReady: false,
   requestToolModalOpen: false,
@@ -160,6 +174,15 @@ export const useStore = create<AppState>((set, get) => ({
       })
       .catch(() => {})
       .finally(() => set({ authReady: true }));
+
+    fetch("/api/tools/ratings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.ratings && typeof data.ratings === "object") {
+          set({ ratings: data.ratings });
+        }
+      })
+      .catch(() => {});
   },
 
   // Called after signing in: favorites saved while signed out are merged into the account.
@@ -193,6 +216,8 @@ export const useStore = create<AppState>((set, get) => ({
     set({ requestToolModalOpen: false }),
 
   openCategory: (categoryId) => navigate(categoryPath(categoryId)),
+
+  openTools: () => navigate("/tools"),
 
   openTool: (toolId) => navigate(toolPath(toolId)),
 
@@ -238,10 +263,17 @@ export const useStore = create<AppState>((set, get) => ({
   openFavorites: () => navigate("/favorites"),
   openRecent: () => navigate("/recent"),
   openStats: () => navigate("/stats"),
-  openBlog: () => navigate("/blog"),
+  openBlog: (slug) => navigate(slug ? `/blog/${slug}` : "/blog"),
   openCompare: () => navigate("/compare"),
   openContact: () => navigate("/contact"),
+  openAbout: () => navigate("/about"),
+  openPrivacy: () => navigate("/privacy"),
+  openTerms: () => navigate("/terms"),
+  openCookies: () => navigate("/cookies"),
+  openRequestTool: () => navigate("/request-tool"),
   openAdmin: () => navigate("/admin"),
+  setRating: (toolId, rating) =>
+    set((state) => ({ ratings: { ...state.ratings, [toolId]: rating } })),
 
   toggleCompare: (toolId) => {
     const state = get();

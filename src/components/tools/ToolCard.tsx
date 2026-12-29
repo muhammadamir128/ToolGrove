@@ -151,11 +151,12 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
-  const { openTool, toggleFavorite, favorites, toggleCompare, compareList } = useStore();
+  const { openTool, toggleFavorite, favorites, toggleCompare, compareList, ratings } = useStore();
   const category = getCategoryById(tool.categoryId);
   const Icon = iconMap[tool.iconName] || Wrench;
   const isFav = favorites.includes(tool.id);
   const isComparing = compareList.includes(tool.id);
+  const liveRating = ratings[tool.id];
   const tileStyle =
     accentTileMap[category?.accent ?? "emerald"] ?? accentTileMap.emerald;
 
@@ -317,6 +318,12 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
           {tool.popular && (
             <span className="inline-flex items-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
               Popular
+            </span>
+          )}
+          {liveRating && liveRating.count > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+              ★ {liveRating.rating.toFixed(1)}
+              <span className="opacity-75">({liveRating.count})</span>
             </span>
           )}
         </div>

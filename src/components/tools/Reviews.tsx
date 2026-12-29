@@ -27,7 +27,7 @@ interface Review {
 }
 
 export function Reviews({ toolId, toolName }: ReviewsProps) {
-  const { user } = useStore();
+  const { user, setRating } = useStore();
   const [showForm, setShowForm] = useState(false);
   const [formRating, setFormRating] = useState(5);
   const [formComment, setFormComment] = useState("");
@@ -79,7 +79,10 @@ export function Reviews({ toolId, toolName }: ReviewsProps) {
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
-      setReviews((current) => [data.review, ...current]);
+      const nextReviews = [data.review, ...reviews];
+      setReviews(nextReviews);
+      const avg = nextReviews.reduce((sum, r) => sum + r.rating, 0) / nextReviews.length;
+      setRating(toolId, { rating: Number(avg.toFixed(1)), count: nextReviews.length });
       setStatus("ready");
       setFormComment("");
       setFormAuthor("");

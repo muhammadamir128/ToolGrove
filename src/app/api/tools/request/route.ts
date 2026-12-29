@@ -17,21 +17,23 @@ export async function POST(req: Request) {
 
   const { data, error } = await parseBody(req, schema);
   if (error) return error;
-  const { name, description, categoryId, email, useCase } = data;
 
   try {
-    // Saved as a contact message so it shows up in the admin inbox.
-    await db.contactMessage.create({
+    const request = await db.toolRequest.create({
       data: {
-        name: email ? email.split("@")[0] : "Tool Requester",
-        email: email || "not-provided",
-        subject: `Tool Request: ${name}`,
-        message: `[TOOL REQUEST]\nCategory: ${categoryId || "General"}\nDescription: ${description}\nUse Case: ${useCase || "N/A"}\nRequested By: ${email || "Anonymous"}`,
-        status: "NEW",
+        name: data.name,
+        description: data.description,
+        categoryId: data.categoryId || "misc-tools",
+        email: data.email || null,
+        useCase: data.useCase || null,
+        status: "PENDING",
       },
+      select: { id: true, name: true, status: true, createdAt: true },
     });
+
     return NextResponse.json({
       success: true,
+      request,
       message: "Thank you! Your tool suggestion has been submitted to the admin team.",
     });
   } catch (err) {

@@ -7,32 +7,22 @@ import { getToolById } from "@/lib/tools-data";
 
 const schema = z.object({ favorites: z.array(z.string().max(120)).max(500) });
 
-// Favorites are stored as one row per user in the sync log table.
-const eventFor = (uid: string) => `FAVORITES_SYNC_${uid}`;
-
-function parseFavoritesList(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return Array.from(
-      new Set(parsed.filter((id): id is string => typeof id === "string" && Boolean(getToolById(id))))
-    );
-  } catch {
-    return [];
-  }
-}
-
 export async function GET() {
   const session = await getSession();
   if (!session) return fail("Please sign in.", 401);
 
+  if (session.role === "ADMIN") {
+    return NextResponse.json({ success: true, favorites: [] });
+  }
+
   try {
-    const record = await db.neonSyncLog.findFirst({
-      where: { event: eventFor(session.uid) },
-      orderBy: { executedAt: "desc" },
+    const rows = await db.userFavorite.findMany({
+      where: { userId: session.uid },
+      orderBy: { createdAt: "asc" },
+      select: { toolId: true },
     });
-    return NextResponse.json({ success: true, favorites: parseFavoritesList(record?.details) });
+    const favorites = rows.map((r) => r.toolId).filter((id) => Boolean(getToolById(id)));
+    return NextResponse.json({ success: true, favorites });
   } catch (err) {
     return serverError("favorites:get", err, "Failed to fetch favorites.");
   }
@@ -49,18 +39,22 @@ export async function POST(req: Request) {
     new Set(data.favorites.filter((id) => Boolean(getToolById(id))))
   );
 
+  // Environment-based admin has no User row in the database; keep favorites local on device.
+  if (session.role === "ADMIN") {
+    return NextResponse.json({ success: true, count: cleanFavorites.length });
+  }
+
   try {
-    const event = eventFor(session.uid);
     await db.$transaction([
-      db.neonSyncLog.deleteMany({ where: { event } }),
-      db.neonSyncLog.create({
-        data: {
-          event,
-          status: "SUCCESS",
-          details: JSON.stringify(cleanFavorites),
-          recordCount: cleanFavorites.length,
-        },
-      }),
+      db.userFavorite.deleteMany({ where: { userId: session.uid } }),
+      ...(cleanFavorites.length
+        ? [
+            db.userFavorite.createMany({
+              data: cleanFavorites.map((toolId) => ({ userId: session.uid, toolId })),
+              skipDuplicates: true,
+            }),
+          ]
+        : []),
     ]);
     return NextResponse.json({ success: true, count: cleanFavorites.length });
   } catch (err) {

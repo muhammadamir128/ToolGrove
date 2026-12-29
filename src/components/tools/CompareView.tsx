@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
 export function CompareView() {
-  const { goHome, compareList, toggleCompare, clearCompare, openTool } = useStore();
+  const { goHome, compareList, toggleCompare, clearCompare, openTool, ratings } = useStore();
   const [showPicker, setShowPicker] = useState(false);
 
   const tools = compareList.map(getToolById).filter(Boolean) as Tool[];
@@ -199,7 +199,7 @@ export function CompareView() {
                   </tr>
 
                   {/* Popular row */}
-                  <tr>
+                  <tr className="border-b border-slate-100 dark:border-slate-800/50">
                     <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Popular pick</td>
                     {tools.map((tool) => (
                       <td key={tool.id} className="p-4">
@@ -213,6 +213,27 @@ export function CompareView() {
                         )}
                       </td>
                     ))}
+                    {tools.length < 4 && <td />}
+                  </tr>
+
+                  {/* Rating row */}
+                  <tr>
+                    <td className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">User rating</td>
+                    {tools.map((tool) => {
+                      const info = ratings[tool.id];
+                      return (
+                        <td key={tool.id} className="p-4 text-sm">
+                          {info && info.count > 0 ? (
+                            <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                              ★ {info.rating.toFixed(1)}{" "}
+                              <span className="text-xs font-normal text-slate-500">({info.count})</span>
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">No ratings yet</span>
+                          )}
+                        </td>
+                      );
+                    })}
                     {tools.length < 4 && <td />}
                   </tr>
                 </tbody>

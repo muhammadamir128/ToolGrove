@@ -387,7 +387,7 @@ export function Header() {
               {/* Blog */}
               <div className="relative flex h-full items-center">
                 {isBlogActive && <ActiveTopBar />}
-                <button type="button" onClick={openBlog} className={navButtonClass(isBlogActive)}>
+                <button type="button" onClick={() => openBlog()} className={navButtonClass(isBlogActive)}>
                   <span>Blog</span>
                 </button>
               </div>

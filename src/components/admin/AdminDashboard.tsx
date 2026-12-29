@@ -21,7 +21,11 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  BookOpen,
+  Lightbulb,
+  Mail,
 } from "lucide-react";
+import { AdminBlogTab, AdminSubscribersTab, AdminToolRequestsTab } from "@/components/admin/AdminExtraTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStore } from "@/lib/store";
@@ -29,7 +33,7 @@ import { categories } from "@/lib/tools-data";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "overview" | "tools" | "users" | "messages" | "reviews";
+type AdminTab = "overview" | "tools" | "users" | "messages" | "reviews" | "requests" | "subscribers" | "blog";
 
 export function AdminDashboard() {
   const { user, goHome, openAuth } = useStore();
@@ -473,6 +477,42 @@ export function AdminDashboard() {
             >
               <Star className="h-3.5 w-3.5 text-yellow-500" />
               Reviews
+            </button>
+            <button
+              onClick={() => setActiveTab("requests")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
+                activeTab === "requests"
+                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              )}
+            >
+              <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+              Requests {stats?.counts?.pendingToolRequests ? `(${stats.counts.pendingToolRequests})` : ""}
+            </button>
+            <button
+              onClick={() => setActiveTab("subscribers")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
+                activeTab === "subscribers"
+                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              )}
+            >
+              <Mail className="h-3.5 w-3.5 text-emerald-500" />
+              Subscribers
+            </button>
+            <button
+              onClick={() => setActiveTab("blog")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
+                activeTab === "blog"
+                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              )}
+            >
+              <BookOpen className="h-3.5 w-3.5 text-sky-500" />
+              Blog
             </button>
 
             <Button
@@ -1133,6 +1173,20 @@ export function AdminDashboard() {
               </div>
             </div>
           </div>
+        )}
+        {/* TAB 6: TOOL REQUESTS */}
+        {activeTab === "requests" && (
+          <AdminToolRequestsTab onStatsChange={() => void fetchStats()} />
+        )}
+
+        {/* TAB 7: NEWSLETTER SUBSCRIBERS */}
+        {activeTab === "subscribers" && (
+          <AdminSubscribersTab onStatsChange={() => void fetchStats()} />
+        )}
+
+        {/* TAB 8: BLOG MANAGEMENT */}
+        {activeTab === "blog" && (
+          <AdminBlogTab onStatsChange={() => void fetchStats()} />
         )}
       </div>
 

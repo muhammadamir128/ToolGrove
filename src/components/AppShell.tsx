@@ -8,12 +8,15 @@ import { Hero } from "@/components/home/Hero";
 import { CategoriesGrid } from "@/components/home/CategoriesGrid";
 import { PopularTools } from "@/components/home/PopularTools";
 import { CategoryView } from "@/components/tools/CategoryView";
+import { AllToolsView } from "@/components/tools/AllToolsView";
 import { SearchResults } from "@/components/tools/SearchResults";
 import { ToolRunner } from "@/components/tools/ToolRunner";
 import { FavoritesView, RecentView } from "@/components/tools/FavoritesRecentViews";
 import { StatsView } from "@/components/tools/StatsView";
 import { CompareView } from "@/components/tools/CompareView";
 import { ContactView } from "@/components/tools/ContactView";
+import { RequestToolView } from "@/components/tools/RequestToolView";
+import { AboutView, CookiesView, PrivacyView, TermsView } from "@/components/pages/InfoPages";
 import { BlogView } from "@/components/blog/BlogView";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { useRoute } from "@/hooks/use-route";
@@ -36,13 +39,16 @@ import { AccessibilityProvider } from "@/components/common/AccessibilityProvider
 import { AccountView } from "@/components/auth/AccountView";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { ForgotPasswordView, ResetPasswordView } from "@/components/auth/PasswordResetView";
 import { SignOutView } from "@/components/auth/SignOutView";
 import { RequestToolModal } from "@/components/tools/RequestToolModal";
 
-function renderView({ view, categoryId, toolId }: Route): ReactNode {
+function renderView({ view, categoryId, toolId, blogSlug }: Route): ReactNode {
   switch (view) {
     case "category":
       return <CategoryView categoryId={categoryId!} />;
+    case "tools":
+      return <AllToolsView />;
     case "tool":
       return <ToolRunner toolId={toolId!} />;
     case "search":
@@ -54,11 +60,21 @@ function renderView({ view, categoryId, toolId }: Route): ReactNode {
     case "stats":
       return <StatsView />;
     case "blog":
-      return <BlogView />;
+      return <BlogView slug={blogSlug} />;
     case "compare":
       return <CompareView />;
     case "contact":
       return <ContactView />;
+    case "request-tool":
+      return <RequestToolView />;
+    case "about":
+      return <AboutView />;
+    case "privacy":
+      return <PrivacyView />;
+    case "terms":
+      return <TermsView />;
+    case "cookies":
+      return <CookiesView />;
     case "admin":
       return <AdminDashboard />;
     case "account":
@@ -88,8 +104,21 @@ export function AppShell() {
     hydrate();
   }, [hydrate]);
 
+  // Register offline-capable service worker in production builds only.
   useEffect(() => {
-    if (route.toolId) addRecent(route.toolId);
+    if (process.env.NODE_ENV !== "production" || typeof window === "undefined") return;
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!route.toolId) return;
+    addRecent(route.toolId);
+    fetch("/api/tools/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ toolId: route.toolId, action: "view" }),
+    }).catch(() => {});
   }, [route.toolId, addRecent]);
 
   useEffect(() => {
@@ -106,6 +135,10 @@ export function AppShell() {
           <AuthShell>
             {route.view === "logout" ? (
               <SignOutView />
+            ) : route.view === "forgot-password" ? (
+              <ForgotPasswordView />
+            ) : route.view === "reset-password" ? (
+              <ResetPasswordView />
             ) : (
               // Keyed so typed passwords and errors do not carry over between the two forms.
               <AuthForm key={route.view} mode={route.view as "login" | "register"} />
@@ -126,7 +159,7 @@ export function AppShell() {
         <main id="main-content" className="flex-1">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={`${route.view}:${route.toolId ?? route.categoryId ?? ""}`}
+              key={`${route.view}:${route.toolId ?? route.categoryId ?? route.blogSlug ?? ""}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}

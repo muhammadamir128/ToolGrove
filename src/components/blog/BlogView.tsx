@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, useMemo, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -215,21 +215,39 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   });
 }
 
-export function BlogView() {
-  const { goHome } = useStore();
+export function BlogView({ slug = null }: { slug?: string | null }) {
+  const { goHome, openBlog } = useStore();
+  const [articles, setArticles] = useState<BlogArticle[]>(blogArticles);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("All Articles");
-  const [activeArticle, setActiveArticle] = useState<BlogArticle | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribing, setSubscribing] = useState(false);
 
-  const categoryOptions = useMemo(() => {
-    const unique = Array.from(new Set(blogArticles.map((a) => a.category)));
-    return ["All Articles", ...unique];
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/blog", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.articles) && data.articles.length > 0) {
+          setArticles(data.articles);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, []);
 
+  const activeArticle = useMemo(
+    () => (slug ? articles.find((a) => a.id === slug) ?? null : null),
+    [slug, articles]
+  );
+
+  const categoryOptions = useMemo(() => {
+    const unique = Array.from(new Set(articles.map((a) => a.category)));
+    return ["All Articles", ...unique];
+  }, [articles]);
+
   const filtered = useMemo(() => {
-    return blogArticles.filter((article) => {
+    return articles.filter((article) => {
       const matchesCategory =
         activeCategory === "All Articles" || article.category === activeCategory;
       if (!matchesCategory) return false;
@@ -242,7 +260,7 @@ export function BlogView() {
         article.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [search, activeCategory]);
+  }, [articles, search, activeCategory]);
 
   const handleSubscribe = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -253,14 +271,12 @@ export function BlogView() {
     }
     setSubscribing(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: "Blog Subscriber",
           email: trimmed,
-          subject: "Newsletter Subscription",
-          message: "Subscribed from the ToolsGrove Blog page.",
+          source: "blog",
         }),
       });
       const data = await res.json();
@@ -269,7 +285,7 @@ export function BlogView() {
         return;
       }
       setNewsletterEmail("");
-      toast.success("Subscribed! We'll notify you about new guides.");
+      toast.success(data.message || "Subscribed! We'll notify you about new guides.");
     } catch {
       toast.error("Could not reach the server. Please try again later.");
     } finally {
@@ -277,12 +293,12 @@ export function BlogView() {
     }
   };
 
-  if (activeArticle) {
-    return <ArticleReader article={activeArticle} onBack={() => setActiveArticle(null)} />;
+  if (slug && activeArticle) {
+    return <ArticleReader article={activeArticle} onBack={() => openBlog()} />;
   }
 
   const showFeatured = activeCategory === "All Articles" && !search.trim();
-  const featured = blogArticles.filter((a) => a.featured);
+  const featured = articles.filter((a) => a.featured);
 
   return (
     <div className="min-h-[70vh] bg-slate-50/70 dark:bg-[#071016]">
@@ -388,7 +404,7 @@ export function BlogView() {
                   key={article.id}
                   article={article}
                   index={idx}
-                  onClick={() => setActiveArticle(article)}
+                  onClick={() => openBlog(article.id)}
                 />
               ))}
             </div>
@@ -419,7 +435,7 @@ export function BlogView() {
                   key={article.id}
                   article={article}
                   index={idx}
-                  onClick={() => setActiveArticle(article)}
+                  onClick={() => openBlog(article.id)}
                 />
               ))}
             </div>

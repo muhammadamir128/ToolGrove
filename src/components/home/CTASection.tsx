@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Rocket, Wrench } from "lucide-react";
-import { scrollToSection } from "@/lib/routes";
+import { navigate } from "@/lib/routes";
 import { useStore } from "@/lib/store";
 import { totalToolCount } from "@/lib/tools-data";
 
@@ -47,7 +47,7 @@ export function CTASection() {
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button
                 type="button"
-                onClick={() => scrollToSection("categories-section")}
+                onClick={() => navigate("/tools")}
                 className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-emerald-700 shadow-lg transition-all hover:bg-emerald-50 hover:shadow-xl active:scale-95 sm:w-auto"
               >
                 Explore All Tools
