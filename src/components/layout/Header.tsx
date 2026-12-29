@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import {
   Menu,
@@ -88,8 +88,10 @@ function ActiveTopBar() {
   );
 }
 
+const emptySubscribe = () => () => {};
+
 export function Header() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -112,10 +114,6 @@ export function Header() {
     () => Object.fromEntries(categories.map((cat) => [cat.id, getToolsByCategory(cat.id).length])),
     []
   );
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const {
     goHome,

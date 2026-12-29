@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
-export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+const subscribe = () => () => {};
 
-  React.useEffect(() => setMounted(true), []);
+export function ThemeToggle({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = React.useSyncExternalStore(subscribe, () => true, () => false);
 
   if (!mounted) {
     return (
@@ -27,7 +27,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     );
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   return (
     <Button

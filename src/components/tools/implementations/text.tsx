@@ -1314,7 +1314,7 @@ export const Base64Converter = () => {
       setOutput(mode === "encode" ? encodeBase64(input) : decodeBase64(input));
       setError("");
       toast.success(mode === "encode" ? "Encoded to Base64" : "Decoded from Base64");
-    } catch (e) {
+    } catch {
       setError("Invalid input for " + (mode === "encode" ? "encoding" : "decoding"));
       setOutput("");
       toast.error("Conversion failed");
@@ -1362,7 +1362,7 @@ export const UrlEncoder = () => {
       setOutput(mode === "encode" ? encodeURIComponent(input) : decodeURIComponent(input));
       setError("");
       toast.success(mode === "encode" ? "URL encoded" : "URL decoded");
-    } catch (e) {
+    } catch {
       setError("Invalid URL encoding");
       setOutput("");
       toast.error("Conversion failed");
@@ -1749,7 +1749,7 @@ export const HashGenerator = () => {
       ]);
       setHashes({ MD5: md5h, "SHA-1": sha1, "SHA-256": sha256, "SHA-512": sha512 });
       toast.success("Hashes generated");
-    } catch (e) {
+    } catch {
       toast.error("Failed to generate hashes");
     } finally {
       setLoading(false);

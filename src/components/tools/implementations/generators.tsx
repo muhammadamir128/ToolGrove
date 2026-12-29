@@ -51,6 +51,8 @@ import {
   Sparkles,
   ArrowRight,
   ArrowLeftRight,
+  Copy,
+  Check,
 } from "lucide-react";
 
 // ==================== Shared styles ====================
@@ -591,7 +593,13 @@ export const RandomColor = () => {
   const [quantity, setQuantity] = useState("5");
   const [format, setFormat] = useState<"hex" | "rgb" | "hsl">("hex");
   const [harmony, setHarmony] = useState<"random" | "analogous" | "complementary">("random");
-  const [colors, setColors] = useState<{ h: number; s: number; l: number }[]>([]);
+  const [colors, setColors] = useState<{ h: number; s: number; l: number }[]>(() =>
+    Array.from({ length: 5 }, () => ({
+      h: Math.floor(Math.random() * 360),
+      s: 40 + Math.floor(Math.random() * 50),
+      l: 35 + Math.floor(Math.random() * 40),
+    }))
+  );
 
   const formatColor = (c: { h: number; s: number; l: number }): string => {
     if (format === "hex") return hslToHex(c.h, c.s, c.l);
@@ -624,10 +632,6 @@ export const RandomColor = () => {
     setColors(out);
     toast.success(`Generated ${qty} color(s)!`);
   };
-
-  useEffect(() => {
-    generate();
-  }, []);
 
   return (
     <div className="space-y-4">
@@ -1208,9 +1212,12 @@ export const CurrentTime = () => {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
+    const initial = setTimeout(() => setNow(new Date()), 0);
     const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(id);
+    };
   }, []);
 
   const cities = [
@@ -1284,7 +1291,6 @@ export const CountdownTimer = () => {
   const [target, setTarget] = useState("");
   const [remaining, setRemaining] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
   const [totalMs, setTotalMs] = useState(0);
-  const [elapsedMs, setElapsedMs] = useState(0);
 
   useEffect(() => {
     if (!target) return;
@@ -1294,7 +1300,6 @@ export const CountdownTimer = () => {
       const diff = tgt - now;
       if (diff <= 0) {
         setRemaining({ d: 0, h: 0, m: 0, s: 0 });
-        setElapsedMs(totalMs);
         clearInterval(id);
         return;
       }
@@ -1309,7 +1314,6 @@ export const CountdownTimer = () => {
 
   const setTargetDate = (date: Date) => {
     setTotalMs(date.getTime() - Date.now());
-    setElapsedMs(0);
     setTarget(date.toISOString().slice(0, 16));
   };
 
@@ -1471,28 +1475,12 @@ export const TimezoneConverter = () => {
   const [fromTz, setFromTz] = useState("UTC");
   const [toTz, setToTz] = useState("Asia/Tokyo");
 
-  // Compute the source instant from local input assuming it's in fromTz
+  // Compute the source instant treating the entered wall-clock date/time as being in fromTz.
   const sourceInstant = useMemo(() => {
     if (!time) return null;
     try {
-      // Treat the input as wall-clock time in fromTz. Compute UTC.
-      const localDate = new Date(time);
-      // Calculate offset between fromTz and local browser tz at that instant
-      const fromFormatted = new Intl.DateTimeFormat("en-US", {
-        timeZone: fromTz,
-        year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-      }).formatToParts(localDate);
-      const parts: Record<string, string> = {};
-      fromFormatted.forEach((p) => { if (p.type !== "literal") parts[p.type] = p.value; });
-      const tzAsIfLocal = new Date(
-        `${parts.year}-${parts.month}-${parts.day}T${parts.hour === "24" ? "00" : parts.hour}:${parts.minute}:${parts.second}`
-      );
-      const offset = tzAsIfLocal.getTime() - localDate.getTime();
-      // Actually we want: input represents local time in fromTz. We need its UTC.
-      // Better approach: convert by trial - get the wall-clock time the user entered, then find the UTC instant whose wall-clock in fromTz equals it.
       const input = new Date(time);
-      // Find UTC offset for fromTz at this wall-clock guess
+      if (isNaN(input.getTime())) return null;
       const utcGuess = new Date(input.getTime());
       const fromParts = new Intl.DateTimeFormat("en-US", {
         timeZone: fromTz,
@@ -1513,9 +1501,12 @@ export const TimezoneConverter = () => {
 
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    setNow(new Date());
+    const initial = setTimeout(() => setNow(new Date()), 0);
     const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(id);
+    };
   }, []);
 
   const cities = ["UTC", "America/New_York", "Europe/London", "Asia/Dubai", "Asia/Tokyo", "Australia/Sydney"];
@@ -2861,46 +2852,177 @@ export const MorseCode = () => {
 };
 
 // ==================== Tool: romanNumeral ====================
+const ROMAN_REFERENCE = [
+  { symbol: "I", value: "1" },
+  { symbol: "V", value: "5" },
+  { symbol: "X", value: "10" },
+  { symbol: "L", value: "50" },
+  { symbol: "C", value: "100" },
+  { symbol: "D", value: "500" },
+  { symbol: "M", value: "1,000" },
+];
+
 export const RomanNumeral = () => {
   const [tab, setTab] = useState<"to-roman" | "from-roman">("to-roman");
   const [num, setNum] = useState("2024");
   const [roman, setRoman] = useState("MMXXIV");
+  const [copied, setCopied] = useState(false);
 
   const numVal = parseInt(num, 10);
+  const isValidNum = !isNaN(numVal) && Number.isInteger(numVal) && numVal >= 1 && numVal <= 3999;
   const romanOut = !isNaN(numVal) ? toRoman(numVal) : "Enter a number";
   const romanVal = fromRoman(roman);
-  const romanOutNum = romanVal !== null ? romanVal : "Invalid Roman numeral";
+  const isValidRoman = romanVal !== null;
+  const romanOutNum = isValidRoman ? romanVal : "Invalid Roman numeral";
+
+  const activeCopyValue = tab === "to-roman" ? (isValidNum ? romanOut : "") : (isValidRoman ? String(romanVal) : "");
+
+  const handleCopyResult = () => {
+    if (!activeCopyValue) return;
+    navigator.clipboard.writeText(activeCopyValue);
+    setCopied(true);
+    toast.success(`Copied: ${activeCopyValue}`);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const tabTriggerCls =
+    "font-medium text-slate-600 data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:text-slate-900 data-[state=active]:shadow-xs dark:text-slate-400 dark:data-[state=active]:bg-slate-900 dark:data-[state=active]:text-white";
+
+  const inputGroupCls =
+    "flex h-10 w-full items-center overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition-[color,box-shadow] focus-within:border-emerald-500 focus-within:ring-[3px] focus-within:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:focus-within:border-emerald-500";
+
+  const inputPrefixCls =
+    "flex h-full w-10 shrink-0 items-center justify-center border-r border-slate-200 bg-slate-50/80 text-slate-500 select-none dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-400";
+
+  const renderResultCard = (label: string, value: string | number, canCopy: boolean) => (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/70 px-4 py-3.5 dark:border-emerald-900 dark:from-emerald-950/35 dark:to-teal-950/30">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          {label}
+        </p>
+        <p
+          className={cn(
+            "mt-1 break-all font-bold tracking-tight text-slate-900 dark:text-white",
+            canCopy ? "text-2xl tabular-nums" : "text-lg text-slate-600 dark:text-slate-300"
+          )}
+        >
+          {value}
+        </p>
+      </div>
+      {canCopy && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleCopyResult}
+          className="h-8 shrink-0 gap-1.5 rounded-lg border-emerald-200 bg-white/80 text-xs font-medium text-emerald-800 shadow-xs hover:border-emerald-300 hover:bg-white dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+        >
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? "Copied!" : "Copy Result"}
+        </Button>
+      )}
+    </div>
+  );
 
   return (
     <div className="space-y-4">
-      <div className={cardCls}>
-        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="to-roman">Number → Roman</TabsTrigger>
-            <TabsTrigger value="from-roman">Roman → Number</TabsTrigger>
+      <div className={cn(cardCls, "space-y-4 p-4 sm:p-5")}>
+        <Tabs
+          value={tab}
+          onValueChange={(v) => {
+            setTab(v as typeof tab);
+            setCopied(false);
+          }}
+        >
+          <TabsList className="grid h-10 w-full grid-cols-2 rounded-lg bg-slate-100/90 p-1 dark:bg-slate-800/80">
+            <TabsTrigger value="to-roman" className={tabTriggerCls}>
+              Number → Roman
+            </TabsTrigger>
+            <TabsTrigger value="from-roman" className={tabTriggerCls}>
+              Roman → Number
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value="to-roman" className="mt-3">
-            <ToolField label="Decimal Number (1-3999)">
-              <Input type="number" value={num} onChange={(e) => setNum(e.target.value)} placeholder="2024" min={1} max={3999} />
-            </ToolField>
-            <div className="mt-3">
-              <ToolResult label="Roman Numeral" value={romanOut} />
+
+          <TabsContent value="to-roman" className="mt-4 space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="roman-decimal-input"
+                  className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                >
+                  Decimal Number
+                </Label>
+                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 tabular-nums dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                  Range: 1 – 3,999
+                </span>
+              </div>
+              <div className={inputGroupCls}>
+                <span className={inputPrefixCls} aria-hidden="true">
+                  <Hash className="h-4 w-4" />
+                </span>
+                <input
+                  id="roman-decimal-input"
+                  type="number"
+                  value={num}
+                  onChange={(e) => setNum(e.target.value)}
+                  placeholder="2024"
+                  min={1}
+                  max={3999}
+                  className="h-full w-full min-w-0 bg-transparent px-3 text-sm font-medium text-slate-900 tabular-nums outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                />
+              </div>
             </div>
+            {renderResultCard("Roman Numeral", romanOut, isValidNum)}
           </TabsContent>
-          <TabsContent value="from-roman" className="mt-3">
-            <ToolField label="Roman Numeral">
-              <Input value={roman} onChange={(e) => setRoman(e.target.value.toUpperCase())} placeholder="MMXXIV" />
-            </ToolField>
-            <div className="mt-3">
-              <ToolResult label="Decimal Number" value={romanOutNum} />
+
+          <TabsContent value="from-roman" className="mt-4 space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="roman-numeral-input"
+                  className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                >
+                  Roman Numeral
+                </Label>
+                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                  Range: I – MMMCMXCIX
+                </span>
+              </div>
+              <div className={inputGroupCls}>
+                <span className={cn(inputPrefixCls, "text-xs font-semibold tracking-wide")} aria-hidden="true">
+                  IV
+                </span>
+                <input
+                  id="roman-numeral-input"
+                  type="text"
+                  value={roman}
+                  onChange={(e) => setRoman(e.target.value.toUpperCase())}
+                  placeholder="MMXXIV"
+                  className="h-full w-full min-w-0 bg-transparent px-3 text-sm font-medium uppercase tracking-wide text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                />
+              </div>
             </div>
+            {renderResultCard("Decimal Number", romanOutNum, isValidRoman)}
           </TabsContent>
         </Tabs>
-      </div>
 
-      <InfoBanner type="info">
-        Roman numerals use letters: I (1), V (5), X (10), L (50), C (100), D (500), M (1000). Valid range: 1–3999.
-      </InfoBanner>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/60">
+          {ROMAN_REFERENCE.map((item, idx) => (
+            <div key={item.symbol} className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-xs font-medium text-slate-700 tabular-nums dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+                <span className="font-semibold text-slate-900 dark:text-white">{item.symbol}</span>
+                <span className="mx-1 text-slate-400">=</span>
+                <span>{item.value}</span>
+              </span>
+              {idx < ROMAN_REFERENCE.length - 1 && (
+                <span className="select-none text-slate-300 dark:text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

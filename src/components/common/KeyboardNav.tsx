@@ -8,7 +8,7 @@ export function KeyboardNav() {
   const {
     goHome, openFavorites, openRecent, openStats, openBlog, openCompare,
   } = useStore();
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const lastKeyRef = useRef<string>("");
   const lastKeyTimeRef = useRef<number>(0);
 
@@ -16,7 +16,12 @@ export function KeyboardNav() {
     const handler = (e: KeyboardEvent) => {
       // Don't trigger when typing in inputs
       const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable
+      ) {
         return;
       }
       // Don't trigger with modifiers (except for our specific shortcuts)
@@ -47,12 +52,12 @@ export function KeyboardNav() {
 
       if (key === "t") {
         e.preventDefault();
-        setTheme(theme === "dark" ? "light" : "dark");
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, setTheme, theme]);
+  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, setTheme, resolvedTheme]);
 
   return null;
 }

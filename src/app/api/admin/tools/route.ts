@@ -1,6 +1,40 @@
 import { NextResponse } from "next/server";
-import { requireAdmin, serverError } from "@/lib/api";
+import type { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { fail, isPrismaError, parseBody, requireAdmin, serverError, textSchema } from "@/lib/api";
 import { db } from "@/lib/db";
+
+const slugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Slug is required.")
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens only.");
+
+const createSchema = z.object({
+  id: slugSchema.optional(),
+  slug: slugSchema.optional(),
+  name: textSchema(120),
+  description: textSchema(500),
+  longDescription: z.string().trim().max(5000).optional(),
+  categoryId: textSchema(80),
+  tags: z.array(z.string().trim().max(60)).max(20).optional(),
+  popular: z.boolean().optional(),
+  trending: z.boolean().optional(),
+});
+
+const updateSchema = z.object({
+  id: textSchema(120),
+  name: textSchema(120).optional(),
+  description: textSchema(500).optional(),
+  longDescription: z.string().trim().max(5000).optional(),
+  categoryId: textSchema(80).optional(),
+  tags: z.array(z.string().trim().max(60)).max(20).optional(),
+  popular: z.boolean().optional(),
+  trending: z.boolean().optional(),
+  rating: z.number().min(0).max(5).optional(),
+});
 
 export async function GET(req: Request) {
   const auth = await requireAdmin();
@@ -13,15 +47,16 @@ export async function GET(req: Request) {
     const search = searchParams.get("search") || "";
     const categoryId = searchParams.get("category") || "";
 
-    const where: any = {};
+    const where: Prisma.ToolWhereInput = {};
     if (categoryId && categoryId !== "all") {
       where.categoryId = categoryId;
     }
     if (search.trim()) {
+      const q = search.trim();
       where.OR = [
-        { name: { contains: search.trim(), mode: "insensitive" } },
-        { description: { contains: search.trim(), mode: "insensitive" } },
-        { slug: { contains: search.trim(), mode: "insensitive" } },
+        { name: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+        { slug: { contains: q, mode: "insensitive" } },
       ];
     }
 
@@ -43,7 +78,7 @@ export async function GET(req: Request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.max(Math.ceil(total / limit), 1),
       },
     });
   } catch (error: unknown) {
@@ -55,40 +90,33 @@ export async function POST(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
+  const { data, error } = await parseBody(req, createSchema);
+  if (error) return error;
+
+  const derivedSlug = data.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const toolSlug = data.slug || derivedSlug;
+  const toolId = data.id || toolSlug;
+
+  if (!toolSlug) return fail("Provide a valid slug or tool name.");
+
   try {
-    const body = await req.json();
-    const { id, name, slug, description, longDescription, categoryId, tags, popular, trending } = body;
-
-    if (!name || !categoryId || !description) {
-      return NextResponse.json(
-        { success: false, error: "Name, category, and description are required." },
-        { status: 400 }
-      );
-    }
-
-    const toolSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    const toolId = id || toolSlug;
-
-    // Check existing
-    const existing = await db.tool.findUnique({ where: { id: toolId } });
-    if (existing) {
-      return NextResponse.json(
-        { success: false, error: "A tool with this ID/slug already exists." },
-        { status: 409 }
-      );
-    }
+    const category = await db.category.findUnique({ where: { id: data.categoryId }, select: { id: true } });
+    if (!category) return fail("Selected category does not exist.", 400);
 
     const newTool = await db.tool.create({
       data: {
         id: toolId,
         slug: toolSlug,
-        name,
-        description,
-        longDescription: longDescription || description,
-        categoryId,
-        tags: Array.isArray(tags) ? tags : [],
-        popular: Boolean(popular),
-        trending: Boolean(trending),
+        name: data.name,
+        description: data.description,
+        longDescription: data.longDescription || data.description,
+        categoryId: data.categoryId,
+        tags: data.tags ?? [],
+        popular: Boolean(data.popular),
+        trending: Boolean(data.trending),
         rating: 0,
       },
       include: { category: true },
@@ -99,8 +127,10 @@ export async function POST(req: Request) {
       message: "Tool added successfully!",
       tool: newTool,
     });
-  } catch (error: unknown) {
-    return serverError("admin/tools", error, "Failed to create tool.");
+  } catch (err: unknown) {
+    if (isPrismaError(err, "P2002")) return fail("A tool with this ID/slug already exists.", 409);
+    if (isPrismaError(err, "P2003")) return fail("Selected category does not exist.", 400);
+    return serverError("admin/tools", err, "Failed to create tool.");
   }
 }
 
@@ -108,25 +138,26 @@ export async function PUT(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
-  try {
-    const body = await req.json();
-    const { id, name, description, longDescription, categoryId, tags, popular, trending, rating } = body;
+  const { data, error } = await parseBody(req, updateSchema);
+  if (error) return error;
 
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Tool ID is required." }, { status: 400 });
+  try {
+    if (data.categoryId) {
+      const category = await db.category.findUnique({ where: { id: data.categoryId }, select: { id: true } });
+      if (!category) return fail("Selected category does not exist.", 400);
     }
 
     const updated = await db.tool.update({
-      where: { id },
+      where: { id: data.id },
       data: {
-        ...(name ? { name } : {}),
-        ...(description ? { description } : {}),
-        ...(longDescription !== undefined ? { longDescription } : {}),
-        ...(categoryId ? { categoryId } : {}),
-        ...(tags ? { tags } : {}),
-        ...(popular !== undefined ? { popular: Boolean(popular) } : {}),
-        ...(trending !== undefined ? { trending: Boolean(trending) } : {}),
-        ...(rating !== undefined ? { rating: parseFloat(rating) } : {}),
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.longDescription !== undefined ? { longDescription: data.longDescription } : {}),
+        ...(data.categoryId !== undefined ? { categoryId: data.categoryId } : {}),
+        ...(data.tags !== undefined ? { tags: data.tags } : {}),
+        ...(data.popular !== undefined ? { popular: data.popular } : {}),
+        ...(data.trending !== undefined ? { trending: data.trending } : {}),
+        ...(data.rating !== undefined ? { rating: Number(data.rating.toFixed(1)) } : {}),
       },
       include: { category: true },
     });
@@ -136,8 +167,10 @@ export async function PUT(req: Request) {
       message: "Tool updated successfully!",
       tool: updated,
     });
-  } catch (error: unknown) {
-    return serverError("admin/tools", error, "Failed to update tool.");
+  } catch (err: unknown) {
+    if (isPrismaError(err, "P2025")) return fail("Tool not found.", 404);
+    if (isPrismaError(err, "P2003")) return fail("Selected category does not exist.", 400);
+    return serverError("admin/tools", err, "Failed to update tool.");
   }
 }
 
@@ -145,14 +178,10 @@ export async function DELETE(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
+  const id = new URL(req.url).searchParams.get("id")?.trim();
+  if (!id) return fail("Tool ID is required.");
+
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Tool ID is required." }, { status: 400 });
-    }
-
     await db.tool.delete({
       where: { id },
     });
@@ -161,7 +190,8 @@ export async function DELETE(req: Request) {
       success: true,
       message: "Tool deleted successfully.",
     });
-  } catch (error: unknown) {
-    return serverError("admin/tools", error, "Failed to delete tool.");
+  } catch (err: unknown) {
+    if (isPrismaError(err, "P2025")) return fail("Tool not found.", 404);
+    return serverError("admin/tools", err, "Failed to delete tool.");
   }
 }

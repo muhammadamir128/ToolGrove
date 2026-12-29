@@ -24,7 +24,9 @@ export async function GET() {
 
   try {
     const record = await findUserByEmail(session.email);
-    return record ? NextResponse.json({ authenticated: true, user: toPublicUser(record) }) : signedOut();
+    return record && record.id === session.uid
+      ? NextResponse.json({ authenticated: true, user: toPublicUser(record) })
+      : signedOut();
   } catch (error) {
     console.error("[api] me:", error);
     return signedOut();

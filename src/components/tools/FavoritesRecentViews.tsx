@@ -7,7 +7,7 @@ import { ToolCard } from "@/components/tools/ToolCard";
 import { Button } from "@/components/ui/button";
 
 export function FavoritesView() {
-  const { favorites, goHome, clearRecent } = useStore();
+  const { favorites, goHome } = useStore();
   const tools = favorites.map(getToolById).filter(Boolean);
 
   return (

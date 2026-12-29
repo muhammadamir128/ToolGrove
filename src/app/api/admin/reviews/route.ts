@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireAdmin, serverError } from "@/lib/api";
+import { z } from "zod";
+import { fail, isPrismaError, parseBody, requireAdmin, serverError } from "@/lib/api";
 import { db } from "@/lib/db";
+
+const updateSchema = z.object({
+  id: z.string().trim().min(1, "ID is required.").max(120),
+  verified: z.boolean(),
+});
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -21,22 +27,19 @@ export async function PUT(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
+  const { data, error } = await parseBody(req, updateSchema);
+  if (error) return error;
+
   try {
-    const body = await req.json();
-    const { id, verified } = body;
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: "ID is required." }, { status: 400 });
-    }
-
     const updated = await db.review.update({
-      where: { id },
-      data: { verified: Boolean(verified) },
+      where: { id: data.id },
+      data: { verified: data.verified },
     });
 
     return NextResponse.json({ success: true, review: updated });
-  } catch (error: unknown) {
-    return serverError("admin/reviews", error, "Failed to update review.");
+  } catch (err: unknown) {
+    if (isPrismaError(err, "P2025")) return fail("Review not found.", 404);
+    return serverError("admin/reviews", err, "Failed to update review.");
   }
 }
 
@@ -44,21 +47,32 @@ export async function DELETE(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
+  const id = new URL(req.url).searchParams.get("id")?.trim();
+  if (!id) return fail("ID is required.");
+
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: "ID is required." }, { status: 400 });
-    }
-
-    await db.review.delete({ where: { id } });
+    await db.$transaction(async (tx) => {
+      const deleted = await tx.review.delete({ where: { id } });
+      const agg = await tx.review.aggregate({
+        where: { toolId: deleted.toolId },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+      await tx.tool.updateMany({
+        where: { id: deleted.toolId },
+        data: {
+          rating: agg._avg.rating ? Number(agg._avg.rating.toFixed(1)) : 0,
+          reviewsCount: agg._count._all,
+        },
+      });
+    });
 
     return NextResponse.json({
       success: true,
       message: "Review removed successfully.",
     });
-  } catch (error: unknown) {
-    return serverError("admin/reviews", error, "Failed to delete review.");
+  } catch (err: unknown) {
+    if (isPrismaError(err, "P2025")) return fail("Review not found.", 404);
+    return serverError("admin/reviews", err, "Failed to delete review.");
   }
 }

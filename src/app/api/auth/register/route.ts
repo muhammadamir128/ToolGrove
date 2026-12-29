@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { emailSchema, fail, parseBody, rateLimit, serverError } from "@/lib/api";
+import { emailSchema, fail, isPrismaError, parseBody, rateLimit, serverError } from "@/lib/api";
 import { nameError, newPasswordError } from "@/lib/auth-validation";
 import { adminEmail, setSession } from "@/lib/session";
 import { createUser, findUserByEmail, toPublicUser } from "@/lib/user-store";
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
       user: toPublicUser(record),
     });
   } catch (err) {
+    if (isPrismaError(err, "P2002")) return fail(TAKEN, 409);
     return serverError("register", err, "Failed to register account.");
   }
 }

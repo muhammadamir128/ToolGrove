@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ShieldCheck,
@@ -63,8 +63,11 @@ export function AdminDashboard() {
   const [reviewsList, setReviewsList] = useState<any[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
+  const toolsDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const usersDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Fetch stats
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/stats");
       const data = await res.json();
@@ -82,13 +85,15 @@ export function AdminDashboard() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   // Fetch tools
-  const fetchTools = async (page = 1, search = toolsSearch, cat = toolsCategory) => {
+  const fetchTools = useCallback(async (page = 1, search = "", cat = "all") => {
     setToolsLoading(true);
     try {
-      const res = await fetch(`/api/admin/tools?page=${page}&limit=15&search=${encodeURIComponent(search)}&category=${cat}`);
+      const res = await fetch(
+        `/api/admin/tools?page=${page}&limit=15&search=${encodeURIComponent(search)}&category=${encodeURIComponent(cat)}`
+      );
       const data = await res.json();
       if (data.success) {
         setToolsList(data.tools);
@@ -103,10 +108,10 @@ export function AdminDashboard() {
     } finally {
       setToolsLoading(false);
     }
-  };
+  }, []);
 
   // Fetch users
-  const fetchUsers = async (search = usersSearch) => {
+  const fetchUsers = useCallback(async (search = "") => {
     setUsersLoading(true);
     try {
       const res = await fetch(`/api/admin/users?search=${encodeURIComponent(search)}`);
@@ -121,10 +126,10 @@ export function AdminDashboard() {
     } finally {
       setUsersLoading(false);
     }
-  };
+  }, []);
 
   // Fetch messages
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     setMessagesLoading(true);
     try {
       const res = await fetch("/api/admin/messages");
@@ -139,10 +144,10 @@ export function AdminDashboard() {
     } finally {
       setMessagesLoading(false);
     }
-  };
+  }, []);
 
   // Fetch reviews
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     setReviewsLoading(true);
     try {
       const res = await fetch("/api/admin/reviews");
@@ -157,33 +162,71 @@ export function AdminDashboard() {
     } finally {
       setReviewsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (user?.role === "ADMIN") {
-      fetchStats();
-      if (activeTab === "tools") fetchTools(toolsPage, toolsSearch, toolsCategory);
-      if (activeTab === "users") fetchUsers(usersSearch);
-      if (activeTab === "messages") fetchMessages();
-      if (activeTab === "reviews") fetchReviews();
-    }
-  }, [user, activeTab]);
+    if (user?.role !== "ADMIN") return;
+    const id = setTimeout(() => {
+      void fetchStats();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [user?.role, fetchStats]);
+
+  useEffect(() => {
+    if (user?.role !== "ADMIN") return;
+    const id = setTimeout(() => {
+      if (activeTab === "tools") void fetchTools(1, toolsSearch, toolsCategory);
+      if (activeTab === "users") void fetchUsers(usersSearch);
+      if (activeTab === "messages") void fetchMessages();
+      if (activeTab === "reviews") void fetchReviews();
+    }, 0);
+    return () => clearTimeout(id);
+    // Load tab data when switching tabs; searches trigger debounced fetches directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.role, activeTab]);
+
+  useEffect(() => {
+    if (!toolModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setToolModalOpen(false);
+        setEditingTool(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toolModalOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (toolsDebounceRef.current) clearTimeout(toolsDebounceRef.current);
+      if (usersDebounceRef.current) clearTimeout(usersDebounceRef.current);
+    };
+  }, []);
 
   // Handle Tool Save (Create / Update)
   const handleSaveTool = async (e: React.FormEvent) => {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
-    const payload = {
-      id: editingTool ? editingTool.id : (formData.get("slug") as string),
-      name: formData.get("name") as string,
-      slug: formData.get("slug") as string,
-      categoryId: formData.get("categoryId") as string,
-      description: formData.get("description") as string,
-      longDescription: formData.get("longDescription") as string,
-      popular: formData.get("popular") === "on",
-      trending: formData.get("trending") === "on",
-      rating: parseFloat((formData.get("rating") as string) || "0"),
-    };
+    const payload = editingTool
+      ? {
+          id: editingTool.id,
+          name: (formData.get("name") as string).trim(),
+          categoryId: formData.get("categoryId") as string,
+          description: (formData.get("description") as string).trim(),
+          longDescription: (formData.get("longDescription") as string).trim(),
+          popular: formData.get("popular") === "on",
+          trending: formData.get("trending") === "on",
+        }
+      : {
+          slug: (formData.get("slug") as string).trim(),
+          name: (formData.get("name") as string).trim(),
+          categoryId: formData.get("categoryId") as string,
+          description: (formData.get("description") as string).trim(),
+          longDescription: (formData.get("longDescription") as string).trim(),
+          popular: formData.get("popular") === "on",
+          trending: formData.get("trending") === "on",
+        };
 
     try {
       const res = await fetch("/api/admin/tools", {
@@ -210,7 +253,7 @@ export function AdminDashboard() {
   const handleDeleteTool = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete "${name}" from the database?`)) return;
     try {
-      const res = await fetch(`/api/admin/tools?id=${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/tools?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
         toast.success(`Tool "${name}" deleted.`);
@@ -248,7 +291,7 @@ export function AdminDashboard() {
   const handleDeleteUser = async (id: string, email: string) => {
     if (!confirm(`Delete user ${email}?`)) return;
     try {
-      const res = await fetch(`/api/admin/users?id=${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/users?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
         toast.success("User deleted");
@@ -286,7 +329,7 @@ export function AdminDashboard() {
   // Delete Message
   const handleDeleteMessage = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/messages?id=${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
         toast.success("Message removed");
@@ -545,7 +588,7 @@ export function AdminDashboard() {
                     "h-2.5 w-2.5 rounded-full",
                     stats ? "bg-emerald-500 animate-pulse" : statsError ? "bg-rose-500" : "bg-slate-300"
                   )} />
-                  {stats ? "ONLINE" : statsError ? "OFFLINE" : "CHECKING"}
+                  {stats ? "ONLINE" : statsError ? "OFFLINE" : loading ? "CHECKING" : "OFFLINE"}
                 </div>
                 <p className="mt-1 text-[11px] text-slate-500 truncate">PostgreSQL</p>
               </div>
@@ -649,8 +692,12 @@ export function AdminDashboard() {
                     placeholder="Search tools by name, slug or description..."
                     value={toolsSearch}
                     onChange={(e) => {
-                      setToolsSearch(e.target.value);
-                      fetchTools(1, e.target.value, toolsCategory);
+                      const val = e.target.value;
+                      setToolsSearch(val);
+                      if (toolsDebounceRef.current) clearTimeout(toolsDebounceRef.current);
+                      toolsDebounceRef.current = setTimeout(() => {
+                        void fetchTools(1, val, toolsCategory);
+                      }, 250);
                     }}
                     className="pl-10 rounded-xl"
                   />
@@ -830,8 +877,12 @@ export function AdminDashboard() {
                   placeholder="Search users by name or email..."
                   value={usersSearch}
                   onChange={(e) => {
-                    setUsersSearch(e.target.value);
-                    fetchUsers(e.target.value);
+                    const val = e.target.value;
+                    setUsersSearch(val);
+                    if (usersDebounceRef.current) clearTimeout(usersDebounceRef.current);
+                    usersDebounceRef.current = setTimeout(() => {
+                      void fetchUsers(val);
+                    }, 250);
                   }}
                   className="pl-10 rounded-xl"
                 />
@@ -839,6 +890,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
                   <tr>
@@ -850,7 +902,20 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {usersList.map((u) => (
+                  {usersLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
+                        <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-emerald-500" />
+                        Loading users...
+                      </td>
+                    </tr>
+                  ) : usersList.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-slate-400">
+                        No users found.
+                      </td>
+                    </tr>
+                  ) : usersList.map((u) => (
                     <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
@@ -894,6 +959,7 @@ export function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}
@@ -902,6 +968,7 @@ export function AdminDashboard() {
         {activeTab === "messages" && (
           <div className="space-y-6">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
                   <tr>
@@ -913,10 +980,17 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {messagesList.length === 0 ? (
+                  {messagesLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
+                        <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-emerald-500" />
+                        Loading messages...
+                      </td>
+                    </tr>
+                  ) : messagesList.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="py-8 text-center text-slate-400">
-                        No contact messages found .
+                        No contact messages found.
                       </td>
                     </tr>
                   ) : (
@@ -928,7 +1002,7 @@ export function AdminDashboard() {
                         </td>
                         <td className="px-5 py-3.5 max-w-md">
                           <div className="font-semibold text-slate-800 dark:text-slate-200">{m.subject}</div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">{m.message}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5 whitespace-pre-wrap">{m.message}</p>
                         </td>
                         <td className="px-5 py-3.5">
                           <select
@@ -937,11 +1011,14 @@ export function AdminDashboard() {
                             className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                           >
                             <option value="NEW">NEW</option>
+                            <option value="READ">READ</option>
                             <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="REPLIED">REPLIED</option>
                             <option value="RESOLVED">RESOLVED</option>
+                            <option value="ARCHIVED">ARCHIVED</option>
                           </select>
                         </td>
-                        <td className="px-5 py-3.5 text-slate-400 text-[11px]">
+                        <td className="px-5 py-3.5 text-slate-400 text-[11px] whitespace-nowrap">
                           {new Date(m.createdAt).toLocaleString()}
                         </td>
                         <td className="px-5 py-3.5 text-right">
@@ -950,6 +1027,7 @@ export function AdminDashboard() {
                             size="icon"
                             onClick={() => handleDeleteMessage(m.id)}
                             className="h-7 w-7 text-rose-500"
+                            aria-label="Delete message"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -959,6 +1037,7 @@ export function AdminDashboard() {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}
@@ -967,6 +1046,7 @@ export function AdminDashboard() {
         {activeTab === "reviews" && (
           <div className="space-y-6">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
                   <tr>
@@ -977,7 +1057,20 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {reviewsList.map((r) => (
+                  {reviewsLoading ? (
+                    <tr>
+                      <td colSpan={4} className="py-10 text-center text-slate-400">
+                        <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-emerald-500" />
+                        Loading reviews...
+                      </td>
+                    </tr>
+                  ) : reviewsList.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                        No reviews submitted yet.
+                      </td>
+                    </tr>
+                  ) : reviewsList.map((r) => (
                     <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                       <td className="px-5 py-3.5">
                         <div className="font-bold text-slate-900 dark:text-white">{r.tool?.name || r.toolId}</div>
@@ -988,12 +1081,32 @@ export function AdminDashboard() {
                         <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">{r.comment}</p>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className={cn(
-                          "rounded-full px-2.5 py-0.5 text-[10px] font-bold",
-                          r.verified ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
-                        )}>
-                          {r.verified ? "Verified ✓" : "Unverified"}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const res = await fetch("/api/admin/reviews", {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ id: r.id, verified: !r.verified }),
+                              });
+                              const data = await res.json();
+                              if (!res.ok || !data.success) throw new Error(data.error);
+                              toast.success(r.verified ? "Review marked unverified" : "Review verified");
+                              void fetchReviews();
+                            } catch {
+                              toast.error("Failed to update review");
+                            }
+                          }}
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors",
+                            r.verified
+                              ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                          )}
+                        >
+                          {r.verified ? "Verified ✓" : "Mark Verified"}
+                        </button>
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <Button
@@ -1001,13 +1114,14 @@ export function AdminDashboard() {
                           size="icon"
                           onClick={async () => {
                             if (!confirm("Delete review?")) return;
-                            const res = await fetch(`/api/admin/reviews?id=${r.id}`, { method: "DELETE" });
+                            const res = await fetch(`/api/admin/reviews?id=${encodeURIComponent(r.id)}`, { method: "DELETE" });
                             if (res.ok) toast.success("Review deleted");
                             else toast.error("Failed to delete review");
-                            fetchReviews();
-                            fetchStats();
+                            void fetchReviews();
+                            void fetchStats();
                           }}
                           className="h-7 w-7 text-rose-500"
+                          aria-label="Delete review"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -1016,6 +1130,7 @@ export function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}

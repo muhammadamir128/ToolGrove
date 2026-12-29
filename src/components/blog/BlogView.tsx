@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, Clock, Calendar, Search, Tag, ChevronRight,
@@ -197,6 +197,26 @@ function ArticleCard({ article, index, onClick }: { article: BlogArticle; index:
   );
 }
 
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+      return <strong key={idx}>{token.slice(2, -2)}</strong>;
+    }
+    if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-emerald-50 px-1.5 py-0.5 text-sm text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return token;
+  });
+}
+
 function ArticleReader({ article, onBack }: { article: BlogArticle; onBack: () => void }) {
   const { goHome } = useStore();
   const paragraphs = article.content.split("\n\n");
@@ -300,13 +320,15 @@ function ArticleReader({ article, onBack }: { article: BlogArticle; onBack: () =
                 return (
                   <ListTag key={i} className={isOrdered ? "ml-6 list-decimal space-y-1.5" : "ml-6 list-disc space-y-1.5"}>
                     {items.map((item, j) => (
-                      <li key={j} dangerouslySetInnerHTML={{ __html: item.replace(/^(\d+\.|-)\s/, "").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, '<code class="rounded bg-emerald-50 px-1.5 py-0.5 text-sm text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">$1</code>') }} />
+                      <li key={j}>{renderInlineMarkdown(item.replace(/^(\d+\.|-)\s/, ""))}</li>
                     ))}
                   </ListTag>
                 );
               }
               return (
-                <p key={i} className="leading-relaxed" dangerouslySetInnerHTML={{ __html: p.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, '<code class="rounded bg-emerald-50 px-1.5 py-0.5 text-sm text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">$1</code>') }} />
+                <p key={i} className="leading-relaxed">
+                  {renderInlineMarkdown(p)}
+                </p>
               );
             })}
           </div>

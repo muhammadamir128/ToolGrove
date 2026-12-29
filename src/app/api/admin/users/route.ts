@@ -37,15 +37,18 @@ export async function DELETE(req: Request) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
+    const id = searchParams.get("id")?.trim();
 
     if (!id) {
       return NextResponse.json({ success: false, error: "User ID is required." }, { status: 400 });
     }
 
-    const { count } = await db.user.deleteMany({ where: { id } });
+    const [deleted] = await db.$transaction([
+      db.user.deleteMany({ where: { id } }),
+      db.neonSyncLog.deleteMany({ where: { event: `FAVORITES_SYNC_${id}` } }),
+    ]);
 
-    if (count === 0) {
+    if (deleted.count === 0) {
       return NextResponse.json({ success: false, error: "User not found." }, { status: 404 });
     }
 

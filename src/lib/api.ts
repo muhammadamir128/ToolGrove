@@ -7,6 +7,15 @@ export function fail(error: string, status = 400) {
   return NextResponse.json({ success: false, error }, { status });
 }
 
+export function isPrismaError(error: unknown, code: string): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === code
+  );
+}
+
 /** Logs the real cause on the server and returns a message that leaks nothing. */
 export function serverError(context: string, error: unknown, message: string) {
   console.error(`[api] ${context}:`, error);
@@ -54,7 +63,12 @@ export function rateLimit(req: Request, bucket: string, limit: number, windowMs:
   const entry = hits.get(key);
 
   if (!entry || entry.reset < now) {
-    if (hits.size > 5000) hits.clear();
+    if (hits.size > 5000) {
+      for (const [k, v] of hits) {
+        if (v.reset < now) hits.delete(k);
+      }
+      if (hits.size > 5000) hits.clear();
+    }
     hits.set(key, { count: 1, reset: now + windowMs });
     return null;
   }

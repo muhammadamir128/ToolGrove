@@ -36,36 +36,37 @@ export function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const {
-    openTool, openCategory, goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, favorites, recentTools,
+    openTool, openCategory, goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, favorites, recentTools, user,
   } = useStore();
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+    setActiveIndex(0);
+    setActiveCategory(null);
+  }, []);
 
   // Toggle with Cmd/Ctrl+K
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        setOpen((o) => {
+          if (!o) {
+            setQuery("");
+            setActiveIndex(0);
+            setActiveCategory(null);
+          }
+          return !o;
+        });
       }
       if (e.key === "Escape" && open) {
-        setOpen(false);
+        close();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open]);
-
-  // Reset query and index when opening
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveIndex(0);
-      setActiveCategory(null);
-    }
-  }, [open]);
-
-  const close = useCallback(() => {
-    setOpen(false);
-  }, []);
+  }, [open, close]);
 
   const runItem = useCallback(
     (item: CommandItem) => {
@@ -143,7 +144,7 @@ export function CommandPalette() {
       action: openContact,
       keywords: "contact support help feedback message form email",
     });
-    if (useStore.getState().user?.role === "ADMIN") {
+    if (user?.role === "ADMIN") {
       items.push({
         id: "action-admin",
         label: "Admin Control Panel",
@@ -224,7 +225,7 @@ export function CommandPalette() {
       });
 
     return items;
-  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, openCategory, openTool, favorites, recentTools]);
+  }, [goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, openCategory, openTool, favorites, recentTools, user?.role]);
 
   // Filter items by query (simple fuzzy match)
   const filtered = useMemo(() => {
@@ -232,10 +233,9 @@ export function CommandPalette() {
     let items = allItems;
     if (activeCategory) {
       items = items.filter((item) => {
-        if (item.type === "tool") {
-          // Check if the tool's category matches
-          const tool = allTools.find((t) => t.id === item.id.replace("tool-", "").replace("recent-", "").replace("fav-", ""));
-          return tool?.categoryId === activeCategory;
+        if (item.type === "tool" || item.type === "recent" || item.type === "favorite") {
+          const toolId = item.id.replace(/^(tool|recent|fav)-/, "");
+          return getToolById(toolId)?.categoryId === activeCategory;
         }
         if (item.type === "category") {
           const cat = categories.find((c) => c.id === activeCategory);
@@ -272,16 +272,11 @@ export function CommandPalette() {
       .map((r) => r.item);
   }, [query, allItems, activeCategory]);
 
-  // Reset active index when query changes
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-
   // Keyboard navigation
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
+      setActiveIndex((i) => Math.min(i + 1, Math.max(filtered.length - 1, 0)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((i) => Math.max(i - 1, 0));
@@ -312,7 +307,6 @@ export function CommandPalette() {
   // Flatten for indexing
   const flatWithGroupFlags = useMemo(() => {
     const result: { item: CommandItem; isFirstInGroup: boolean; groupLabel?: string }[] = [];
-    let globalIdx = 0;
     for (const group of grouped) {
       group.items.forEach((item, i) => {
         result.push({
@@ -320,7 +314,6 @@ export function CommandPalette() {
           isFirstInGroup: i === 0,
           groupLabel: i === 0 ? group.label : undefined,
         });
-        globalIdx++;
       });
     }
     return result;
@@ -355,7 +348,10 @@ export function CommandPalette() {
               <input
                 autoFocus
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 onKeyDown={onKeyDown}
                 placeholder="Search tools, categories, or actions..."
                 className="flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
@@ -388,7 +384,10 @@ export function CommandPalette() {
               {categories.map((cat) => (
                 <button
                   key={cat.id}
-                  onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
+                  onClick={() => {
+                    setActiveCategory(activeCategory === cat.id ? null : cat.id);
+                    setActiveIndex(0);
+                  }}
                   className={cn(
                     "flex-shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
                     activeCategory === cat.id

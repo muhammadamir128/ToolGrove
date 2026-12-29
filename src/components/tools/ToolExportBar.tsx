@@ -26,12 +26,16 @@ export function ToolExportBar({ toolName }: ToolExportBarProps) {
     return `${toolName} Results\nGenerated on: ${new Date().toLocaleString()}\nPlatform: ToolsGrove\n\n${el.innerText}`;
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const text = getToolContent();
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    toast.success("All tool results copied to clipboard!");
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success("All tool results copied to clipboard!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy to clipboard. Check browser permissions.");
+    }
   };
 
   const handleDownloadTxt = () => {

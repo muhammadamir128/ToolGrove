@@ -9,7 +9,7 @@ import { getToolById, getCategoryById, allTools, type Tool } from "@/lib/tools-d
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function CompareView() {
   const { goHome, compareList, toggleCompare, clearCompare, openTool } = useStore();
@@ -238,6 +238,14 @@ export function CompareView() {
 function ToolPicker({ onClose, excludeIds }: { onClose: () => void; excludeIds: string[] }) {
   const { toggleCompare } = useStore();
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const available = allTools.filter(
     (t) => !excludeIds.includes(t.id) && (

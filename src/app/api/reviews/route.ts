@@ -40,35 +40,50 @@ export async function POST(req: Request) {
   if (!tool || !category) return fail("Unknown tool.", 404);
 
   try {
-    // Reviews reference a Tool row, so make sure one exists for this tool.
-    await db.category.upsert({
-      where: { id: category.id },
-      update: {},
-      create: {
-        id: category.id,
-        name: category.name,
-        description: category.description,
-        iconName: category.iconName,
-        color: category.color,
-      },
-    });
-    await db.tool.upsert({
-      where: { id: tool.id },
-      update: { reviewsCount: { increment: 1 } },
-      create: {
-        id: tool.id,
-        name: tool.name,
-        slug: tool.id,
-        description: tool.description,
-        categoryId: category.id,
-        iconName: tool.iconName,
-        rating: 0,
-        reviewsCount: 1,
-      },
-    });
-    const review = await db.review.create({
-      data: { ...data, verified: false },
-      select: { id: true, authorName: true, rating: true, comment: true, createdAt: true },
+    // Reviews reference a Tool row, so create/ensure category + tool and recompute rating atomically.
+    const review = await db.$transaction(async (tx) => {
+      await tx.category.upsert({
+        where: { id: category.id },
+        update: {},
+        create: {
+          id: category.id,
+          name: category.name,
+          description: category.description,
+          iconName: category.iconName,
+          color: category.color,
+        },
+      });
+      await tx.tool.upsert({
+        where: { id: tool.id },
+        update: {},
+        create: {
+          id: tool.id,
+          name: tool.name,
+          slug: tool.id,
+          description: tool.description,
+          categoryId: category.id,
+          iconName: tool.iconName,
+          rating: 0,
+          reviewsCount: 0,
+        },
+      });
+      const created = await tx.review.create({
+        data: { ...data, verified: false },
+        select: { id: true, authorName: true, rating: true, comment: true, createdAt: true },
+      });
+      const agg = await tx.review.aggregate({
+        where: { toolId: tool.id },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+      await tx.tool.update({
+        where: { id: tool.id },
+        data: {
+          rating: agg._avg.rating ? Number(agg._avg.rating.toFixed(1)) : 0,
+          reviewsCount: agg._count._all,
+        },
+      });
+      return created;
     });
     return NextResponse.json({ success: true, review });
   } catch (err) {
