@@ -340,10 +340,10 @@ export function CommandPalette() {
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0c1620]/95 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.75)]"
           >
             {/* Search input */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-white/[0.08]">
               <Search className="h-5 w-5 flex-shrink-0 text-slate-400" />
               <input
                 autoFocus
@@ -369,39 +369,57 @@ export function CommandPalette() {
             </div>
 
             {/* Category filter pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-thin border-b border-slate-100 px-4 py-2 dark:border-slate-800">
-              <button
-                onClick={() => setActiveCategory(null)}
-                className={cn(
-                  "flex-shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                  !activeCategory
-                    ? "bg-emerald-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                )}
+            <div className="relative border-b border-slate-100 dark:border-white/[0.08]">
+              <div
+                onWheel={(e) => {
+                  if (e.deltaY !== 0) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+                className="no-scrollbar flex items-center gap-1.5 overflow-x-auto scroll-smooth px-4 py-2.5 pr-10"
               >
-                All
-              </button>
-              {categories.map((cat) => (
                 <button
-                  key={cat.id}
+                  type="button"
                   onClick={() => {
-                    setActiveCategory(activeCategory === cat.id ? null : cat.id);
+                    setActiveCategory(null);
                     setActiveIndex(0);
                   }}
                   className={cn(
-                    "flex-shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                    activeCategory === cat.id
-                      ? "bg-gradient-to-r text-white " + cat.color
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                    "shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all",
+                    !activeCategory
+                      ? "border-emerald-500 bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                      : "border-slate-200/80 bg-slate-100/80 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
                   )}
                 >
-                  {cat.name}
+                  All
                 </button>
-              ))}
+                {categories.map((cat) => (
+                  <button
+                    type="button"
+                    key={cat.id}
+                    onClick={() => {
+                      setActiveCategory(activeCategory === cat.id ? null : cat.id);
+                      setActiveIndex(0);
+                    }}
+                    className={cn(
+                      "shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all",
+                      activeCategory === cat.id
+                        ? "border-transparent bg-gradient-to-r text-white shadow-xs " + cat.color
+                        : "border-slate-200/80 bg-slate-100/80 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+                    )}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent dark:from-[#0c1620]"
+              />
             </div>
 
             {/* Results */}
-            <div className="max-h-[60vh] overflow-y-auto scrollbar-thin p-2">
+            <div className="max-h-[58vh] overflow-y-auto scrollbar-thin p-2 pr-1.5">
               {flatWithGroupFlags.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
@@ -471,7 +489,7 @@ export function CommandPalette() {
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 dark:border-white/[0.08]">
               <div className="flex items-center gap-3 text-[11px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium dark:border-slate-700 dark:bg-slate-800">↑</kbd>

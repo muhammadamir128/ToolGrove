@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Share2, Twitter, Facebook, Linkedin, Link2, Mail, Check,
@@ -16,6 +16,15 @@ interface SocialShareProps {
 export function SocialShare({ toolName, toolDescription }: SocialShareProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareText = `Check out ${toolName} on ToolsGrove — ${toolDescription}`;
@@ -87,10 +96,10 @@ export function SocialShare({ toolName, toolDescription }: SocialShareProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+              className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0d1921]/95"
             >
-              <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">Share this tool</p>
+              <div className="border-b border-slate-100 px-4 py-2.5 dark:border-white/[0.08]">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Share this tool</p>
               </div>
               <div className="p-2">
                 {shareOptions.map((option) => (

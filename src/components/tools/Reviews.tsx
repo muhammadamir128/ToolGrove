@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Star, MessageSquare, Send, ChevronLeft, ChevronRight, Loader2,
+  Star, MessageSquare, Send, ChevronLeft, ChevronRight, Loader2, PenLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,13 +101,50 @@ export function Reviews({ toolId, toolName }: ReviewsProps) {
   });
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-      <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-        <MessageSquare className="h-5 w-5 text-emerald-500" />
-        Reviews & Ratings
-      </h3>
+    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0e1b22]">
+      {reviewCount === 0 && !showForm ? (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Reviews &amp; Ratings
+            </h3>
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="flex items-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className="h-4 w-4 fill-amber-400/90 text-amber-400/90 dark:fill-amber-400/80 dark:text-amber-400/80"
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-slate-500 dark:text-slate-400">(No reviews yet)</span>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+              {status === "loading"
+                ? "Loading reviews..."
+                : status === "error"
+                  ? "Reviews are currently unavailable"
+                  : "Be the first to share your experience."}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setShowForm(true)}
+            className="h-9 shrink-0 gap-1.5 rounded-xl border-slate-200 px-4 text-xs font-semibold hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:border-emerald-500/45 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
+          >
+            <PenLine className="h-3.5 w-3.5" />
+            Write a Review
+          </Button>
+        </div>
+      ) : (
+        <>
+          <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
+            <MessageSquare className="h-5 w-5 text-emerald-500" />
+            Reviews &amp; Ratings
+          </h3>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Rating summary */}
         <div className="lg:col-span-1">
           <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 text-center dark:from-emerald-950/30 dark:to-teal-950/30">
@@ -320,6 +357,8 @@ export function Reviews({ toolId, toolName }: ReviewsProps) {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

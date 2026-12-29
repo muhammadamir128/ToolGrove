@@ -3,58 +3,20 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
-  ArrowUp,
-  BarChart3,
-  Calculator,
   Check,
-  Clock,
-  Code2,
-  DollarSign,
-  FileText,
-  Globe,
-  GraduationCap,
-  Grid3x3,
   Heart,
-  HeartPulse,
-  Image as ImageIcon,
-  Keyboard,
   Lock,
-  Repeat,
-  ShieldCheck,
-  Sparkles,
-  Type,
-  Wrench,
   Zap,
 } from "lucide-react";
 import {
   allTools,
   categories,
   getPopularTools,
-  getToolsByCategory,
 } from "@/lib/tools-data";
 import { categoryPath, scrollToSection, toolPath } from "@/lib/routes";
 import { useStore } from "@/lib/store";
 import { LogoMark, Wordmark } from "@/components/common/Logo";
 import { SOCIAL_LINKS } from "@/lib/site";
-
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Calculator,
-  FileText,
-  Repeat,
-  Type,
-  Globe,
-  Code2,
-  DollarSign,
-  HeartPulse,
-  GraduationCap,
-  Sparkles,
-  Clock,
-  Image: ImageIcon,
-  ShieldCheck,
-  BarChart3,
-  Wrench,
-  Grid3x3,
-};
 
 const TRUST_BADGES = [
   { icon: Lock, label: "Privacy-First" },
@@ -150,14 +112,6 @@ export function Footer() {
     user,
   } = useStore();
 
-  const categoryCounts = useMemo(
-    () =>
-      Object.fromEntries(
-        categories.map((cat) => [cat.id, getToolsByCategory(cat.id).length])
-      ),
-    []
-  );
-
   const popularLinks = useMemo(() => {
     const popular = getPopularTools();
     const seen = new Set<string>();
@@ -229,44 +183,6 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#081217]">
-      {/* Browse Categories Grid */}
-      <div className="border-b border-slate-200/80 dark:border-white/[0.07]">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mb-6">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Browse Categories
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Quick access to {allTools.length} free specialized utility tools
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((cat) => {
-              const Icon = iconMap[cat.iconName] || Grid3x3;
-              return (
-                <button
-                  type="button"
-                  key={cat.id}
-                  onClick={() => openCategory(cat.id)}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-left transition-all hover:border-emerald-400/80 hover:bg-emerald-50/60 dark:border-white/[0.08] dark:bg-white/[0.025] dark:hover:border-emerald-500/45 dark:hover:bg-emerald-500/[0.08]"
-                >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0 text-emerald-600 transition-transform group-hover:scale-110 dark:text-emerald-400" />
-                    <span className="truncate text-[13px] font-medium text-slate-800 group-hover:text-emerald-700 dark:text-slate-200 dark:group-hover:text-white">
-                      {cat.name}
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-md border border-slate-200/80 bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-500 transition-colors group-hover:border-emerald-200 group-hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400 dark:group-hover:border-emerald-500/30 dark:group-hover:text-emerald-300">
-                    {categoryCounts[cat.id]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
       {/* Main Footer Columns */}
       <div className="mx-auto w-full max-w-[1640px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
@@ -448,7 +364,7 @@ export function Footer() {
 
       {/* Bottom Copyright & Utility Bar */}
       <div className="border-t border-slate-200/80 bg-slate-50/60 dark:border-white/[0.07] dark:bg-black/20">
-        <div className="mx-auto flex w-full max-w-[1640px] flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8 lg:pr-24 dark:text-slate-400">
+        <div className="mx-auto flex w-full max-w-[1640px] flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8 dark:text-slate-400">
           <div className="text-center sm:text-left">
             <p className="font-medium text-slate-700 dark:text-slate-300">
               © {new Date().getFullYear()} ToolsGrove. All rights reserved.
@@ -458,29 +374,9 @@ export function Footer() {
             </p>
           </div>
 
-          <p className="hidden text-center text-[11px] text-slate-500 xl:block dark:text-slate-400">
+          <p className="text-center text-[11px] text-slate-500 sm:text-right dark:text-slate-400">
             {allTools.length} tools online · No tracking · Browser-private
           </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "?" }))}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-500/45 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
-              title="Keyboard Shortcuts (press ?)"
-            >
-              <Keyboard className="h-3.5 w-3.5" />
-              <span>Keyboard Shortcuts</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-500/45 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
-            >
-              <ArrowUp className="h-3.5 w-3.5" />
-              <span>Back to Top</span>
-            </button>
-          </div>
         </div>
       </div>
     </footer>

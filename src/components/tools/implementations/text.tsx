@@ -11,6 +11,12 @@ import {
   XCircle,
   AlertCircle,
   ArrowRight,
+  Zap,
+  ClipboardPaste,
+  X,
+  ArrowLeftRight,
+  Copy,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1356,44 +1362,213 @@ export const UrlEncoder = () => {
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const convert = () => {
-    try {
-      setOutput(mode === "encode" ? encodeURIComponent(input) : decodeURIComponent(input));
+  const convert = (source = input, targetMode = mode) => {
+    if (!source.trim()) {
+      setOutput("");
       setError("");
-      toast.success(mode === "encode" ? "URL encoded" : "URL decoded");
+      return;
+    }
+    try {
+      setOutput(targetMode === "encode" ? encodeURIComponent(source) : decodeURIComponent(source));
+      setError("");
+      toast.success(targetMode === "encode" ? "URL encoded" : "URL decoded");
     } catch {
-      setError("Invalid URL encoding");
+      setError("Invalid URL encoding. Check for incomplete % escape sequences.");
       setOutput("");
       toast.error("Conversion failed");
     }
   };
 
+  const handleSample = () => {
+    const sample =
+      mode === "encode"
+        ? "https://example.com/search?q=hello world&category=tools"
+        : "https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dhello%20world%26category%3Dtools";
+    setInput(sample);
+    convert(sample, mode);
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) {
+        toast.info("Clipboard is empty.");
+        return;
+      }
+      setInput(text);
+      setError("");
+      toast.success("Pasted from clipboard");
+    } catch {
+      toast.error("Clipboard access denied. Paste directly with Ctrl+V.");
+    }
+  };
+
+  const handleClear = () => {
+    setInput("");
+    setOutput("");
+    setError("");
+    setCopied(false);
+  };
+
+  const handleSwap = () => {
+    const nextMode = mode === "encode" ? "decode" : "encode";
+    const nextInput = output || input;
+    setMode(nextMode);
+    setInput(nextInput);
+    setOutput("");
+    setError("");
+    setCopied(false);
+    if (nextInput.trim()) convert(nextInput, nextMode);
+  };
+
+  const handleCopy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      toast.success("Copied to clipboard!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy to clipboard.");
+    }
+  };
+
+  const actionBtnCls =
+    "inline-flex h-7 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/[0.16] dark:hover:bg-white/[0.08] dark:hover:text-white";
+
   return (
     <div className="space-y-4">
-      <Tabs value={mode} onValueChange={(v) => setMode(v as "encode" | "decode")}>
-        <TabsList>
-          <TabsTrigger value="encode">Encode</TabsTrigger>
-          <TabsTrigger value="decode">Decode</TabsTrigger>
-        </TabsList>
-      </Tabs>
-      <ToolField label={mode === "encode" ? "Plain text" : "Encoded URL"}>
+      {/* Compact segmented mode switch */}
+      <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/90 p-1 dark:border-white/[0.08] dark:bg-white/[0.04]">
+        {(["encode", "decode"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => {
+              setMode(m);
+              setError("");
+              setCopied(false);
+            }}
+            aria-pressed={mode === m}
+            className={cn(
+              "rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition-all",
+              mode === m
+                ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            )}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+
+      {/* Input area */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label
+            htmlFor="url-encoder-input"
+            className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+          >
+            {mode === "encode" ? "Plain URL / Text" : "Encoded URL / Text"}
+          </Label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={handleSample} className={actionBtnCls}>
+              <Zap className="h-3 w-3 text-amber-500" />
+              Sample
+            </button>
+            <button type="button" onClick={handlePaste} className={actionBtnCls}>
+              <ClipboardPaste className="h-3 w-3" />
+              Paste
+            </button>
+            <button type="button" onClick={handleClear} className={actionBtnCls}>
+              <X className="h-3 w-3" />
+              Clear
+            </button>
+          </div>
+        </div>
         <Textarea
+          id="url-encoder-input"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value);
+            if (error) setError("");
+          }}
           placeholder={
-            mode === "encode" ? "https://example.com/?q=hello world" : "https%3A%2F%2Fexample.com"
+            mode === "encode"
+              ? "https://example.com/search?q=hello world&category=tools"
+              : "https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dhello%20world%26category%3Dtools"
           }
-          className="min-h-[120px] resize-y font-mono text-sm"
+          className="min-h-[140px] resize-y rounded-xl border-slate-200 bg-slate-50/70 font-mono text-sm leading-relaxed focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20 dark:border-white/[0.08] dark:bg-[#081217]"
         />
-      </ToolField>
-      <ToolToolbar>
-        <Button onClick={convert} className="bg-emerald-600 hover:bg-emerald-700">
-          {mode === "encode" ? "Encode" : "Decode"}
+      </div>
+
+      {/* Primary action row */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <Button
+          type="button"
+          onClick={() => convert()}
+          className="h-10 gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+        >
+          <ArrowLeftRight className="h-4 w-4" />
+          {mode === "encode" ? "Encode URL" : "Decode URL"}
         </Button>
-      </ToolToolbar>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleSwap}
+          className="h-10 gap-2 rounded-xl border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.07]"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Swap Input/Output
+        </Button>
+      </div>
+
       {error && <InfoBanner type="warning">{error}</InfoBanner>}
-      <OutputArea value={output} />
+
+      {/* Output area */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label
+            htmlFor="url-encoder-output"
+            className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+          >
+            {mode === "encode" ? "Encoded Output" : "Decoded Output"}
+          </Label>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              disabled={!output}
+              className={cn(
+                actionBtnCls,
+                "disabled:cursor-not-allowed disabled:opacity-50"
+              )}
+            >
+              {copied ? (
+                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
+              {copied ? "Copied!" : "Copy"}
+            </button>
+            {output && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                <CheckCircle2 className="h-3 w-3" />
+                Ready
+              </span>
+            )}
+          </div>
+        </div>
+        <Textarea
+          id="url-encoder-output"
+          readOnly
+          value={output}
+          placeholder="Your result will appear here..."
+          className="min-h-[120px] resize-y rounded-xl border-slate-200 bg-slate-50/70 font-mono text-sm leading-relaxed dark:border-white/[0.08] dark:bg-[#081217]"
+        />
+      </div>
     </div>
   );
 };
