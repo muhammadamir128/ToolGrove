@@ -200,12 +200,7 @@ export function Header() {
               className="flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform hover:scale-[1.015] focus-visible:outline-emerald-500"
             >
               <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
-              <div className="flex flex-col text-left leading-tight">
-                <Wordmark className="text-[18px] sm:text-[19px]" />
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  {totalToolCount} Online Tools
-                </span>
-              </div>
+              <Wordmark className="text-[18px] sm:text-[19px]" />
             </button>
 
             {/* Desktop Navigation */}

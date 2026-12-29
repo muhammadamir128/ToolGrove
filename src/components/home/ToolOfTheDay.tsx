@@ -2,10 +2,48 @@
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { Calendar, ArrowRight, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Calculator,
+  Clock,
+  Code2,
+  DollarSign,
+  FileText,
+  Flame,
+  Globe,
+  GraduationCap,
+  HeartPulse,
+  Image as ImageIcon,
+  Repeat,
+  ShieldCheck,
+  Sparkles,
+  Type,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { useStore } from "@/lib/store";
 import { allTools, getCategoryById } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Calculator,
+  FileText,
+  Repeat,
+  Type,
+  Globe,
+  Code2,
+  DollarSign,
+  HeartPulse,
+  GraduationCap,
+  Sparkles,
+  Clock,
+  Image: ImageIcon,
+  ShieldCheck,
+  BarChart3,
+  Wrench,
+  Flame,
+};
 
 // Deterministic selection based on day of year so it's stable per day
 function getDayOfYear(): number {
@@ -23,85 +61,134 @@ export function ToolOfTheDay() {
   }, []);
 
   const cat = getCategoryById(tool.categoryId);
+  const Icon = iconMap[tool.iconName] || (cat ? iconMap[cat.iconName] : Wrench) || Wrench;
+  const isCalorie = tool.toolType === "calorie-calculator";
 
   return (
-    <section className="relative mx-auto w-full max-w-[1720px] px-4 py-12 sm:px-6 lg:px-8 xl:px-12">
+    <section className="relative mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6 lg:px-8 xl:px-12">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="relative overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 shadow-xl dark:border-amber-900/50 dark:from-amber-950/30 dark:via-orange-950/30 dark:to-amber-950/30"
+        transition={{ duration: 0.45 }}
+        className="relative overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-emerald-100/70 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.25)] dark:border-emerald-500/20 dark:from-[#07261f] dark:via-[#0a362c] dark:to-[#071f24] dark:shadow-[0_18px_48px_-16px_rgba(0,0,0,0.65)]"
       >
-        {/* Decorative elements */}
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-300/30 blur-3xl" />
-        <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-orange-300/30 blur-3xl" />
-        <div className="absolute right-8 top-8 animate-float-slow">
-          <Sparkles className="h-12 w-12 text-amber-400/40" />
-        </div>
+        {/* Ambient lighting */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-400/25 blur-3xl dark:bg-emerald-400/20"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/15"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-grid-pattern-sm opacity-35 dark:opacity-20"
+        />
 
-        <div className="relative grid grid-cols-1 gap-6 p-8 sm:p-10 lg:grid-cols-2 lg:items-center">
-          {/* Left: Badge + info */}
-          <div>
-            <motion.div
-              initial={{ scale: 0 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              className="mb-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg"
-            >
-              <Calendar className="h-3.5 w-3.5" />
-              Tool of the Day
-            </motion.div>
+        <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-12 lg:py-10">
+          {/* Left: Badge + title + description + CTA */}
+          <div className="lg:col-span-7">
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300">
+              <Zap className="h-3.5 w-3.5 fill-amber-500 text-amber-500 dark:fill-amber-300 dark:text-amber-300" />
+              Featured Tool
+            </div>
 
-            <h2 className="mb-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               {tool.name}
             </h2>
 
-            <div className="mb-4 flex items-center gap-2">
-              <span className={cn("rounded-md bg-gradient-to-r px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white", cat?.color)}>
-                {cat?.name}
-              </span>
-            </div>
-
-            <p className="mb-6 text-slate-600 dark:text-slate-300">
-              {tool.description}
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50/80 sm:text-base">
+              {isCalorie
+                ? "Calculate daily calorie needs based on age, gender, weight, height, and activity level — instant local results."
+                : `${tool.description}. Fast, private, browser-based processing with zero sign-up required.`}
             </p>
 
-            <button
-              onClick={() => openTool(tool.id)}
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/30 transition-all hover:shadow-xl hover:shadow-amber-500/40 active:scale-95"
-            >
-              Try it now
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => openTool(tool.id)}
+                className="group inline-flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(5,150,105,0.55)] transition-all hover:bg-emerald-500 hover:shadow-[0_10px_24px_-6px_rgba(5,150,105,0.65)] active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              >
+                Launch Tool
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </button>
+              {cat && (
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-white/70 px-3 py-2 text-xs font-semibold text-emerald-800 backdrop-blur-sm dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-emerald-100">
+                  {cat.name}
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* Right: Preview card */}
-          <div className="relative">
-            <motion.div
-              initial={{ opacity: 0, x: 30, scale: 0.95 }}
+          {/* Right: Sleek glass preview card */}
+          <div className="lg:col-span-5">
+            <motion.button
+              type="button"
+              onClick={() => openTool(tool.id)}
+              initial={{ opacity: 0, x: 20, scale: 0.98 }}
               whileInView={{ opacity: 1, x: 0, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              whileHover={{ y: -6, scale: 1.02 }}
-              className="group/totd relative mx-auto max-w-sm rounded-2xl border border-amber-200/90 bg-white/90 p-6 shadow-2xl backdrop-blur transition-all duration-300 hover:border-amber-400 hover:shadow-amber-500/15 dark:border-amber-900/50 dark:bg-slate-900/90"
+              transition={{ duration: 0.45, delay: 0.12 }}
+              whileHover={{ y: -4 }}
+              className="group/card relative block w-full rounded-2xl border border-white/80 bg-white/85 p-5 text-left shadow-[0_14px_38px_-14px_rgba(15,23,42,0.18)] backdrop-blur-md transition-all hover:border-emerald-300 dark:border-white/[0.1] dark:bg-[#0d1d24]/85 dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)] dark:hover:border-emerald-500/40 sm:p-6"
             >
-              <div className="mb-4 flex items-center justify-between">
-                <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover/totd:scale-110 group-hover/totd:rotate-3", cat?.color)}>
-                  <span className="text-lg font-bold">{tool.name.slice(0, 2).toUpperCase()}</span>
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover/card:scale-105",
+                    cat?.color || "from-emerald-500 to-teal-500"
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
                 </div>
-              </div>
-              <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-white">{tool.name}</h3>
-              <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{tool.description}</p>
-              <div className="flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Free to use
+                  Client-Side
                 </span>
-                <span className="text-xs text-slate-400">No sign-up</span>
               </div>
-            </motion.div>
+
+              {isCalorie ? (
+                <>
+                  <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Age 25 · Weight 70 kg · Moderate Activity
+                  </p>
+                  <div className="mt-3 rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-4 py-3.5 dark:border-emerald-500/20 dark:bg-[#112a30]">
+                    <p className="text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white sm:text-2xl">
+                      2,150 kcal / day
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      Sample maintenance estimate
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
+                    {tool.name}
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-500/20 dark:bg-[#112a30]">
+                      <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        Instant Result
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        Runs locally
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-500/20 dark:bg-[#112a30]">
+                      <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        Free Forever
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        No sign-up
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </motion.button>
           </div>
         </div>
       </motion.div>
