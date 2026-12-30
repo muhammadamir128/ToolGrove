@@ -193,6 +193,49 @@
     background: oklch(0.68 0.15 160 / 0.5);
   }
 
+  /* Sleek emerald studio scrollbar for popups & command palette */
+  @supports not selector(::-webkit-scrollbar) {
+    .scrollbar-emerald {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(16, 185, 129, 0.45) rgba(16, 185, 129, 0.06);
+    }
+    .dark .scrollbar-emerald {
+      scrollbar-color: rgba(52, 211, 153, 0.42) rgba(255, 255, 255, 0.03);
+    }
+  }
+  .scrollbar-emerald::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-track {
+    background: rgba(16, 185, 129, 0.05);
+    border-radius: 9999px;
+    margin: 6px 0;
+  }
+  .dark .scrollbar-emerald::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .scrollbar-emerald::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.45), rgba(20, 184, 166, 0.55));
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.8), rgba(45, 212, 191, 0.85));
+  }
+  .dark .scrollbar-emerald::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.4), rgba(45, 212, 191, 0.5));
+  }
+  .dark .scrollbar-emerald::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(110, 231, 183, 0.8), rgba(94, 234, 212, 0.85));
+  }
+
   /* Background grid pattern */
   .bg-grid-pattern {
     background-image:

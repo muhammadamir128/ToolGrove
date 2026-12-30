@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
+  BadgeCheck,
   Search,
   ShieldCheck,
-  Sparkles,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -24,18 +24,43 @@ const ROTATING_PHRASES = [
   "text & SEO work.",
 ];
 
+const POPULAR_CHIPS = [
+  { label: "Merge PDF", toolId: "pdf-tools-pdf-merger" },
+  { label: "JSON Validator", toolId: "developer-tools-json-validator" },
+  { label: "Base64 Decode", toolId: "security-tools-base64-decode" },
+  { label: "Compound Interest", toolId: "calculators-compound-interest-calculator" },
+  { label: "Word Counter", toolId: "text-tools-word-counter" },
+];
+
 const STATS = [
-  { icon: Wrench, value: totalToolCount, suffix: "+", label: "Tools available" },
-  { icon: Sparkles, value: categories.length, label: "Categories" },
-  { icon: ShieldCheck, value: 100, suffix: "%", label: "Secure & private" },
-  { icon: Zap, text: "Instant", label: "Access, no sign-up" },
+  {
+    icon: Wrench,
+    value: totalToolCount,
+    titleSuffix: "+ Tools",
+    label: `Across ${categories.length} categories`,
+  },
+  {
+    icon: Zap,
+    title: "< 10ms Latency",
+    label: "Instant, zero-wait execution",
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Client-Side",
+    label: "Data never leaves your browser",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Always Free",
+    label: "No signup, no limits, no fees",
+  },
 ];
 
 export function Hero() {
   const [query, setQuery] = useState("");
   const [phraseIdx, setPhraseIdx] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
-  const { openSearch } = useStore();
+  const { openSearch, openTool } = useStore();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -165,24 +190,67 @@ export function Hero() {
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.45, delay: 0.24 }}
-            className="mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-full border border-slate-200 bg-white p-2 shadow-float transition-colors focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15 dark:border-emerald-800 dark:bg-emerald-950 dark:focus-within:border-emerald-500"
+            className="mx-auto mt-7 flex max-w-[880px] items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 p-1.5 shadow-[0_12px_34px_-14px_rgba(15,23,42,0.14)] backdrop-blur-md transition-all focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15 dark:border-emerald-400/20 dark:bg-[#081d18]/90 dark:shadow-[0_16px_42px_-16px_rgba(0,0,0,0.68)] dark:focus-within:border-emerald-400/55"
           >
-            <Search aria-hidden className="ml-3 h-5 w-5 shrink-0 text-slate-400" />
+            <Search
+              aria-hidden
+              className="ml-2.5 h-4.5 w-4.5 shrink-0 text-slate-400 dark:text-emerald-200/55"
+            />
             <input
+              id="hero-search-input"
+              name="q"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search tools"
-              placeholder="Search tools"
-              className="h-11 min-w-0 flex-1 bg-transparent px-1 text-base text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none dark:text-white dark:placeholder:text-slate-400"
+              placeholder={`Search ${totalToolCount}+ free online tools... (e.g., PDF to Word, JSON Formatter, EMI Calculator)`}
+              className="h-10 min-w-0 flex-1 bg-transparent px-1 text-[13px] text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none sm:text-[13.5px] dark:text-white dark:placeholder:text-emerald-100/45"
             />
             <button
-              type="submit"
-              aria-label="Search tools"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white transition-transform hover:scale-105 hover:bg-emerald-800 active:scale-95"
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true })
+                )
+              }
+              title="Open quick command palette (Ctrl+K)"
+              className="hidden shrink-0 items-center rounded-md border border-slate-200/90 bg-slate-100/80 px-2 py-1 font-mono text-[11px] font-medium leading-none text-slate-500 transition-colors hover:border-emerald-400/50 hover:text-emerald-700 sm:inline-flex dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-emerald-100/60 dark:hover:border-emerald-400/40 dark:hover:text-emerald-200"
             >
-              <ArrowRight aria-hidden className="h-4 w-4" />
+              ⌘ K
+            </button>
+            <button
+              type="submit"
+              aria-label="Search Tools"
+              className="group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)] transition-all hover:from-emerald-500 hover:to-teal-500 active:scale-95 sm:px-5 sm:text-[13px] dark:from-emerald-400 dark:to-teal-400 dark:text-[#04211a] dark:hover:from-emerald-300 dark:hover:to-teal-300"
+            >
+              <span>Search Tools</span>
+              <ArrowRight
+                aria-hidden
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+              />
             </button>
           </motion.form>
+
+          {/* Popular Quick-Launch Chips */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.32 }}
+            className="mx-auto mt-3.5 flex max-w-[780px] flex-wrap items-center justify-center gap-2"
+          >
+            <span className="text-[11.5px] font-medium text-slate-500 dark:text-emerald-100/50">
+              Popular:
+            </span>
+            {POPULAR_CHIPS.map((chip) => (
+              <button
+                key={chip.toolId}
+                type="button"
+                onClick={() => openTool(chip.toolId)}
+                className="rounded-full border border-slate-200/90 bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 dark:border-emerald-400/20 dark:bg-[#09201a]/78 dark:text-emerald-100/75 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-200"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </motion.div>
         </motion.div>
 
         <motion.dl
@@ -190,18 +258,27 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mx-auto mt-8 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 dark:border-emerald-900 dark:bg-emerald-900 md:grid-cols-4"
+          className="mx-auto mt-7 grid max-w-[1080px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {STATS.map(({ icon: Icon, value, suffix, text, label }) => (
-            <div key={label} className="flex items-center justify-center gap-3 bg-white px-3 py-4 dark:bg-emerald-950">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+          {STATS.map(({ icon: Icon, value, title, titleSuffix, label }) => (
+            <div
+              key={label}
+              className="group flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-3.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/55 dark:border-emerald-400/16 dark:bg-[#071c17]/82 dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.65)] dark:hover:border-emerald-400/40 dark:hover:bg-[#0a261f]/90"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-transform duration-300 group-hover:scale-105 dark:bg-emerald-500/12 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-400/20">
                 <Icon aria-hidden className="h-5 w-5" />
               </span>
-              {/* Reversed so the number reads first while the term stays first in the markup. */}
-              <div className="flex min-w-0 flex-col-reverse">
-                <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
-                <dd className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-                  {value === undefined ? text : <AnimatedCounter value={value} suffix={suffix} duration={1200} />}
+              {/* Reversed so the bold heading reads first while the term stays first in markup. */}
+              <div className="flex min-w-0 flex-col-reverse text-left">
+                <dt className="text-[11px] leading-snug text-slate-500 dark:text-emerald-100/55">
+                  {label}
+                </dt>
+                <dd className="text-[14.5px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+                  {value === undefined ? (
+                    title
+                  ) : (
+                    <AnimatedCounter value={value} suffix={titleSuffix} duration={1200} />
+                  )}
                 </dd>
               </div>
             </div>

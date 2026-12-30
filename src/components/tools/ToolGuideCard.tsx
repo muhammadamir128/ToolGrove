@@ -15,6 +15,21 @@ interface GuideConfig {
   rows: ReferenceRow[];
 }
 
+const BASIC_CALC_GUIDE: GuideConfig = {
+  steps: [
+    "Tap the numeric keypad or type digits directly using your keyboard.",
+    "Use +, −, ×, ÷, or % to build expressions, then press = or Enter.",
+    "Switch to the History Drawer tab to view or restore past results.",
+  ],
+  refTitle: "Quick Tips",
+  rows: [
+    { code: "Keys", symbol: "•", label: "Keyboard: 0–9, +, −, *, /, Enter, Esc" },
+    { code: "Drawer", symbol: "•", label: "Tap any saved entry to load its result" },
+    { code: "Chain", symbol: "•", label: "Press an operator after = to keep calculating" },
+    { code: "Local", symbol: "•", label: "All math executes privately in your browser" },
+  ],
+};
+
 const URL_GUIDE: GuideConfig = {
   steps: [
     "Paste your plain or percent-encoded URL text into the input box.",
@@ -142,51 +157,57 @@ const DEFAULT_GUIDE: GuideConfig = {
 
 export function ToolGuideCard({ tool }: { tool: Tool }) {
   const guide =
-    tool.toolType === "url-encoder"
-      ? URL_GUIDE
-      : CATEGORY_GUIDES[tool.categoryId] ?? DEFAULT_GUIDE;
+    tool.toolType === "basic-calculator"
+      ? BASIC_CALC_GUIDE
+      : tool.toolType === "url-encoder"
+        ? URL_GUIDE
+        : CATEGORY_GUIDES[tool.categoryId] ?? DEFAULT_GUIDE;
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0e1b22]">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            How to use {tool.name}
-          </h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300/85">
-            {guide.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200/70 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              <strong>100% Client-Side:</strong> Processing happens locally in your browser — your data never leaves your device.
-            </span>
-          </p>
-        </div>
+    <div className="grid h-full grid-cols-1 gap-5 md:grid-cols-2">
+      {/* Card 1: How to use */}
+      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0a1616]">
+        <h2 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+          How to use {tool.name}
+        </h2>
+        <ol className="mt-4 space-y-3.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300/85">
+          {guide.steps.map((step, i) => (
+            <li key={step} className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-50 font-mono text-[11px] font-bold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/12 dark:text-emerald-300">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-auto flex items-start gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/8 dark:text-emerald-300/90" style={{ marginTop: "1.25rem" }}>
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            <strong>100% Client-Side:</strong> Processing happens locally — your data never leaves your browser.
+          </span>
+        </p>
+      </div>
 
-        <div className="md:border-l md:border-slate-100 md:pl-6 dark:md:border-white/[0.07]">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            {guide.refTitle}
-          </h3>
-          <ul className="mt-3 space-y-2.5 text-sm">
-            {guide.rows.map((row) => (
-              <li
-                key={row.code}
-                className="grid grid-cols-[64px_18px_1fr] items-center gap-2 text-xs sm:text-sm"
-              >
-                <code className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                  {row.code}
-                </code>
-                <span className="text-center font-semibold text-slate-400">
-                  {tool.toolType === "url-encoder" ? `→ ${row.symbol}` : row.symbol}
-                </span>
-                <span className="text-slate-600 dark:text-slate-300">{row.label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Card 2: Quick Tips / Reference */}
+      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0a1616]">
+        <h3 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+          {guide.refTitle}
+        </h3>
+        <ul className="mt-4 space-y-3.5 text-sm">
+          {guide.rows.map((row) => (
+            <li
+              key={row.code}
+              className="flex items-start gap-3 border-b border-slate-100 pb-3 last:border-b-0 last:pb-0 dark:border-white/[0.06]"
+            >
+              <code className="mt-0.5 shrink-0 rounded-md border border-emerald-500/25 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+                {row.code}
+              </code>
+              <span className="text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300/85">
+                {tool.toolType === "url-encoder" ? `${row.symbol} ${row.label}` : row.label}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

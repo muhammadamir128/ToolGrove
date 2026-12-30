@@ -22,13 +22,13 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
   if (recent.length === 0) return null;
 
   return (
-    <section className="mt-8">
-      <div className="mb-3.5 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0a1616]">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
           <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           Recently Viewed
         </h2>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <span className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
           {recent.length} {recent.length === 1 ? "tool" : "tools"}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: idx * 0.04 }}
               onClick={() => openTool(tool.id)}
-              className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all hover:border-emerald-400 hover:shadow-[0_8px_20px_-12px_rgba(16,185,129,0.28)] dark:border-white/[0.08] dark:bg-[#0e1b22] dark:hover:border-emerald-500/45 dark:hover:bg-[#11212a]"
+              className="group flex items-center gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2.5 text-left transition-all hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-emerald-400/45 dark:hover:bg-white/[0.06]"
             >
               <div
                 className={cn(
@@ -58,7 +58,7 @@ export function RecentlyViewed({ currentToolId }: RecentlyViewedProps) {
                 </span>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-400">
+                <p className="truncate text-xs font-semibold text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
                   {tool.name}
                 </p>
                 {cat && (

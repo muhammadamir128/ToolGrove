@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus, X, RotateCcw, History, PlusCircle,
   Trash2, Droplet, Heart, Moon, BarChart3,
+  Calculator as CalculatorIcon, Copy, Check, Download, Printer, Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,128 +83,647 @@ function fmtMoney(n: number, decimals = 2): string {
 /* =========================================================
    1. BASIC CALCULATOR
 ========================================================= */
+interface HistoryEntry {
+  id: number;
+  time: string;
+  expr: string;
+  result: string;
+  raw: string;
+}
+
 function BasicCalculator() {
   const [display, setDisplay] = useState("0");
   const [expression, setExpression] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
+  const [lastExpr, setLastExpr] = useState("");
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [justEvaluated, setJustEvaluated] = useState(false);
+  const [activeTab, setActiveTab] = useState<"calc" | "history">("calc");
+  const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const stripCommas = (val: string) => val.replace(/,/g, "");
 
   const inputDigit = (d: string) => {
-    if (display === "0" && d !== ".") setDisplay(d);
-    else if (d === "." && display.includes(".")) return;
-    else setDisplay(display + d);
+    setDisplay((prev) => {
+      const base = justEvaluated ? "0" : prev;
+      if (d === ".") {
+        if (stripCommas(base).includes(".")) return base;
+        return base + ".";
+      }
+      if (base === "0" || base === "—") return d;
+      if (base === "-0") return "-" + d;
+      return base + d;
+    });
+    if (justEvaluated) setJustEvaluated(false);
   };
 
   const inputOperator = (op: string) => {
     const sym = op === "*" ? "×" : op === "/" ? "÷" : op === "-" ? "−" : op;
-    const base = expression || display;
+    const cleanDisplay = stripCommas(display);
+    if (expression && !justEvaluated && display === "0") {
+      setExpression(expression.replace(/[+−×÷]\s*$/, sym + " "));
+      return;
+    }
+    const base = expression ? expression + cleanDisplay : cleanDisplay;
     setExpression(base + " " + sym + " ");
     setDisplay("0");
+    setJustEvaluated(false);
   };
 
   const calculate = () => {
-    const full = (expression + display).trim();
+    const cleanDisplay = stripCommas(display);
+    const full = (expression + cleanDisplay).trim();
+    if (!full) return;
     const result = safeEval(full);
     if (isNaN(result)) {
       toast.error("Invalid expression");
       return;
     }
-    const rounded = fmt(result, 8);
-    setHistory((h) => [`${full} = ${rounded}`, ...h].slice(0, 10));
-    setDisplay(rounded);
+    const formatted = fmt(result, 8);
+    const time = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    setHistory((h) =>
+      [{ id: Date.now(), time, expr: full, result: formatted, raw: stripCommas(formatted) }, ...h].slice(0, 20)
+    );
+    setLastExpr(`${full} = ${formatted}`);
+    setDisplay(formatted);
     setExpression("");
+    setJustEvaluated(true);
   };
 
   const clearAll = () => {
     setDisplay("0");
     setExpression("");
+    setLastExpr("");
+    setJustEvaluated(false);
   };
 
-  const toggleSign = () => {
-    setDisplay((d) => (d.startsWith("-") ? d.slice(1) : "-" + d));
+  const backspace = () => {
+    if (justEvaluated) {
+      clearAll();
+      return;
+    }
+    setDisplay((d) => {
+      const next = d.slice(0, -1);
+      return next === "" || next === "-" ? "0" : next;
+    });
   };
 
   const percent = () => {
-    const v = parseFloat(display);
-    if (!isNaN(v)) setDisplay(fmt(v / 100, 8));
+    const v = parseFloat(stripCommas(display));
+    if (!isNaN(v)) {
+      setDisplay(fmt(v / 100, 8));
+      setJustEvaluated(true);
+    }
   };
 
-  const buttons = [
-    { label: "C", action: clearAll, cls: "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" },
-    { label: "±", action: toggleSign, cls: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200" },
-    { label: "%", action: percent, cls: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200" },
-    { label: "÷", action: () => inputOperator("/"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "7", action: () => inputDigit("7") },
-    { label: "8", action: () => inputDigit("8") },
-    { label: "9", action: () => inputDigit("9") },
-    { label: "×", action: () => inputOperator("*"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "4", action: () => inputDigit("4") },
-    { label: "5", action: () => inputDigit("5") },
-    { label: "6", action: () => inputDigit("6") },
-    { label: "−", action: () => inputOperator("-"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "1", action: () => inputDigit("1") },
-    { label: "2", action: () => inputDigit("2") },
-    { label: "3", action: () => inputDigit("3") },
-    { label: "+", action: () => inputOperator("+"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "0", action: () => inputDigit("0"), cls: "col-span-2" },
-    { label: ".", action: () => inputDigit(".") },
-    { label: "=", action: calculate, cls: "bg-emerald-600 text-white hover:bg-emerald-700" },
-  ];
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(stripCommas(display));
+      setCopied(true);
+      toast.success("Copied result to clipboard");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Could not copy result");
+    }
+  };
+
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+      const safeAscii = (str: string) =>
+        str
+          .replace(/×/g, "x")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .replace(/—/g, "-")
+          .replace(/[^\x20-\x7E]/g, "");
+
+      const pdfDoc = await PDFDocument.create();
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+      const pageWidth = 595.28; // A4 width
+      const pageHeight = 841.89; // A4 height
+      const margin = 48;
+      const contentWidth = pageWidth - margin * 2;
+
+      const emerald = rgb(0.063, 0.725, 0.506); // #10b981
+      const emeraldDark = rgb(0.024, 0.259, 0.208); // #064235
+      const slate900 = rgb(0.059, 0.09, 0.165);
+      const slate500 = rgb(0.392, 0.455, 0.545);
+      const borderCol = rgb(0.86, 0.89, 0.91);
+      const zebraCol = rgb(0.96, 0.98, 0.97);
+
+      let page = pdfDoc.addPage([pageWidth, pageHeight]);
+
+      // Top Header Banner
+      page.drawRectangle({
+        x: 0,
+        y: pageHeight - 96,
+        width: pageWidth,
+        height: 96,
+        color: emeraldDark,
+      });
+      page.drawRectangle({
+        x: 0,
+        y: pageHeight - 99,
+        width: pageWidth,
+        height: 3,
+        color: emerald,
+      });
+      page.drawText("ToolsGrove", {
+        x: margin,
+        y: pageHeight - 44,
+        size: 11,
+        font: fontBold,
+        color: emerald,
+      });
+      page.drawText("Basic Calculator Report", {
+        x: margin,
+        y: pageHeight - 70,
+        size: 22,
+        font: fontBold,
+        color: rgb(1, 1, 1),
+      });
+      const generatedAt = safeAscii(new Date().toLocaleString());
+      page.drawText(`Generated: ${generatedAt}`, {
+        x: pageWidth - margin - font.widthOfTextAtSize(`Generated: ${generatedAt}`, 9),
+        y: pageHeight - 66,
+        size: 9,
+        font,
+        color: rgb(0.75, 0.92, 0.86),
+      });
+
+      let y = pageHeight - 132;
+
+      // Current Result Highlight Box
+      page.drawRectangle({
+        x: margin,
+        y: y - 56,
+        width: contentWidth,
+        height: 62,
+        color: zebraCol,
+        borderColor: emerald,
+        borderWidth: 1,
+      });
+      page.drawText("CURRENT DISPLAY", {
+        x: margin + 16,
+        y: y - 16,
+        size: 8.5,
+        font: fontBold,
+        color: emerald,
+      });
+      if (lastExpr) {
+        page.drawText(safeAscii(lastExpr), {
+          x: margin + 16,
+          y: y - 34,
+          size: 10,
+          font,
+          color: slate500,
+        });
+      }
+      const displayStr = safeAscii(display);
+      const dispSize = 22;
+      page.drawText(displayStr, {
+        x: pageWidth - margin - 16 - fontBold.widthOfTextAtSize(displayStr, dispSize),
+        y: y - 38,
+        size: dispSize,
+        font: fontBold,
+        color: slate900,
+      });
+
+      y -= 86;
+
+      // History Table Header
+      const drawTableHeader = () => {
+        page.drawText(`CALCULATION HISTORY (${history.length})`, {
+          x: margin,
+          y,
+          size: 10,
+          font: fontBold,
+          color: slate900,
+        });
+        y -= 20;
+        page.drawRectangle({
+          x: margin,
+          y: y - 18,
+          width: contentWidth,
+          height: 24,
+          color: emeraldDark,
+        });
+        page.drawText("TIME", {
+          x: margin + 12,
+          y: y - 10,
+          size: 8.5,
+          font: fontBold,
+          color: rgb(1, 1, 1),
+        });
+        page.drawText("EXPRESSION", {
+          x: margin + 96,
+          y: y - 10,
+          size: 8.5,
+          font: fontBold,
+          color: rgb(1, 1, 1),
+        });
+        const resHeader = "RESULT";
+        page.drawText(resHeader, {
+          x: pageWidth - margin - 12 - fontBold.widthOfTextAtSize(resHeader, 8.5),
+          y: y - 10,
+          size: 8.5,
+          font: fontBold,
+          color: rgb(1, 1, 1),
+        });
+        y -= 24;
+      };
+
+      drawTableHeader();
+
+      if (history.length === 0) {
+        page.drawText("No calculations logged in this session yet.", {
+          x: margin + 12,
+          y: y - 22,
+          size: 10,
+          font,
+          color: slate500,
+        });
+      } else {
+        for (let i = 0; i < history.length; i++) {
+          const entry = history[i];
+          if (y < 72) {
+            page = pdfDoc.addPage([pageWidth, pageHeight]);
+            y = pageHeight - 54;
+            drawTableHeader();
+          }
+          if (i % 2 === 1) {
+            page.drawRectangle({
+              x: margin,
+              y: y - 20,
+              width: contentWidth,
+              height: 24,
+              color: zebraCol,
+            });
+          }
+          page.drawLine({
+            start: { x: margin, y: y - 20 },
+            end: { x: pageWidth - margin, y: y - 20 },
+            thickness: 0.5,
+            color: borderCol,
+          });
+          page.drawText(safeAscii(entry.time), {
+            x: margin + 12,
+            y: y - 11,
+            size: 9.5,
+            font,
+            color: slate500,
+          });
+          const exprText = safeAscii(entry.expr);
+          const clippedExpr = exprText.length > 52 ? exprText.slice(0, 49) + "..." : exprText;
+          page.drawText(clippedExpr, {
+            x: margin + 96,
+            y: y - 11,
+            size: 10,
+            font,
+            color: slate900,
+          });
+          const resText = safeAscii(entry.result);
+          page.drawText(resText, {
+            x: pageWidth - margin - 12 - fontBold.widthOfTextAtSize(resText, 10),
+            y: y - 11,
+            size: 10,
+            font: fontBold,
+            color: emeraldDark,
+          });
+          y -= 24;
+        }
+      }
+
+      // Footer on every page
+      const pages = pdfDoc.getPages();
+      pages.forEach((p, idx) => {
+        p.drawLine({
+          start: { x: margin, y: 40 },
+          end: { x: pageWidth - margin, y: 40 },
+          thickness: 0.5,
+          color: borderCol,
+        });
+        p.drawText("Generated locally on ToolsGrove  |  100% Client-Side", {
+          x: margin,
+          y: 26,
+          size: 8,
+          font,
+          color: slate500,
+        });
+        const pageLabel = `Page ${idx + 1} of ${pages.length}`;
+        p.drawText(pageLabel, {
+          x: pageWidth - margin - font.widthOfTextAtSize(pageLabel, 8),
+          y: 26,
+          size: 8,
+          font,
+          color: slate500,
+        });
+      });
+
+      const pdfBytes = await pdfDoc.save();
+      const copyBytes = new Uint8Array(pdfBytes.byteLength);
+      copyBytes.set(pdfBytes);
+      const blob = new Blob([copyBytes.buffer], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "basic-calculator-history.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("PDF downloaded!");
+    } catch {
+      toast.error("Could not generate PDF file");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    const text = lastExpr ? `${lastExpr} — calculated on ToolsGrove` : `ToolsGrove Basic Calculator`;
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Basic Calculator", text, url });
+        return;
+      } catch {
+        // User cancelled or share unsupported; fall back to copy URL
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied to clipboard");
+    } catch {
+      toast.error("Could not share link");
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[0-9.]$/.test(e.key)) {
+        e.preventDefault();
+        setActiveTab("calc");
+        inputDigit(e.key);
+      } else if (["+", "-", "*", "/"].includes(e.key)) {
+        e.preventDefault();
+        setActiveTab("calc");
+        inputOperator(e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        clearAll();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        backspace();
+      } else if (e.key === "%") {
+        e.preventDefault();
+        percent();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const numKeyCls =
+    "border border-slate-200/90 bg-gradient-to-b from-white to-slate-100 text-slate-800 shadow-[0_3px_0_rgba(148,163,184,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] hover:from-slate-50 hover:to-slate-200/80 active:translate-y-[1px] active:shadow-none dark:border-white/[0.08] dark:bg-gradient-to-b dark:from-[#263535] dark:to-[#182323] dark:text-slate-100 dark:shadow-[0_3px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:from-[#2e4040] dark:hover:to-[#1f2c2c]";
+  const utilKeyCls =
+    "border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-200/85 text-slate-700 shadow-[0_3px_0_rgba(148,163,184,0.32),inset_0_1px_0_rgba(255,255,255,0.85)] hover:from-slate-200 hover:to-slate-300/75 active:translate-y-[1px] active:shadow-none dark:border-white/[0.09] dark:bg-gradient-to-b dark:from-[#2e3c3c] dark:to-[#202b2b] dark:text-slate-100 dark:shadow-[0_3px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] dark:hover:from-[#374848] dark:hover:to-[#273535]";
+  const opKeyCls =
+    "border border-emerald-400/50 bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_3px_0_rgba(6,95,70,0.55),0_10px_22px_-8px_rgba(16,185,129,0.65),inset_0_1px_0_rgba(255,255,255,0.4)] hover:from-emerald-300 hover:to-teal-500 active:translate-y-[1px] active:shadow-none";
+
+  const miniActionCls =
+    "inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 text-xs font-medium text-slate-600 transition-colors hover:border-slate-200 hover:bg-white hover:text-emerald-700 dark:text-slate-300 dark:hover:border-white/[0.1] dark:hover:bg-white/[0.06] dark:hover:text-emerald-300";
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
-      <Card className={CARD}>
-        <div className="mb-3 rounded-lg bg-slate-900 p-4 text-right text-slate-100">
-          <div className="min-h-[20px] text-xs text-slate-400">{expression || "\u00A0"}</div>
-          <div className="truncate text-3xl font-bold tabular-nums">{display}</div>
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {buttons.map((b) => (
-            <Button
-              key={b.label}
-              variant="ghost"
-              onClick={b.action}
-              className={cn(
-                "h-14 text-lg font-semibold",
-                b.cls || "bg-slate-50 text-slate-800 hover:bg-slate-100 dark:bg-slate-800/50 dark:text-slate-100 dark:hover:bg-slate-800"
-              )}
-            >
-              {b.label}
-            </Button>
-          ))}
-        </div>
-      </Card>
+    <div className="relative flex flex-col items-center justify-center py-4 sm:py-6">
+      {/* Subtle ambient emerald rim halo behind the handheld device */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[380px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/12 blur-[90px] dark:bg-emerald-400/14"
+      />
 
-      <Card className={CARD}>
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            <History className="h-4 w-4" /> History
-          </h3>
-          {history.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setHistory([])} className="gap-1 text-xs">
-              <Trash2 className="h-3 w-3" /> Clear
-            </Button>
-          )}
+      {/* Centered Compact Glass Calculator Device Chassis */}
+      <div className="relative w-full max-w-[392px] overflow-hidden rounded-[22px] border border-slate-200/90 bg-gradient-to-b from-slate-50 to-slate-100/95 p-4 shadow-[0_24px_54px_-20px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-5 dark:border-emerald-400/20 dark:from-[#121e1e] dark:via-[#0a1616] dark:to-[#071113] dark:shadow-[0_0_52px_-20px_rgba(52,211,153,0.45),0_26px_60px_-20px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)]">
+        {/* Specular top glass edge line */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/60 to-transparent"
+        />
+        {/* Right-edge subtle emerald glow reflecting operator column */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-10 bottom-10 h-56 w-24 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-400/25"
+        />
+
+        {/* Top Segmented Toggle: Calculator | History Drawer */}
+        <div
+          role="tablist"
+          aria-label="Calculator mode"
+          className="relative mb-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-200/65 p-1 dark:border-white/[0.07] dark:bg-black/35"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "calc"}
+            onClick={() => setActiveTab("calc")}
+            className={cn(
+              "relative flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all",
+              activeTab === "calc"
+                ? "bg-white text-emerald-700 shadow-xs dark:border dark:border-white/[0.08] dark:bg-[#0a1616] dark:text-emerald-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            )}
+          >
+            <CalculatorIcon className="h-3.5 w-3.5" />
+            Calculator
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "history"}
+            onClick={() => setActiveTab("history")}
+            className={cn(
+              "relative flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all",
+              activeTab === "history"
+                ? "bg-white text-emerald-700 shadow-xs dark:border dark:border-white/[0.08] dark:bg-[#0a1616] dark:text-emerald-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            )}
+          >
+            <History className="h-3.5 w-3.5" />
+            <span>History Drawer</span>
+            {history.length > 0 && (
+              <span className="ml-0.5 rounded-full bg-emerald-500/20 px-1.5 py-0 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+                {history.length}
+              </span>
+            )}
+          </button>
         </div>
-        <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-          {history.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">No calculations yet</p>
-          ) : (
-            history.map((h, i) => (
-              <div
-                key={i}
-                className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:bg-slate-800"
-                onClick={() => {
-                  const r = h.split(" = ")[1];
-                  setDisplay(r);
-                  setExpression("");
-                }}
+
+        {/* Recessed OLED Readout Display */}
+        <div className="relative mb-4 overflow-hidden rounded-xl border border-slate-300/80 bg-[#0d1817] px-4 py-3.5 text-right shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] dark:border-white/[0.07] dark:bg-[#081211]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/45 to-transparent"
+          />
+          <div className="min-h-[18px] truncate font-mono text-[11px] tracking-wide text-slate-400/90">
+            {expression ? `${expression}${display}` : lastExpr || "Ready"}
+          </div>
+          <div className="mt-1 truncate text-4xl font-bold tracking-tight tabular-nums text-white sm:text-[40px] sm:leading-[1.1]">
+            {display}
+          </div>
+        </div>
+
+        {/* Switchable Content: Keypad OR History Drawer (fixed min height avoids layout jump) */}
+        <div className="relative min-h-[330px]">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeTab === "calc" ? (
+              <motion.div
+                key="keypad"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="grid grid-cols-4 gap-2.5"
               >
-                {h}
-              </div>
-            ))
-          )}
+                {/* Row 1: C · ÷ · % · + */}
+                <button type="button" onClick={clearAll} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", utilKeyCls)}>C</button>
+                <button type="button" onClick={() => inputOperator("/")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-xl font-bold transition-all duration-100 select-none", utilKeyCls)}>÷</button>
+                <button type="button" onClick={percent} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", utilKeyCls)}>%</button>
+                <button type="button" onClick={() => inputOperator("+")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-2xl font-semibold transition-all duration-100 select-none", opKeyCls)}>+</button>
+
+                {/* Row 2: 7 · 8 · 9 · − */}
+                <button type="button" onClick={() => inputDigit("7")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>7</button>
+                <button type="button" onClick={() => inputDigit("8")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>8</button>
+                <button type="button" onClick={() => inputDigit("9")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>9</button>
+                <button type="button" onClick={() => inputOperator("-")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-2xl font-semibold transition-all duration-100 select-none", opKeyCls)}>−</button>
+
+                {/* Row 3: 4 · 5 · 6 · × */}
+                <button type="button" onClick={() => inputDigit("4")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>4</button>
+                <button type="button" onClick={() => inputDigit("5")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>5</button>
+                <button type="button" onClick={() => inputDigit("6")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>6</button>
+                <button type="button" onClick={() => inputOperator("*")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-2xl font-semibold transition-all duration-100 select-none", opKeyCls)}>×</button>
+
+                {/* Row 4 & 5: 1 · 2 · 3 · tall = (row-span-2) / 0 (col-span-2) · . */}
+                <button type="button" onClick={() => inputDigit("1")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>1</button>
+                <button type="button" onClick={() => inputDigit("2")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>2</button>
+                <button type="button" onClick={() => inputDigit("3")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>3</button>
+                <button type="button" onClick={calculate} aria-label="Equals" className={cn("row-span-2 flex h-full items-center justify-center rounded-xl text-3xl font-semibold transition-all duration-100 select-none", opKeyCls)}>=</button>
+
+                <button type="button" onClick={() => inputDigit("0")} className={cn("col-span-2 flex h-[56px] items-center justify-center rounded-xl text-lg font-bold transition-all duration-100 select-none", numKeyCls)}>0</button>
+                <button type="button" onClick={() => inputDigit(".")} className={cn("flex h-[56px] items-center justify-center rounded-xl text-xl font-bold transition-all duration-100 select-none", numKeyCls)}>.</button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="history"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="flex h-[320px] flex-col rounded-xl border border-slate-200/80 bg-white/70 p-3 dark:border-white/[0.07] dark:bg-black/25"
+              >
+                <div className="mb-2 flex items-center justify-between border-b border-slate-200/70 pb-2 dark:border-white/[0.07]">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                    Saved Tape ({history.length})
+                  </span>
+                  {history.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setHistory([])}
+                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-500 transition-colors hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3 w-3" /> Clear
+                    </button>
+                  )}
+                </div>
+
+                <div className="scrollbar-thin flex-1 space-y-1.5 overflow-y-auto pr-1">
+                  {history.length === 0 ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-500">
+                        <History className="h-4 w-4" />
+                      </span>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        No calculations yet
+                      </p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                        Switch to Calculator and press = to log entries.
+                      </p>
+                    </div>
+                  ) : (
+                    history.map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => {
+                          setDisplay(entry.result);
+                          setLastExpr(`${entry.expr} = ${entry.result}`);
+                          setExpression("");
+                          setJustEvaluated(true);
+                          setActiveTab("calc");
+                        }}
+                        className="group flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-emerald-400/30 hover:bg-emerald-50/70 dark:hover:bg-white/[0.05]"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono text-[9.5px] text-slate-400 dark:text-slate-500">
+                            {entry.time}
+                          </div>
+                          <div className="truncate font-mono text-xs text-slate-700 dark:text-slate-200">
+                            {entry.expr}
+                          </div>
+                        </div>
+                        <div className="shrink-0 font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                          {entry.result}
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </Card>
+      </div>
+
+      {/* Compact Floating Mini Toolbar Directly Below Chassis */}
+      <div className="relative mt-4 flex flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1.5 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0a1616]/90">
+        <button type="button" onClick={handleCopy} className={miniActionCls}>
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+          <span>{copied ? "Copied" : "Copy"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={exporting}
+          title="Download calculation report as PDF"
+          className={cn(miniActionCls, exporting && "cursor-wait opacity-60")}
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span>{exporting ? "Exporting..." : "Export PDF"}</span>
+        </button>
+        <button type="button" onClick={() => window.print()} className={miniActionCls}>
+          <Printer className="h-3.5 w-3.5" />
+          <span>Print</span>
+        </button>
+        <button type="button" onClick={handleShare} className={miniActionCls}>
+          <Share2 className="h-3.5 w-3.5" />
+          <span>Share</span>
+        </button>
+      </div>
     </div>
   );
 }

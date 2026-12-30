@@ -63,9 +63,7 @@ import {
   getToolById,
   getCategoryById,
   getToolsByCategory,
-  getPopularTools,
 } from "@/lib/tools-data";
-import { ToolCard } from "./ToolCard";
 import { getLazyToolComponent } from "./implementations";
 import { ToolGuideCard } from "./ToolGuideCard";
 import { Reviews } from "./Reviews";
@@ -167,17 +165,8 @@ export function ToolRunner({ toolId }: { toolId: string }) {
     if (!tool) return [];
     return getToolsByCategory(tool.categoryId)
       .filter((t) => t.id !== tool.id)
-      .slice(0, 6);
-  }, [tool]);
-
-  // Deduplicate against related tools so the sidebar never shows duplicates.
-  const popular = useMemo(() => {
-    if (!tool) return [];
-    const relatedIds = new Set(related.map((t) => t.id));
-    return getPopularTools()
-      .filter((t) => t.id !== tool.id && !relatedIds.has(t.id))
       .slice(0, 4);
-  }, [tool, related]);
+  }, [tool]);
 
   if (!tool) return null;
 
@@ -189,22 +178,22 @@ export function ToolRunner({ toolId }: { toolId: string }) {
   const ToolComponent = tool.toolType ? getLazyToolComponent(tool.toolType) : null;
 
   return (
-    <div className="min-h-[70vh] bg-slate-50/70 dark:bg-[#081217]">
-      {/* Seamless Tool Hero (wraps behind the floating header pill) */}
-      <section className="relative z-20 -mt-[84px] border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/75 via-emerald-50/25 to-slate-50/70 pt-[84px] dark:border-white/[0.07] dark:from-[#081d18] dark:via-[#071618] dark:to-[#081217]">
+    <div className="min-h-[70vh] bg-slate-50/70 dark:bg-[#040d0f]">
+      {/* Seamless Tool Hero (wraps behind the docked header) */}
+      <section className="relative z-20 -mt-[84px] border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/75 via-emerald-50/25 to-slate-50/70 pt-[84px] dark:border-white/[0.06] dark:from-[#081B15] dark:via-[#061316] dark:to-[#040d0f]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_48%_75%_at_12%_65%,rgb(16_185_129/0.12),transparent_70%)] dark:bg-[radial-gradient(ellipse_48%_80%_at_12%_65%,rgb(16_185_129/0.18),transparent_70%)]" />
-          <div className="absolute inset-0 bg-grid-pattern-sm opacity-60 dark:opacity-35" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_48%_75%_at_12%_65%,rgb(16_185_129/0.12),transparent_70%)] dark:bg-[radial-gradient(ellipse_50%_80%_at_16%_60%,rgb(16_185_129/0.16),transparent_70%)]" />
+          <div className="absolute inset-0 bg-grid-pattern-sm opacity-50 dark:opacity-25" />
         </div>
 
-        <div className="relative mx-auto w-full max-w-[1640px] px-4 pb-6 pt-5 sm:px-6 lg:px-8">
+        <div className="relative mx-auto w-full max-w-[1440px] px-4 pb-6 pt-5 sm:px-6 lg:px-8">
           {/* Inline Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400"
+            className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
           >
             <button
               type="button"
@@ -227,36 +216,24 @@ export function ToolRunner({ toolId }: { toolId: string }) {
                 <ChevronRight className="h-3.5 w-3.5 opacity-60" />
               </>
             )}
-            <span className="truncate font-semibold text-slate-900 dark:text-slate-200">
+            <span className="truncate font-semibold text-slate-900 dark:text-emerald-300">
               {tool.name}
             </span>
           </nav>
 
-          {/* Back link */}
-          {category && (
-            <button
-              type="button"
-              onClick={() => openCategory(category.id)}
-              className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to {category.name}
-            </button>
-          )}
-
-          {/* Header row: icon + title + badge + actions */}
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          {/* Header row: icon + title + actions */}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.25 }}
                 className={cn(
-                  "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-[0_10px_28px_-8px_rgba(16,185,129,0.45)] ring-4 ring-white/80 sm:h-16 sm:w-16 dark:ring-white/[0.06]",
+                  "flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-[0_10px_28px_-8px_rgba(16,185,129,0.5)] ring-4 ring-white/80 sm:h-14 sm:w-14 dark:ring-white/[0.06]",
                   category?.color ?? "from-emerald-500 to-teal-600"
                 )}
               >
-                <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
+                <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
               </motion.div>
 
               <div className="min-w-0">
@@ -264,24 +241,34 @@ export function ToolRunner({ toolId }: { toolId: string }) {
                   <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                     {tool.name}
                   </h1>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-slate-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                     <Zap className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                    Free &amp; Secure · Client-Side
+                    Client-Side
                   </span>
                 </div>
-                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300/85">
-                  {tool.description}. No file upload required — fast local processing right in your browser.
+                <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-300/80">
+                  {tool.description}. No file upload required — fast local processing in your browser.
                 </p>
               </div>
             </div>
 
             {/* Right Action Buttons */}
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {category && (
+                <button
+                  type="button"
+                  onClick={() => openCategory(category.id)}
+                  className="hidden h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:text-emerald-700 xl:inline-flex dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/[0.2] dark:hover:text-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  {category.name}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => toggleFavorite(tool.id)}
                 className={cn(
-                  "inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all",
+                  "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-medium transition-all",
                   isFav
                     ? "border-rose-300 bg-rose-50 text-rose-700 shadow-xs hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-950/45 dark:text-rose-300"
                     : "border-slate-200 bg-white text-slate-700 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/[0.2] dark:hover:bg-white/[0.08]"
@@ -289,11 +276,11 @@ export function ToolRunner({ toolId }: { toolId: string }) {
               >
                 <Heart
                   className={cn(
-                    "h-4 w-4 transition-transform",
+                    "h-3.5 w-3.5 transition-transform",
                     isFav ? "fill-rose-500 text-rose-500" : "text-slate-500 dark:text-slate-400"
                   )}
                 />
-                <span>{isFav ? "Saved to Favorites" : "Save to Favorites"}</span>
+                <span>{isFav ? "Saved" : "Save to Favorites"}</span>
               </button>
 
               <SocialShare toolName={tool.name} toolDescription={tool.description} />
@@ -303,119 +290,126 @@ export function ToolRunner({ toolId }: { toolId: string }) {
       </section>
 
       {/* Main Content Area */}
-      <div className="mx-auto w-full max-w-[1640px] px-4 py-7 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Main Tool Workspace */}
-          <div className="lg:col-span-8">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+        {tool.toolType === "basic-calculator" ? (
+          /* Glassmorphic Bento Workspace: untouched compact calculator left + multi-panel Bento right */
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Left: Floating Compact Calculator Chassis (no giant empty outer box) */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              id="tool-runner-content"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0e1b22] dark:shadow-[0_6px_28px_-12px_rgba(0,0,0,0.45)]"
+              className="lg:col-span-5 xl:col-span-4"
             >
-              <div id="tool-runner-content">
-                {/* A lookup of components built once at module load, not a new one per render. */}
-                {/* eslint-disable-next-line react-hooks/static-components */}
-                {ToolComponent && <ToolComponent />}
-              </div>
-
-              {/* Export and Action toolbar */}
-              <ToolExportBar toolName={tool.name} />
+              {/* eslint-disable-next-line react-hooks/static-components */}
+              {ToolComponent && <ToolComponent />}
             </motion.div>
 
-            {/* How to use & quick reference */}
-            <ToolGuideCard tool={tool} />
+            {/* Right: Balanced Multi-Panel Bento Stack */}
+            <div className="flex flex-col gap-5 lg:col-span-7 lg:pt-6 xl:col-span-8">
+              <ToolGuideCard tool={tool} />
 
-            {/* Reviews & Ratings */}
-            <Reviews toolId={tool.id} toolName={tool.name} />
-
-            {/* Recently Viewed carousel */}
-            <RecentlyViewed currentToolId={tool.id} />
-          </div>
-
-          {/* Right Sidebar */}
-          <aside className="space-y-6 lg:col-span-4">
-            {/* Related tools in category */}
-            {related.length > 0 && (
-              <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    <ArrowRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Related {category?.name ?? "Tools"}
-                  </h2>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {categoryToolCount} tools available
-                  </span>
-                </div>
-                <div className="space-y-2.5">
-                  {related.map((t) => (
-                    <MiniToolCard
-                      key={t.id}
-                      toolId={t.id}
-                      name={t.name}
-                      desc={t.description}
-                      iconName={t.iconName}
-                      accent={category?.accent ?? "emerald"}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Popular tools (deduplicated against related) */}
-            {popular.length > 0 && (
-              <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                    Popular Elsewhere
-                  </h2>
-                </div>
-                <div className="space-y-2.5">
-                  {popular.map((t) => {
-                    const cat = getCategoryById(t.categoryId);
-                    return (
+              {related.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <h2 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+                      Related {category?.name ?? "Tools"}
+                    </h2>
+                    {category && (
+                      <button
+                        type="button"
+                        onClick={() => openCategory(category.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                      >
+                        View all ({categoryToolCount})
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {related.map((t) => (
                       <MiniToolCard
                         key={t.id}
                         toolId={t.id}
                         name={t.name}
                         desc={t.description}
                         iconName={t.iconName}
-                        accent={cat?.accent ?? "emerald"}
+                        accent={category?.accent ?? "emerald"}
                       />
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-          </aside>
-        </div>
-
-        {/* Bottom Related Grid */}
-        {related.length > 0 && (
-          <div className="mt-12 border-t border-slate-200/80 pt-10 dark:border-white/[0.07]">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                More in {category?.name}
-              </h2>
-              {category && (
-                <button
-                  type="button"
-                  onClick={() => openCategory(category.id)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
-                >
-                  View all {categoryToolCount}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {related.slice(0, 4).map((t, idx) => (
-                <ToolCard key={t.id} tool={t} index={idx} />
-              ))}
-            </div>
           </div>
+        ) : (
+          <>
+            {/* Full-Width Interactive Tool Stage */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#071113] dark:shadow-[0_12px_36px_-16px_rgba(0,0,0,0.65)]"
+            >
+              <div id="tool-runner-content">
+                {/* A lookup of components built once at module load, not a new one per render. */}
+                {/* eslint-disable-next-line react-hooks/static-components */}
+                {ToolComponent && <ToolComponent />}
+              </div>
+            </motion.div>
+
+            {/* Full-Width Actions / Export Bar */}
+            <ToolExportBar toolName={tool.name} />
+
+            {/* 3-Column Bento Info Row: How to Use | Quick Tips | Related Tools */}
+            <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <ToolGuideCard tool={tool} />
+              </div>
+
+              <aside className="lg:col-span-4">
+                {related.length > 0 && (
+                  <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <h2 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+                        Related {category?.name ?? "Tools"}
+                      </h2>
+                      {category && (
+                        <button
+                          type="button"
+                          onClick={() => openCategory(category.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                        >
+                          View all ({categoryToolCount})
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-2.5">
+                      {related.map((t) => (
+                        <MiniToolCard
+                          key={t.id}
+                          toolId={t.id}
+                          name={t.name}
+                          desc={t.description}
+                          iconName={t.iconName}
+                          accent={category?.accent ?? "emerald"}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </aside>
+            </div>
+          </>
         )}
+
+        {/* Full-Width Recently Viewed Strip */}
+        <RecentlyViewed currentToolId={tool.id} />
+
+        {/* Reviews & Ratings */}
+        <Reviews toolId={tool.id} toolName={tool.name} />
       </div>
     </div>
   );
@@ -442,23 +436,23 @@ function MiniToolCard({
     <button
       type="button"
       onClick={() => openTool(toolId)}
-      className="group flex w-full items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-emerald-400 hover:shadow-[0_8px_22px_-12px_rgba(16,185,129,0.28)] dark:border-white/[0.08] dark:bg-[#0e1b22] dark:hover:border-emerald-500/45 dark:hover:bg-[#11212a]"
+      className="group flex w-full items-center gap-3 rounded-xl border border-slate-200/85 bg-slate-50/70 p-2.5 text-left transition-all hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-emerald-400/45 dark:hover:bg-white/[0.06]"
     >
       <div
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105",
           tileStyle
         )}
       >
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-400">
+        <p className="truncate text-xs font-semibold text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
           {name}
         </p>
-        <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{desc}</p>
+        <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{desc}</p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
     </button>
   );
 }

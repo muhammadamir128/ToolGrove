@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, CornerDownLeft, Clock, Heart, Home,
@@ -35,6 +35,7 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const {
     openTool, openCategory, goHome, openFavorites, openRecent, openStats, openBlog, openCompare, openContact, openAdmin, favorites, recentTools, user,
   } = useStore();
@@ -286,6 +287,25 @@ export function CommandPalette() {
     }
   };
 
+  // Auto-scroll highlighted item into view on arrow-key navigation
+  useEffect(() => {
+    if (!open) return;
+    const el = itemRefs.current[activeIndex];
+    if (el) {
+      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [activeIndex, open]);
+
+  // Prevent background page scrolling while command palette is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   // Group items by type for display
   const grouped = useMemo(() => {
     const groups: { label: string; items: CommandItem[] }[] = [];
@@ -323,29 +343,43 @@ export function CommandPalette() {
     <AnimatePresence>
       {open && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick command palette"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-[10vh] sm:pt-[15vh]"
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-[8vh] sm:pt-[12vh]"
           onClick={close}
         >
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md dark:bg-black/70" />
 
-          {/* Panel */}
+          {/* Studio Dark-Emerald Glass Command Panel */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
+            initial={{ opacity: 0, scale: 0.96, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ type: "spring", stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0c1620]/95 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.75)]"
+            style={{ maxWidth: 640 }}
+            className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-emerald-500/30 dark:bg-[#071113] dark:shadow-[0_0_52px_-16px_rgba(16,185,129,0.4),0_28px_72px_-16px_rgba(0,0,0,0.88)]"
           >
+            {/* Top specular emerald rim glow */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/70 to-transparent"
+            />
+
             {/* Search input */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-white/[0.08]">
-              <Search className="h-5 w-5 flex-shrink-0 text-slate-400" />
+            <div className="relative flex items-center gap-3 border-b border-slate-200/80 bg-slate-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#0a1616]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Search className="h-4 w-4" />
+              </span>
               <input
+                id="command-palette-search"
+                name="q"
                 autoFocus
                 value={query}
                 onChange={(e) => {
@@ -353,28 +387,46 @@ export function CommandPalette() {
                   setActiveIndex(0);
                 }}
                 onKeyDown={onKeyDown}
-                placeholder="Search tools, categories, or actions..."
-                className="flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                placeholder="Search 176 tools, categories, or actions..."
+                className="min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-400"
               />
-              <kbd className="hidden items-center gap-0.5 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 sm:flex">
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(0);
+                  }}
+                  aria-label="Clear search"
+                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <kbd className="hidden items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300 sm:flex">
                 ESC
               </kbd>
               <button
+                type="button"
                 onClick={close}
-                className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/80 hover:text-slate-700 dark:hover:bg-white/[0.08] dark:hover:text-white"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Category filter pills */}
-            <div className="relative border-b border-slate-100 dark:border-white/[0.08]">
+            {/* Category filter pills with smooth edge fade */}
+            <div className="relative border-b border-slate-200/80 bg-white dark:border-white/[0.07] dark:bg-[#061316]">
               <div
                 onWheel={(e) => {
                   if (e.deltaY !== 0) {
                     e.currentTarget.scrollLeft += e.deltaY;
                   }
+                }}
+                style={{
+                  maskImage: "linear-gradient(to right, black 0%, black 90%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to right, black 0%, black 90%, transparent 100%)",
                 }}
                 className="no-scrollbar flex items-center gap-1.5 overflow-x-auto scroll-smooth px-4 py-2.5 pr-10"
               >
@@ -385,10 +437,10 @@ export function CommandPalette() {
                     setActiveIndex(0);
                   }}
                   className={cn(
-                    "shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all",
+                    "shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all",
                     !activeCategory
-                      ? "border-emerald-500 bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                      : "border-slate-200/80 bg-slate-100/80 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+                      ? "border-emerald-500 bg-emerald-600 text-white shadow-xs dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      : "border-slate-200 bg-slate-100 text-slate-600 hover:border-emerald-400 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/[0.16] dark:hover:text-white"
                   )}
                 >
                   All
@@ -402,106 +454,143 @@ export function CommandPalette() {
                       setActiveIndex(0);
                     }}
                     className={cn(
-                      "shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all",
+                      "shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all",
                       activeCategory === cat.id
-                        ? "border-transparent bg-gradient-to-r text-white shadow-xs " + cat.color
-                        : "border-slate-200/80 bg-slate-100/80 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+                        ? "border-emerald-500 bg-emerald-600 text-white shadow-xs dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "border-slate-200 bg-slate-100 text-slate-600 hover:border-emerald-400 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/[0.16] dark:hover:text-white"
                     )}
                   >
                     {cat.name}
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Scrollable Results with Sleek Arrowless Emerald Scrollbar & Soft Edge Fades */}
+            <div className="relative bg-white dark:bg-[#071113]">
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent dark:from-[#0c1620]"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3 bg-gradient-to-b from-white to-transparent dark:from-[#071113]"
+              />
+              <div
+                style={{ maxHeight: "min(380px, 48vh)" }}
+                className="scrollbar-thin overflow-y-auto overscroll-contain p-2.5 pr-2"
+              >
+                {flatWithGroupFlags.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 dark:border-white/[0.08] dark:bg-white/[0.04]">
+                      <Search className="h-5 w-5 text-slate-400" />
+                    </div>
+                    <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No results found
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                      Try a different keyword or select another category pill.
+                    </p>
+                  </div>
+                ) : (
+                  flatWithGroupFlags.map(({ item, isFirstInGroup, groupLabel }, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <div key={item.id}>
+                        {isFirstInGroup && groupLabel && (
+                          <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-3 first:pt-1">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-emerald-700 dark:text-emerald-400">
+                              {groupLabel}
+                            </span>
+                            <span className="h-px flex-1 bg-slate-100 dark:bg-white/[0.06]" />
+                          </div>
+                        )}
+                        <button
+                          ref={(el) => {
+                            itemRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          onClick={() => runItem(item)}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          className={cn(
+                            "group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-all duration-150",
+                            isActive
+                              ? "bg-emerald-50 ring-1 ring-inset ring-emerald-500/25 dark:bg-emerald-950/50 dark:ring-emerald-500/30"
+                              : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                          )}
+                        >
+                          {/* Active glowing left indicator bar */}
+                          {isActive && (
+                            <span
+                              aria-hidden
+                              className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] dark:bg-emerald-400"
+                            />
+                          )}
+                          <div
+                            className={cn(
+                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-xs transition-transform duration-150",
+                              isActive && "scale-105",
+                              item.color
+                                ? `bg-gradient-to-br ${item.color}`
+                                : "bg-gradient-to-br from-emerald-500 to-teal-600"
+                            )}
+                          >
+                            <item.icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={cn(
+                                  "truncate text-sm font-semibold",
+                                  isActive
+                                    ? "text-emerald-900 dark:text-white"
+                                    : "text-slate-900 dark:text-slate-100"
+                                )}
+                              >
+                                {item.label}
+                              </span>
+                              {item.type === "recent" && (
+                                <Clock className="h-3 w-3 shrink-0 text-emerald-500" />
+                              )}
+                              {item.type === "favorite" && (
+                                <Heart className="h-3 w-3 shrink-0 fill-rose-500 text-rose-500" />
+                              )}
+                            </div>
+                            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                              {item.description}
+                            </p>
+                          </div>
+                          {isActive && (
+                            <span className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                              <CornerDownLeft className="h-3 w-3" />
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t from-white to-transparent dark:from-[#071113]"
               />
             </div>
 
-            {/* Results */}
-            <div className="max-h-[58vh] overflow-y-auto scrollbar-thin p-2 pr-1.5">
-              {flatWithGroupFlags.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
-                    <Search className="h-6 w-6 text-slate-400" />
-                  </div>
-                  <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
-                    No results found
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Try a different search term
-                  </p>
-                </div>
-              ) : (
-                flatWithGroupFlags.map(({ item, isFirstInGroup, groupLabel }, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <div key={item.id}>
-                      {isFirstInGroup && groupLabel && (
-                        <div className="px-2 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                          {groupLabel}
-                        </div>
-                      )}
-                      <button
-                        onClick={() => runItem(item)}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        className={cn(
-                          "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors",
-                          isActive
-                            ? "bg-emerald-50 dark:bg-emerald-950/40"
-                            : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-white",
-                            item.color
-                              ? `bg-gradient-to-br ${item.color}`
-                              : "bg-gradient-to-br from-slate-400 to-slate-500"
-                          )}
-                        >
-                          <item.icon className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-sm font-medium text-slate-900 dark:text-white">
-                              {item.label}
-                            </span>
-                            {item.type === "recent" && (
-                              <Clock className="h-3 w-3 flex-shrink-0 text-emerald-500" />
-                            )}
-                            {item.type === "favorite" && (
-                              <Heart className="h-3 w-3 flex-shrink-0 fill-rose-500 text-rose-500" />
-                            )}
-                          </div>
-                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                            {item.description}
-                          </p>
-                        </div>
-                        {isActive && (
-                          <CornerDownLeft className="h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                        )}
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 dark:border-white/[0.08]">
-              <div className="flex items-center gap-3 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50 px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#061316]">
+              <div className="flex items-center gap-3 font-mono text-[10.5px] text-slate-500 dark:text-slate-400">
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium dark:border-slate-700 dark:bg-slate-800">↑</kbd>
-                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium dark:border-slate-700 dark:bg-slate-800">↓</kbd>
-                  navigate
+                  <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[9.5px] font-semibold dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300">↑</kbd>
+                  <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[9.5px] font-semibold dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300">↓</kbd>
+                  <span>navigate</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium dark:border-slate-700 dark:bg-slate-800">↵</kbd>
-                  select
+                  <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[9.5px] font-semibold dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300">↵</kbd>
+                  <span>open</span>
+                </span>
+                <span className="hidden items-center gap-1 sm:flex">
+                  <kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[9.5px] font-semibold dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300">esc</kbd>
+                  <span>close</span>
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <TrendingUp className="h-3 w-3" />
                 {filtered.length} results
               </span>
