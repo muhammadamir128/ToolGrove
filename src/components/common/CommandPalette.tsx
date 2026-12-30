@@ -467,6 +467,23 @@ export function CommandPalette() {
             </div>
 
             {/* Scrollable Results with Sleek Arrowless Emerald Scrollbar & Soft Edge Fades */}
+            <style>{`
+              .tg-cmd-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+              .tg-cmd-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+              .tg-cmd-scroll::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.06); border-radius: 9999px; margin: 8px 0; }
+              .tg-cmd-scroll::-webkit-scrollbar-thumb {
+                background: linear-gradient(180deg, rgba(52, 211, 153, 0.55), rgba(20, 184, 166, 0.65));
+                border-radius: 9999px;
+                border: 1px solid transparent;
+                background-clip: padding-box;
+              }
+              .tg-cmd-scroll::-webkit-scrollbar-thumb:hover {
+                background: linear-gradient(180deg, rgba(110, 231, 183, 0.9), rgba(45, 212, 191, 0.95));
+              }
+              @supports not selector(::-webkit-scrollbar) {
+                .tg-cmd-scroll { scrollbar-width: thin; scrollbar-color: rgba(52, 211, 153, 0.55) rgba(16, 185, 129, 0.06); }
+              }
+            `}</style>
             <div className="relative bg-white dark:bg-[#071113]">
               <div
                 aria-hidden
@@ -474,7 +491,7 @@ export function CommandPalette() {
               />
               <div
                 style={{ maxHeight: "min(380px, 48vh)" }}
-                className="scrollbar-thin overflow-y-auto overscroll-contain p-2.5 pr-2"
+                className="tg-cmd-scroll overflow-y-auto overscroll-contain p-2.5 pr-2"
               >
                 {flatWithGroupFlags.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
