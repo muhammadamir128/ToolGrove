@@ -269,59 +269,72 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
           openTool(tool.id);
         }
       }}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-emerald-400 hover:shadow-[0_14px_34px_-14px_rgba(16,185,129,0.28)] dark:border-white/[0.08] dark:bg-[#0e1b22] dark:shadow-[0_2px_10px_rgba(0,0,0,0.25)] dark:hover:border-emerald-500/45 dark:hover:bg-[#11212a] dark:hover:shadow-[0_14px_36px_-14px_rgba(16,185,129,0.25)]"
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-emerald-50/55 via-white to-white p-5 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 hover:border-emerald-400/80 hover:shadow-[0_16px_38px_-14px_rgba(16,185,129,0.25)] dark:border-white/[0.09] dark:from-[#0b2a23] dark:via-[#09191d] dark:to-[#070f13] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.65)] dark:hover:border-emerald-400/45 dark:hover:shadow-[0_18px_40px_-14px_rgba(16,185,129,0.28)]"
     >
-      {/* Subtle top-edge highlight on hover */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/0 to-transparent transition-all duration-300 group-hover:via-emerald-400/60" />
+      {/* Velvet ambient radial mesh glow behind the icon */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-8 -top-8 h-36 w-36 rounded-full bg-emerald-400/20 blur-3xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-emerald-500/25 dark:opacity-75"
+      />
+      {/* Crisp top specular highlight */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-emerald-400/50 via-emerald-200/30 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100 dark:from-emerald-300/45 dark:via-emerald-500/20"
+      />
 
-      {/* Top row: Icon + Title/Popular + Favorite */}
-      <div className="flex items-start gap-3.5">
+      {/* Top row: Glowing icon tile + minimal favorite heart */}
+      <div className="relative flex items-center justify-between gap-3">
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
-            tileStyle
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-[0_8px_22px_-6px_rgba(16,185,129,0.55)] ring-1 ring-white/25 transition-transform duration-200 group-hover:scale-105",
+            category?.color ?? "from-emerald-500 to-teal-500"
           )}
         >
           <Icon className="h-5 w-5" />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-[15px] font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-400">
-              {tool.name}
-            </h3>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleFavorite(tool.id);
-              }}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/70 text-slate-400 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:scale-90 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-rose-500/35 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-              aria-label="Add to favorites"
-              title="Favorite"
-            >
-              <Heart className={cn("h-3.5 w-3.5", isFav && "fill-rose-500 text-rose-500")} />
-            </button>
-          </div>
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
-            {tool.description}
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleFavorite(tool.id);
+          }}
+          className={cn(
+            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all active:scale-90",
+            isFav
+              ? "text-emerald-600 dark:text-emerald-400"
+              : "text-slate-400 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-500 dark:hover:bg-white/[0.06] dark:hover:text-emerald-400"
+          )}
+          aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
+          title={isFav ? "Saved" : "Favorite"}
+        >
+          <Heart className={cn("h-4 w-4 transition-transform", isFav && "fill-current scale-110")} />
+        </button>
       </div>
 
-      {/* Tags + Footer anchored to bottom so rows align evenly across cards */}
-      <div className="mt-auto pt-4">
-        <div className="flex flex-wrap items-center gap-1.5 pb-3.5">
-          <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-slate-300">
+      {/* Full-width Title + Description */}
+      <div className="relative mt-4">
+        <h3 className="text-[17px] font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
+          {tool.name}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          {tool.description}
+        </p>
+      </div>
+
+      {/* Muted Pill Tags + Bottom Action Bar */}
+      <div className="relative mt-auto pt-4">
+        <div className="flex flex-wrap items-center gap-1.5 pb-4">
+          <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100/85 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-slate-300">
             {category?.name || "Tool"}
           </span>
           {tool.popular && (
-            <span className="inline-flex items-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-slate-200">
               Popular
             </span>
           )}
           {liveRating && liveRating.count > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
               ★ {liveRating.rating.toFixed(1)}
               <span className="opacity-75">({liveRating.count})</span>
             </span>
@@ -329,36 +342,36 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 pt-3.5 dark:border-white/[0.07]">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleCompare(tool.id);
-          }}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition-colors",
-            isComparing
-              ? "bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
-              : "text-slate-500 hover:bg-slate-100 hover:text-violet-600 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-violet-400"
-          )}
-          aria-label="Add to compare"
-          title="Add to compare"
-        >
-          <GitCompare className="h-3.5 w-3.5" />
-          <span>{isComparing ? "Added" : "Compare"}</span>
-        </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleCompare(tool.id);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-xs font-medium transition-colors",
+              isComparing
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            )}
+            aria-label="Add to compare"
+            title="Add to compare"
+          >
+            <GitCompare className="h-3.5 w-3.5" />
+            <span>{isComparing ? "Added" : "Compare"}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            openTool(tool.id);
-          }}
-          className="group/btn inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-[0_2px_10px_-3px_rgba(5,150,105,0.45)] transition-all hover:bg-emerald-700 hover:shadow-[0_4px_14px_-3px_rgba(5,150,105,0.55)] active:scale-95 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-        >
-          <span>Launch</span>
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-        </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openTool(tool.id);
+            }}
+            className="group/btn inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 text-xs font-semibold text-white shadow-[0_6px_18px_-6px_rgba(16,185,129,0.65)] transition-all hover:from-emerald-400 hover:to-teal-400 hover:shadow-[0_8px_22px_-6px_rgba(16,185,129,0.8)] active:scale-95"
+          >
+            <span>Launch</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          </button>
         </div>
       </div>
     </motion.div>

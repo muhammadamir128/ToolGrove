@@ -34,6 +34,11 @@ import {
   UserPlus,
   Flame,
   Database,
+  Lightbulb,
+  Info,
+  Mail,
+  GitCompare,
+  Cookie,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -117,11 +122,20 @@ export function Header() {
 
   const {
     goHome,
+    openTools,
     openCategory,
     openTool,
     openFavorites,
     openRecent,
     openBlog,
+    openRequestTool,
+    openAbout,
+    openContact,
+    openCompare,
+    openStats,
+    openPrivacy,
+    openTerms,
+    openCookies,
     openAdmin,
     favorites,
     recentTools,
@@ -144,14 +158,28 @@ export function Header() {
   };
 
   const isHomeActive = view === "home";
+  const isToolsActive = view === "tools";
   const isCategoriesActive = view === "category" && categoryId !== "developer-tools";
   const isBlogActive = view === "blog";
   const isDevActive = view === "category" && categoryId === "developer-tools";
+  const isMoreActive =
+    isBlogActive ||
+    isDevActive ||
+    [
+      "request-tool",
+      "about",
+      "contact",
+      "compare",
+      "stats",
+      "privacy",
+      "terms",
+      "cookies",
+    ].includes(view);
   const isAdminActive = view === "admin";
 
   const navButtonClass = (active: boolean) =>
     cn(
-      "inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm",
+      "inline-flex items-center gap-1 rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-2.5 2xl:gap-1.5 2xl:px-3 2xl:text-sm",
       active
         ? "text-emerald-600 dark:text-emerald-400"
         : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
@@ -159,26 +187,30 @@ export function Header() {
 
   return (
     <>
-      {/* Top Announcement Bar */}
+      {/* Top Announcement Bar (smooth moving ticker, pauses on hover) */}
       <div
         role="region"
         aria-label="Announcement"
-        className="w-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white"
+        className="marquee-group w-full overflow-hidden bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white"
       >
-        <div className="mx-auto flex w-full max-w-[1640px] items-center justify-center px-4 py-1.5 text-center text-xs font-medium tracking-[0.01em] sm:px-6">
-          <div className="flex items-center justify-center gap-2 truncate">
-            <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-300 text-amber-300" aria-hidden />
-            <span className="truncate md:hidden">
-              {totalToolCount} Free Tools · 100% Free &amp; Fast · Instant Access
-            </span>
-            <span className="hidden truncate md:inline">
-              <strong className="font-semibold">{totalToolCount} Free Tools:</strong> PDF, Calculators, Finance, Text, SEO, Developers &amp; more
-              <span className="mx-2 opacity-60">·</span>
-              100% Free &amp; Fast
-              <span className="mx-2 opacity-60">·</span>
-              Instant Access
-            </span>
-          </div>
+        <div className="flex w-max animate-marquee items-center py-1.5 text-xs font-medium tracking-[0.01em]">
+          {[0, 1].map((dup) => (
+            <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center gap-8 pr-8">
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-300 text-amber-300" aria-hidden />
+                <strong className="font-semibold">{totalToolCount} Free Online Tools</strong>
+              </span>
+              <span className="opacity-50">•</span>
+              <span className="whitespace-nowrap">PDF, Calculators, Finance, Text, SEO &amp; Developer Utilities</span>
+              <span className="opacity-50">•</span>
+              <span className="whitespace-nowrap">100% Free &amp; Client-Side</span>
+              <span className="opacity-50">•</span>
+              <span className="whitespace-nowrap">No Sign-Up Required</span>
+              <span className="opacity-50">•</span>
+              <span className="whitespace-nowrap">Instant Browser Processing</span>
+              <span className="opacity-50">•</span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -193,7 +225,7 @@ export function Header() {
           )}
         >
           {/* Left: Brand + Primary Nav */}
-          <div className="flex h-full min-w-0 items-center gap-4 xl:gap-8">
+          <div className="flex h-full min-w-0 items-center gap-3 xl:gap-5 2xl:gap-8">
             <button
               type="button"
               onClick={goHome}
@@ -211,6 +243,14 @@ export function Header() {
                 <button type="button" onClick={goHome} className={navButtonClass(isHomeActive)}>
                   <HomeIcon className="h-4 w-4" aria-hidden />
                   <span>Home</span>
+                </button>
+              </div>
+
+              {/* All Tools */}
+              <div className="relative flex h-full items-center">
+                {isToolsActive && <ActiveTopBar />}
+                <button type="button" onClick={openTools} className={navButtonClass(isToolsActive)}>
+                  <span>All Tools</span>
                 </button>
               </div>
 
@@ -247,13 +287,10 @@ export function Header() {
                       <DropdownMenuItem asChild>
                         <button
                           type="button"
-                          onClick={() => {
-                            goHome();
-                            scrollToSection("categories-section");
-                          }}
-                          className="group/btn flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+                          onClick={openTools}
+                          className="group/btn flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                         >
-                          Explore all
+                          All {totalToolCount} tools
                           <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
                         </button>
                       </DropdownMenuItem>
@@ -384,24 +421,89 @@ export function Header() {
                 </DropdownMenu>
               </div>
 
-              {/* Blog */}
+              {/* More Pages Dropdown */}
               <div className="relative flex h-full items-center">
-                {isBlogActive && <ActiveTopBar />}
-                <button type="button" onClick={() => openBlog()} className={navButtonClass(isBlogActive)}>
-                  <span>Blog</span>
-                </button>
-              </div>
-
-              {/* API / Dev */}
-              <div className="relative flex h-full items-center">
-                {isDevActive && <ActiveTopBar />}
-                <button
-                  type="button"
-                  onClick={() => openCategory("developer-tools")}
-                  className={navButtonClass(isDevActive)}
-                >
-                  <span>API / Dev</span>
-                </button>
+                {isMoreActive && <ActiveTopBar />}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        navButtonClass(isMoreActive),
+                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
+                      )}
+                    >
+                      <span>More</span>
+                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-72 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                    align="start"
+                    sideOffset={14}
+                  >
+                    <div className="px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Pages
+                    </div>
+                    {[
+                      { label: "Blog", desc: "Guides, tutorials & tips", icon: Newspaper, action: () => openBlog(), active: isBlogActive },
+                      { label: "API / Dev", desc: "Developer & code utilities", icon: Code2, action: () => openCategory("developer-tools"), active: isDevActive },
+                      { label: "Request a Tool", desc: "Suggest a new utility", icon: Lightbulb, action: openRequestTool, active: view === "request-tool" },
+                      { label: "Compare Tools", desc: "Side-by-side comparison", icon: GitCompare, action: openCompare, active: view === "compare" },
+                      { label: "Statistics", desc: "Catalogue overview", icon: BarChart3, action: openStats, active: view === "stats" },
+                      { label: "About Us", desc: "Our mission & privacy focus", icon: Info, action: openAbout, active: view === "about" },
+                      { label: "Contact Us", desc: "Questions or bug reports", icon: Mail, action: openContact, active: view === "contact" },
+                    ].map((item) => (
+                      <DropdownMenuItem
+                        key={item.label}
+                        onClick={item.action}
+                        className={cn(
+                          "group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-colors",
+                          item.active
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : "hover:bg-emerald-50/80 focus:bg-emerald-50/80 dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
+                        )}
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/12 dark:text-emerald-400">
+                          <item.icon className="h-4 w-4" />
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-xs font-semibold text-slate-900 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
+                            {item.label}
+                          </span>
+                          <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                            {item.desc}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator className="my-1.5 dark:bg-white/[0.08]" />
+                    <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Legal
+                    </div>
+                    <div className="grid grid-cols-1 gap-0.5">
+                      {[
+                        { label: "Privacy Policy", icon: ShieldCheck, action: openPrivacy, active: view === "privacy" },
+                        { label: "Terms of Service", icon: FileText, action: openTerms, active: view === "terms" },
+                        { label: "Cookie Policy", icon: Cookie, action: openCookies, active: view === "cookies" },
+                      ].map((item) => (
+                        <DropdownMenuItem
+                          key={item.label}
+                          onClick={item.action}
+                          className={cn(
+                            "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium",
+                            item.active
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                              : "text-slate-600 hover:bg-emerald-50/80 dark:text-slate-300 dark:hover:bg-white/[0.06]"
+                          )}
+                        >
+                          <item.icon className="h-3.5 w-3.5 text-slate-400" />
+                          <span>{item.label}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
               {/* Admin Panel (ADMIN only) */}
@@ -432,7 +534,7 @@ export function Header() {
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-52 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
+              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-44 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
               aria-label="Search tools (Ctrl+K)"
               title="Search tools (Ctrl+K)"
             >
@@ -706,6 +808,22 @@ export function Header() {
                   <button
                     type="button"
                     onClick={() => {
+                      openTools();
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      isToolsActive
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                    )}
+                  >
+                    <Wrench className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> All Tools ({totalToolCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
                       goHome();
                       scrollToSection("popular-section");
                       setMobileOpen(false);
@@ -782,6 +900,63 @@ export function Header() {
                       </span>
                     )}
                   </button>
+
+                  <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-white/[0.08]">
+                    <div className="px-3.5 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Pages &amp; Info
+                    </div>
+                    <div className="grid grid-cols-1 gap-1">
+                      {[
+                        { label: "Request a Tool", icon: Lightbulb, action: openRequestTool, active: view === "request-tool" },
+                        { label: "Compare Tools", icon: GitCompare, action: openCompare, active: view === "compare" },
+                        { label: "Statistics", icon: BarChart3, action: openStats, active: view === "stats" },
+                        { label: "About Us", icon: Info, action: openAbout, active: view === "about" },
+                        { label: "Contact Us", icon: Mail, action: openContact, active: view === "contact" },
+                      ].map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            item.action();
+                            setMobileOpen(false);
+                          }}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
+                            item.active
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                              : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06]"
+                          )}
+                        >
+                          <item.icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          <span>{item.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5 px-3.5">
+                      {[
+                        { label: "Privacy", action: openPrivacy, active: view === "privacy" },
+                        { label: "Terms", action: openTerms, active: view === "terms" },
+                        { label: "Cookies", action: openCookies, active: view === "cookies" },
+                      ].map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            item.action();
+                            setMobileOpen(false);
+                          }}
+                          className={cn(
+                            "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            item.active
+                              ? "border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                              : "border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-700 dark:border-white/[0.1] dark:text-slate-400"
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-white/[0.08]">
                     <div className="px-3.5 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">

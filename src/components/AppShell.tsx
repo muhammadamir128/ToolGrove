@@ -27,6 +27,7 @@ import { CTASection } from "@/components/home/CTASection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { RecommendationsSection } from "@/components/home/RecommendationsSection";
 import { ToolOfTheDay } from "@/components/home/ToolOfTheDay";
+import { ToolsMarquee } from "@/components/home/ToolsMarquee";
 import { BackToTop } from "@/components/common/BackToTop";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { CompareBar } from "@/components/common/CompareBar";
@@ -83,6 +84,7 @@ function renderView({ view, categoryId, toolId, blogSlug }: Route): ReactNode {
       return (
         <>
           <Hero />
+          <ToolsMarquee />
           <ToolOfTheDay />
           <CategoriesGrid />
           <PopularTools />

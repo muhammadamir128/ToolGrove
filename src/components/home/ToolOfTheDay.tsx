@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -55,6 +55,14 @@ function getDayOfYear(): number {
 
 export function ToolOfTheDay() {
   const { openTool } = useStore();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const cardScale = useTransform(scrollYProgress, [0, 0.35, 1], [0.96, 1, 0.985]);
+  const cardY = useTransform(scrollYProgress, [0, 0.4, 1], [28, 0, -14]);
 
   const tool = useMemo(() => {
     return allTools[getDayOfYear() % allTools.length];
@@ -65,12 +73,9 @@ export function ToolOfTheDay() {
   const isCalorie = tool.toolType === "calorie-calculator";
 
   return (
-    <section className="relative mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6 lg:px-8 xl:px-12">
+    <section ref={sectionRef} className="relative mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6 lg:px-8 xl:px-12">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.45 }}
+        style={{ scale: cardScale, y: cardY }}
         className="relative overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-emerald-100/70 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.25)] dark:border-emerald-500/20 dark:from-[#07261f] dark:via-[#0a362c] dark:to-[#071f24] dark:shadow-[0_18px_48px_-16px_rgba(0,0,0,0.65)]"
       >
         {/* Ambient lighting */}
