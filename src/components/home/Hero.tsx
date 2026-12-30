@@ -4,16 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
-  Calculator,
-  Code2,
-  DollarSign,
-  FileText,
-  Globe,
-  Repeat,
   Search,
   ShieldCheck,
   Sparkles,
-  Type,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -21,6 +14,7 @@ import { useStore } from "@/lib/store";
 import { categories, totalToolCount } from "@/lib/tools-data";
 import { AnimatedCounter } from "@/components/common/AnimatedCounter";
 import { HeroBackground } from "@/components/home/HeroBackground";
+import { HeroWorkflowGraph } from "@/components/home/HeroWorkflowGraph";
 
 const ROTATING_PHRASES = [
   "everyday tasks.",
@@ -28,16 +22,6 @@ const ROTATING_PHRASES = [
   "quick calculations.",
   "developer chores.",
   "text & SEO work.",
-];
-
-const QUICK_LINKS = [
-  { id: "pdf-tools", label: "PDF Tools", icon: FileText },
-  { id: "calculators", label: "Calculators", icon: Calculator },
-  { id: "converters", label: "Converters", icon: Repeat },
-  { id: "text-tools", label: "Text Tools", icon: Type },
-  { id: "developer-tools", label: "Developer Tools", icon: Code2 },
-  { id: "web-seo-tools", label: "Web & SEO", icon: Globe },
-  { id: "finance-tools", label: "Finance", icon: DollarSign },
 ];
 
 const STATS = [
@@ -51,7 +35,7 @@ export function Hero() {
   const [query, setQuery] = useState("");
   const [phraseIdx, setPhraseIdx] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
-  const { openSearch, openCategory } = useStore();
+  const { openSearch } = useStore();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -128,22 +112,22 @@ export function Hero() {
 
             <br />
 
-            {/* Clean vertical masked slot with razor-thin glowing underline draw */}
-            <span className="relative inline-flex h-[1.24em] items-center justify-center overflow-hidden px-1 align-bottom">
+            {/* Clean right-to-left slow slide inside mask with matching underline draw */}
+            <span className="relative inline-flex h-[1.26em] items-center justify-center overflow-hidden px-3 align-bottom">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={ROTATING_PHRASES[phraseIdx]}
-                  initial={{ y: "100%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  exit={{ y: "-100%", opacity: 0 }}
-                  transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ x: 64, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: -64, opacity: 0 }}
+                  transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
                   className="relative inline-block pb-1.5"
                 >
                   <span className="inline-block bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 bg-clip-text text-transparent animate-gradient-text dark:from-emerald-300 dark:via-teal-300 dark:to-emerald-400">
                     {ROTATING_PHRASES[phraseIdx]}
                   </span>
 
-                  {/* Sleek single-stroke underline reveal */}
+                  {/* Sleek single-stroke underline reveal (sweeps right -> left) */}
                   <svg
                     aria-hidden
                     viewBox="0 0 360 12"
@@ -152,20 +136,20 @@ export function Hero() {
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-2.5 w-full overflow-visible"
                   >
                     <defs>
-                      <linearGradient id="hero-underline-clean" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+                      <linearGradient id="hero-underline-clean" x1="360" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stopColor="#10b981" stopOpacity="0.15" />
                         <stop offset="50%" stopColor="#34d399" stopOpacity="0.95" />
                         <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0.25" />
                       </linearGradient>
                     </defs>
                     <motion.path
-                      d="M2 8 Q180 1 358 8"
+                      d="M358 8 Q180 1 2 8"
                       stroke="url(#hero-underline-clean)"
                       strokeWidth="3.5"
                       strokeLinecap="round"
                       initial={{ pathLength: 0, opacity: 0 }}
                       animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.95, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 1.05, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </svg>
                 </motion.span>
@@ -173,15 +157,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300/85 sm:text-lg"
-          >
-            PDF conversion, calculators, finance, text processing, SEO, developer utilities and more.
-            No signup required, instant access to everything.
-          </motion.p>
+          <HeroWorkflowGraph />
 
           <motion.form
             role="search"
@@ -189,7 +165,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.45, delay: 0.24 }}
-            className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-full border border-slate-200 bg-white p-2 shadow-float transition-colors focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15 dark:border-emerald-800 dark:bg-emerald-950 dark:focus-within:border-emerald-500"
+            className="mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-full border border-slate-200 bg-white p-2 shadow-float transition-colors focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15 dark:border-emerald-800 dark:bg-emerald-950 dark:focus-within:border-emerald-500"
           >
             <Search aria-hidden className="ml-3 h-5 w-5 shrink-0 text-slate-400" />
             <input
@@ -207,27 +183,6 @@ export function Hero() {
               <ArrowRight aria-hidden className="h-4 w-4" />
             </button>
           </motion.form>
-
-          <motion.ul
-            aria-label="Popular categories"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.32 }}
-            className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2 xl:max-w-none"
-          >
-            {QUICK_LINKS.map(({ id, label, icon: Icon }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  onClick={() => openCategory(id)}
-                  className="flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-all hover:-translate-y-0.5 hover:border-emerald-500 hover:text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
-                >
-                  <Icon aria-hidden className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  {label}
-                </button>
-              </li>
-            ))}
-          </motion.ul>
         </motion.div>
 
         <motion.dl

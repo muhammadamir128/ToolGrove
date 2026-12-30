@@ -83,12 +83,12 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Database,
 };
 
-function ActiveTopBar() {
+function ActiveDot() {
   return (
     <motion.span
       layoutId="header-active-indicator"
       transition={{ type: "spring", stiffness: 460, damping: 36 }}
-      className="pointer-events-none absolute inset-x-1.5 top-0 h-[2.5px] rounded-b-full bg-emerald-500 shadow-[0_2px_10px_rgba(16,185,129,0.65)] dark:bg-emerald-400"
+      className="pointer-events-none absolute bottom-1.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)] dark:bg-emerald-400 dark:shadow-[0_0_10px_rgba(52,211,153,0.95)]"
     />
   );
 }
@@ -179,10 +179,10 @@ export function Header() {
 
   const navButtonClass = (active: boolean) =>
     cn(
-      "inline-flex items-center gap-1 rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-2.5 2xl:gap-1.5 2xl:px-3 2xl:text-sm",
+      "inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors xl:px-2.5",
       active
-        ? "text-emerald-600 dark:text-emerald-400"
-        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+        ? "text-emerald-700 dark:text-white"
+        : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
     );
 
   return (
@@ -214,67 +214,73 @@ export function Header() {
         </div>
       </div>
 
-      {/* Floating Sticky Header */}
-      <header className="sticky top-0 z-50 w-full px-3 pt-3 pb-2 sm:px-5 lg:px-8">
-        <div
-          className={cn(
-            "mx-auto flex h-16 w-full max-w-[1640px] items-center justify-between gap-3 rounded-2xl border px-3.5 backdrop-blur-xl transition-all duration-300 sm:px-5 lg:px-6",
-            scrolled
-              ? "border-slate-200 bg-white/95 shadow-[0_12px_36px_-10px_rgba(15,23,42,0.16),0_1px_2px_rgba(15,23,42,0.05)] dark:border-white/[0.12] dark:bg-[#0e191f]/95 dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.72)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
-              : "border-slate-200/95 bg-white/95 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.10),0_1px_2px_rgba(15,23,42,0.04)] dark:border-white/[0.09] dark:bg-[#122026]/88 dark:shadow-[0_10px_32px_-10px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
-          )}
-        >
-          {/* Left: Brand + Primary Nav */}
-          <div className="flex h-full min-w-0 items-center gap-3 xl:gap-5 2xl:gap-8">
-            <button
-              type="button"
-              onClick={goHome}
-              className="flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform hover:scale-[1.015] focus-visible:outline-emerald-500"
+      {/* Full-Width Minimalist Dock Header (Style 02 · Developer Studio) */}
+      <header
+        className={cn(
+          "sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-all duration-300",
+          scrolled
+            ? "border-slate-200/90 bg-white/95 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.16)] dark:border-white/[0.1] dark:bg-[#071113]/95 dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.75)]"
+            : "border-slate-200/80 bg-white/92 dark:border-white/[0.07] dark:bg-[#071113]/92"
+        )}
+      >
+        <div className="mx-auto flex h-14 w-full max-w-[1640px] items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
+          {/* Left: Brand + Dev Badge + Version */}
+          <button
+            type="button"
+            onClick={goHome}
+            className="flex shrink-0 items-center gap-2 rounded-lg py-1 pr-1 transition-transform hover:scale-[1.015] focus-visible:outline-emerald-500"
+          >
+            <LogoMark className="h-8 w-8 sm:h-9 sm:w-9" />
+            <Wordmark className="text-[17px] sm:text-[18px]" />
+            <span
+              aria-hidden
+              className="hidden items-center justify-center rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-emerald-700 sm:inline-flex dark:border-emerald-400/25 dark:bg-emerald-500/12 dark:text-emerald-400"
             >
-              <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
-              <Wordmark className="text-[18px] sm:text-[19px]" />
-            </button>
+              &lt;/&gt;
+            </span>
+            <span className="hidden items-center rounded border border-slate-200/90 bg-slate-100/90 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-slate-600 sm:inline-flex dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300">
+              v0.2
+            </span>
+          </button>
 
-            {/* Desktop Navigation */}
-            <nav aria-label="Main navigation" className="hidden h-full items-center gap-0.5 whitespace-nowrap lg:flex xl:gap-1">
-              {/* Home */}
-              <div className="relative flex h-full items-center">
-                {isHomeActive && <ActiveTopBar />}
-                <button type="button" onClick={goHome} className={navButtonClass(isHomeActive)}>
-                  <HomeIcon className="h-4 w-4" aria-hidden />
-                  <span>Home</span>
-                </button>
-              </div>
+          {/* Center: Minimalist Uppercase Navigation */}
+          <nav aria-label="Main navigation" className="hidden h-full items-center gap-1 whitespace-nowrap lg:flex xl:gap-2">
+            {/* Home */}
+            <div className="relative flex h-full items-center">
+              <button type="button" onClick={goHome} className={navButtonClass(isHomeActive)}>
+                <span>Home</span>
+              </button>
+              {isHomeActive && <ActiveDot />}
+            </div>
 
-              {/* All Tools */}
-              <div className="relative flex h-full items-center">
-                {isToolsActive && <ActiveTopBar />}
-                <button type="button" onClick={openTools} className={navButtonClass(isToolsActive)}>
-                  <span>All Tools</span>
-                </button>
-              </div>
+            {/* All Tools */}
+            <div className="relative flex h-full items-center">
+              <button type="button" onClick={openTools} className={navButtonClass(isToolsActive)}>
+                <span>All Tools</span>
+              </button>
+              {isToolsActive && <ActiveDot />}
+            </div>
 
-              {/* Categories Mega Dropdown */}
-              <div className="relative flex h-full items-center">
-                {isCategoriesActive && <ActiveTopBar />}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        navButtonClass(isCategoriesActive),
-                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
-                      )}
-                    >
-                      <span>Categories</span>
-                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    className="w-[94vw] max-w-[740px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[740px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
-                    align="start"
-                    sideOffset={14}
+            {/* Categories Mega Dropdown */}
+            <div className="relative flex h-full items-center">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      navButtonClass(isCategoriesActive),
+                      "data-[state=open]:text-slate-950 dark:data-[state=open]:text-white"
+                    )}
                   >
+                    <span>Categories</span>
+                    <ChevronDown className="h-3 w-3 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-[94vw] max-w-[740px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[740px] dark:border-white/[0.1] dark:bg-[#071113]/95"
+                  align="center"
+                  sideOffset={8}
+                >
                     <div className="mb-2 flex items-center justify-between border-b border-slate-100 px-2 pb-2.5 pt-1 dark:border-white/[0.08]">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -343,7 +349,8 @@ export function Header() {
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
+              {isCategoriesActive && <ActiveDot />}
+            </div>
 
               {/* Popular Dropdown */}
               <div className="relative flex h-full items-center">
@@ -353,17 +360,17 @@ export function Header() {
                       type="button"
                       className={cn(
                         navButtonClass(false),
-                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
+                        "data-[state=open]:text-slate-950 dark:data-[state=open]:text-white"
                       )}
                     >
                       <span>Popular</span>
-                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+                      <ChevronDown className="h-3 w-3 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    className="w-[92vw] max-w-[580px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[580px] dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
-                    align="start"
-                    sideOffset={14}
+                    className="w-[92vw] max-w-[580px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:w-[580px] dark:border-white/[0.1] dark:bg-[#071113]/95"
+                    align="center"
+                    sideOffset={8}
                   >
                     <div className="mb-2 flex items-center justify-between border-b border-slate-100 px-2 pb-2.5 pt-1 dark:border-white/[0.08]">
                       <div className="flex items-center gap-2">
@@ -423,24 +430,23 @@ export function Header() {
 
               {/* More Pages Dropdown */}
               <div className="relative flex h-full items-center">
-                {isMoreActive && <ActiveTopBar />}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
                       className={cn(
                         navButtonClass(isMoreActive),
-                        "data-[state=open]:bg-slate-100/80 data-[state=open]:text-slate-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white"
+                        "data-[state=open]:text-slate-950 dark:data-[state=open]:text-white"
                       )}
                     >
                       <span>More</span>
-                      <ChevronDown className="h-3.5 w-3.5 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+                      <ChevronDown className="h-3 w-3 opacity-65 transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    className="w-72 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
-                    align="start"
-                    sideOffset={14}
+                    className="w-72 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#071113]/95"
+                    align="center"
+                    sideOffset={8}
                   >
                     <div className="px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       Pages
@@ -504,6 +510,7 @@ export function Header() {
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                {isMoreActive && <ActiveDot />}
               </div>
 
               {/* Admin Panel (ADMIN only) */}
@@ -513,20 +520,19 @@ export function Header() {
                     type="button"
                     onClick={openAdmin}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all",
+                      "flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] transition-all",
                       isAdminActive
                         ? "border-amber-500 bg-amber-500 text-white shadow-sm"
                         : "border-amber-300/70 bg-amber-50/80 text-amber-800 hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50"
                     )}
                     aria-label="Admin Panel"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <ShieldCheck className="h-3 w-3" />
                     <span className="hidden xl:inline">Admin</span>
                   </button>
                 </div>
               )}
             </nav>
-          </div>
 
           {/* Right: Search + Utility Icons + Auth */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -534,15 +540,15 @@ export function Header() {
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden h-9 w-48 items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/90 px-3 text-xs text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-44 2xl:w-60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.07]"
+              className="hidden h-8 w-44 items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/90 px-2.5 text-[11px] text-slate-500 transition-all hover:border-emerald-500/60 hover:bg-white md:flex lg:hidden xl:flex xl:w-44 2xl:w-56 dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-emerald-500/50 dark:hover:bg-white/[0.06]"
               aria-label="Search tools (Ctrl+K)"
               title="Search tools (Ctrl+K)"
             >
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-center gap-1.5">
                 <Search className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <span className="truncate font-normal">Search tools...</span>
               </span>
-              <kbd className="shrink-0 rounded border border-slate-200/80 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-slate-400">
+              <kbd className="shrink-0 rounded border border-slate-200/80 bg-white px-1 py-0.5 font-mono text-[9px] font-medium leading-none text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-400">
                 ⌘K
               </kbd>
             </button>
@@ -552,11 +558,11 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openCommandPalette}
-              className="h-9 w-9 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden lg:inline-flex xl:hidden dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="h-8 w-8 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden lg:inline-flex xl:hidden dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
               aria-label="Search tools"
               title="Search tools (Ctrl+K)"
             >
-              <Search className="h-[18px] w-[18px]" />
+              <Search className="h-4 w-4" />
             </Button>
 
             {/* Favorites */}
@@ -564,13 +570,13 @@ export function Header() {
               variant="ghost"
               size="icon"
               onClick={openFavorites}
-              className="relative hidden h-9 w-9 rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-500 sm:inline-flex dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+              className="relative hidden h-8 w-8 rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-500 sm:inline-flex dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
               aria-label="View favorites"
               title="Favorites"
             >
-              <Heart className="h-[18px] w-[18px]" />
+              <Heart className="h-4 w-4" />
               {mounted && favorites.length > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#122026]">
+                <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#071113]">
                   {favorites.length}
                 </span>
               )}
@@ -585,21 +591,21 @@ export function Header() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="hidden h-9 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-50/70 pl-1 pr-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-emerald-100/80 sm:flex dark:border-emerald-500/30 dark:bg-emerald-950/45 dark:text-slate-100 dark:hover:bg-emerald-900/50"
+                    className="hidden h-8 items-center gap-2 rounded-md border border-emerald-500/35 bg-emerald-50/70 pl-1 pr-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-emerald-100/80 sm:flex dark:border-emerald-500/30 dark:bg-emerald-950/45 dark:text-slate-100 dark:hover:bg-emerald-900/50"
                   >
                     <img
                       src={user.avatar}
                       alt={user.name}
-                      className="h-7 w-7 rounded-lg bg-white object-cover dark:bg-slate-900"
+                      className="h-6 w-6 rounded bg-white object-cover dark:bg-slate-900"
                     />
-                    <span className="hidden max-w-[96px] truncate xl:inline">{user.name}</span>
+                    <span className="hidden max-w-[92px] truncate xl:inline">{user.name}</span>
                     <ChevronDown className="h-3 w-3 opacity-60" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  className="w-60 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#0f1b21]/95"
+                  className="w-60 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#071113]/95"
                   align="end"
-                  sideOffset={14}
+                  sideOffset={8}
                 >
                   <div className="flex items-center gap-3 p-2">
                     <img
@@ -663,14 +669,15 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   onClick={() => openAuth("login")}
-                  className="h-9 rounded-md px-3 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  className="h-8 rounded-md px-2.5 text-[12px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
                 >
                   Sign In
                 </Button>
                 <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => openAuth("register")}
-                  className="h-9 rounded-md bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-[0_2px_10px_-2px_rgba(5,150,105,0.45)] transition-all hover:bg-emerald-700 hover:shadow-[0_4px_14px_-2px_rgba(5,150,105,0.55)] dark:bg-emerald-500 dark:text-white dark:hover:bg-emerald-400"
+                  className="h-8 rounded-md border-emerald-500/45 bg-emerald-500/12 px-3.5 text-[12px] font-semibold text-emerald-700 transition-all hover:border-emerald-500/75 hover:bg-emerald-500/20 hover:text-emerald-800 dark:border-emerald-400/45 dark:bg-emerald-500/12 dark:text-emerald-300 dark:hover:border-emerald-400/75 dark:hover:bg-emerald-500/22 dark:hover:text-emerald-200"
                 >
                   Register
                 </Button>
@@ -683,7 +690,7 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-md text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-white/[0.08]"
+                  className="h-8 w-8 rounded-md text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-white/[0.08]"
                   aria-label="Open menu"
                 >
                   <Menu className="h-5 w-5" />
@@ -992,6 +999,26 @@ export function Header() {
                 </div>
               </SheetContent>
             </Sheet>
+          </div>
+        </div>
+
+        {/* Thin Developer Studio Status Sub-Bar */}
+        <div className="border-t border-slate-100/90 bg-slate-50/70 dark:border-white/[0.06] dark:bg-black/25">
+          <div className="mx-auto flex h-7 w-full max-w-[1640px] items-center justify-between gap-4 px-4 font-mono text-[10px] tracking-[0.02em] text-slate-500 sm:px-6 lg:px-8 dark:text-slate-400">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+              </span>
+              <span className="truncate">
+                Status: <span className="font-medium text-emerald-700 dark:text-emerald-400">100% Online</span> · Client-Side Processing
+              </span>
+            </div>
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
+              <span>{totalToolCount} Tools Available</span>
+              <span className="opacity-40">·</span>
+              <span>No Sign-Up Required</span>
+            </div>
           </div>
         </div>
       </header>
