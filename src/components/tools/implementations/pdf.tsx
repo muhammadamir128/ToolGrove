@@ -4,7 +4,19 @@
 
 import { useId, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Download, FileText, Image as ImageIcon, Loader2, UploadCloud, X,
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CheckCircle2,
+  Download,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Plus,
+  RotateCcw,
+  Trash2,
+  UploadCloud,
+  X,
 } from "lucide-react";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import { toast } from "sonner";
@@ -265,31 +277,497 @@ function SinglePdfTool({
   );
 }
 
+interface QueuedPdf {
+  id: string;
+  file: File;
+  pages: number | null;
+  error?: string;
+}
+
+const MERGE_RING_SIZE = 148;
+const MERGE_RING_STROKE = 9;
+const MERGE_RING_RADIUS = (MERGE_RING_SIZE - MERGE_RING_STROKE) / 2;
+const MERGE_RING_CIRC = 2 * Math.PI * MERGE_RING_RADIUS;
+
 function PdfMerger() {
-  const [files, setFiles] = useState<File[]>([]);
+  const dropInputId = useId();
+  const fileNameId = useId();
+  const orderId = useId();
+  const [queue, setQueue] = useState<QueuedPdf[]>([]);
+  const [outputName, setOutputName] = useState("merged_document_toolsgrove.pdf");
+  const [optimize, setOptimize] = useState(true);
+  const [addPageNumbers, setAddPageNumbers] = useState(false);
+  const [keepMetadata, setKeepMetadata] = useState(true);
+  const [pageOrder, setPageOrder] = useState<"sequential" | "reverse">("sequential");
+  const [dragOver, setDragOver] = useState(false);
   const { busy, outputs, run, clear } = useJob();
 
-  const update = (next: File[]) => { setFiles(next); clear(); };
+  const totalBytes = queue.reduce((sum, item) => sum + item.file.size, 0);
+  const totalPages = queue.reduce((sum, item) => sum + (item.pages ?? 0), 0);
+  const hasReadyFiles = queue.length >= 2 && queue.every((q) => !q.error);
+  const ringProgress =
+    outputs.length > 0 ? 1 : queue.length === 0 ? 0.08 : queue.length === 1 ? 0.5 : 1;
+  const ringDashOffset = MERGE_RING_CIRC * (1 - ringProgress);
+
+  const addFiles = async (fileList: FileList | File[] | null) => {
+    const incoming = Array.from(fileList ?? []).filter(
+      (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+    );
+    if (!incoming.length) {
+      if (fileList && fileList.length > 0) toast.error("Please select PDF files only.");
+      return;
+    }
+    clear();
+    const placeholders: QueuedPdf[] = incoming.map((file, i) => ({
+      id: `${file.name}-${file.lastModified}-${Date.now()}-${i}`,
+      file,
+      pages: null,
+    }));
+    setQueue((prev) => [...prev, ...placeholders]);
+
+    // Inspect each PDF locally to populate real page counts
+    for (const item of placeholders) {
+      try {
+        const doc = await loadPdf(item.file);
+        const count = doc.getPageCount();
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, pages: count } : q))
+        );
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Unreadable PDF";
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, pages: 0, error: message } : q))
+        );
+        toast.error(message);
+      }
+    }
+  };
+
+  const moveItem = (from: number, to: number) => {
+    if (to < 0 || to >= queue.length) return;
+    setQueue((prev) => {
+      const next = [...prev];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
+    clear();
+  };
+
+  const removeItem = (id: string) => {
+    setQueue((prev) => prev.filter((q) => q.id !== id));
+    clear();
+  };
+
+  const resetAll = () => {
+    setQueue([]);
+    setOutputName("merged_document_toolsgrove.pdf");
+    setOptimize(true);
+    setAddPageNumbers(false);
+    setKeepMetadata(true);
+    setPageOrder("sequential");
+    clear();
+  };
 
   const merge = () =>
     run(async () => {
+      const ordered = pageOrder === "reverse" ? [...queue].reverse() : queue;
       const merged = await PDFDocument.create();
-      for (const file of files) {
-        const source = await loadPdf(file);
-        for (const page of await merged.copyPages(source, source.getPageIndices())) merged.addPage(page);
+
+      for (const item of ordered) {
+        const source = await loadPdf(item.file);
+        const indices = source.getPageIndices();
+        const orderedIndices = pageOrder === "reverse" ? [...indices].reverse() : indices;
+        const copied = await merged.copyPages(source, orderedIndices);
+        for (const page of copied) merged.addPage(page);
       }
-      return [{ name: "merged.pdf", bytes: await merged.save() }];
+
+      if (addPageNumbers) {
+        const font = await merged.embedFont(StandardFonts.Helvetica);
+        const allPages = merged.getPages();
+        allPages.forEach((page, idx) => {
+          const label = `${idx + 1} / ${allPages.length}`;
+          const { width } = page.getSize();
+          const fontSize = 9;
+          const textWidth = font.widthOfTextAtSize(label, fontSize);
+          page.drawText(label, {
+            x: width / 2 - textWidth / 2,
+            y: 20,
+            size: fontSize,
+            font,
+            color: rgb(0.35, 0.4, 0.45),
+          });
+        });
+      }
+
+      const cleanName = (outputName.trim() || "merged_document_toolsgrove.pdf")
+        .replace(/[<>:"/\\|?*]+/g, "_")
+        .replace(/\.pdf$/i, "") + ".pdf";
+
+      if (keepMetadata) {
+        merged.setTitle(cleanName.replace(/\.pdf$/i, ""));
+        merged.setCreator("ToolsGrove PDF Merger");
+        merged.setProducer("ToolsGrove (Client-Side)");
+      }
+
+      const bytes = await merged.save({ useObjectStreams: optimize });
+      return [{ name: cleanName, bytes }];
     });
 
+  const mergedOutput = outputs[0];
+
   return (
-    <div className="space-y-4">
-      <Dropzone accept="application/pdf" multiple onFiles={(added) => update([...files, ...added])} label="Add PDF files" />
-      <FileList files={files} onChange={update} />
-      <ToolToolbar onReset={() => update([])}>
-        <RunButton busy={busy} disabled={files.length < 2} onClick={merge}>Merge PDFs</RunButton>
-        {files.length < 2 && <span className="text-xs text-slate-500">Add at least two files.</span>}
-      </ToolToolbar>
-      <Results outputs={outputs} />
+    <div className="space-y-5">
+      {/* Hidden shared file input */}
+      <input
+        id={dropInputId}
+        type="file"
+        accept="application/pdf"
+        multiple
+        className="sr-only"
+        onChange={(e) => {
+          void addFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {/* 3-Column Bento-Tiled Pipeline */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Column 1: File Order Queue */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            void addFiles(e.dataTransfer.files);
+          }}
+          className={cn(
+            "flex flex-col rounded-2xl border p-5 transition-colors lg:col-span-4",
+            dragOver
+              ? "border-rose-400 bg-rose-50/60 dark:border-rose-400/70 dark:bg-rose-950/25"
+              : "border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#0a1616]"
+          )}
+        >
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="text-[14px] font-bold tracking-tight text-slate-900 dark:text-white">
+              File Order Queue
+            </h2>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-300">
+              {queue.length} {queue.length === 1 ? "file" : "files"}
+            </span>
+          </div>
+
+          <div className="scrollbar-thin flex-1 space-y-2.5 overflow-y-auto pr-0.5 lg:max-h-[268px]">
+            {queue.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center dark:border-white/[0.12] dark:bg-black/20">
+                <UploadCloud className="h-7 w-7 text-rose-500 dark:text-rose-400" />
+                <p className="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Drop PDFs here to queue
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Add 2 or more PDF files. Processed locally.
+                </p>
+              </div>
+            ) : (
+              queue.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "group flex items-center gap-2.5 rounded-xl border p-2.5 transition-colors",
+                    item.error
+                      ? "border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-950/30"
+                      : "border-slate-200/90 bg-slate-50/80 hover:border-rose-300 dark:border-white/[0.08] dark:bg-[#071113] dark:hover:border-white/[0.18]"
+                  )}
+                >
+                  <span className="flex w-5 shrink-0 items-center justify-center font-mono text-[10.5px] font-bold text-slate-400 dark:text-slate-500">
+                    {idx + 1}
+                  </span>
+
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/25 dark:bg-rose-500/15 dark:text-rose-400">
+                    <FileText className="h-4 w-4" />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      {item.file.name}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-0.5 truncate font-mono text-[10.5px]",
+                        item.error ? "text-rose-500 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"
+                      )}
+                    >
+                      {item.error
+                        ? "Encrypted / unreadable"
+                        : `${item.pages === null ? "…" : `${item.pages} ${item.pages === 1 ? "Page" : "Pages"}`} · ${formatSize(item.file.size)}`}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    {queue.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveItem(idx, idx - 1)}
+                          aria-label={`Move ${item.file.name} up`}
+                          className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === queue.length - 1}
+                          onClick={() => moveItem(idx, idx + 1)}
+                          aria-label={`Move ${item.file.name} down`}
+                          className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={`Remove ${item.file.name}`}
+                      className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <label
+            htmlFor={dropInputId}
+            className="mt-4 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-500/40 bg-emerald-50/60 text-xs font-semibold text-emerald-700 transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-950/35 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add More Files</span>
+          </label>
+        </div>
+
+        {/* Column 2: Output & Settings */}
+        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/[0.08] dark:bg-[#0a1616]">
+          <h2 className="mb-4 text-[14px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Output &amp; Settings
+          </h2>
+
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor={fileNameId}
+                className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Filename
+              </label>
+              <Input
+                id={fileNameId}
+                name="output-filename"
+                value={outputName}
+                onChange={(e) => {
+                  setOutputName(e.target.value);
+                  clear();
+                }}
+                placeholder="merged_document.pdf"
+                className="h-10 rounded-xl border-slate-200 bg-slate-50/80 font-mono text-xs text-slate-900 focus-visible:ring-emerald-500 dark:border-white/[0.1] dark:bg-[#071113] dark:text-slate-100"
+              />
+            </div>
+
+            <div>
+              <span className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Settings
+              </span>
+              <div className="space-y-2.5">
+                {[
+                  {
+                    id: "pdf-opt",
+                    checked: optimize,
+                    onChange: () => { setOptimize((v) => !v); clear(); },
+                    label: "Optimize / Compress structure",
+                  },
+                  {
+                    id: "pdf-nums",
+                    checked: addPageNumbers,
+                    onChange: () => { setAddPageNumbers((v) => !v); clear(); },
+                    label: "Add page numbers",
+                  },
+                  {
+                    id: "pdf-meta",
+                    checked: keepMetadata,
+                    onChange: () => { setKeepMetadata((v) => !v); clear(); },
+                    label: "Set clean document metadata",
+                  },
+                ].map((opt) => (
+                  <label
+                    key={opt.id}
+                    htmlFor={opt.id}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-1 py-0.5 text-xs font-medium text-slate-700 transition-colors hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300"
+                  >
+                    <input
+                      id={opt.id}
+                      type="checkbox"
+                      checked={opt.checked}
+                      onChange={opt.onChange}
+                      className="h-4 w-4 rounded border-slate-300 accent-emerald-500"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor={orderId}
+                className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Page order
+              </label>
+              <select
+                id={orderId}
+                name="page-order"
+                value={pageOrder}
+                onChange={(e) => {
+                  setPageOrder(e.target.value as "sequential" | "reverse");
+                  clear();
+                }}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3 text-xs font-medium text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-white/[0.1] dark:bg-[#071113] dark:text-slate-100"
+              >
+                <option value="sequential">Sequential (Queue order)</option>
+                <option value="reverse">Reverse (Last page first)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Column 3: Summary & Merge Execution */}
+        <div className="flex flex-col items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/[0.08] dark:bg-[#0a1616]">
+          <h2 className="w-full text-left text-[14px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Summary &amp; Merge Execution
+          </h2>
+
+          {/* Glowing Rose-to-Pink / Emerald Summary Donut Ring */}
+          <div className="relative my-5 flex items-center justify-center">
+            <svg
+              viewBox={`0 0 ${MERGE_RING_SIZE} ${MERGE_RING_SIZE}`}
+              width={MERGE_RING_SIZE}
+              height={MERGE_RING_SIZE}
+              className="-rotate-90"
+            >
+              <defs>
+                <linearGradient id="pdf-merge-ring-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#fb7185" />
+                  <stop offset="100%" stopColor="#ec4899" />
+                </linearGradient>
+                <linearGradient id="pdf-merge-ring-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#34d399" />
+                  <stop offset="100%" stopColor="#14b8a6" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx={MERGE_RING_SIZE / 2}
+                cy={MERGE_RING_SIZE / 2}
+                r={MERGE_RING_RADIUS}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={MERGE_RING_STROKE}
+                className="text-slate-200 dark:text-white/[0.08]"
+              />
+              <circle
+                cx={MERGE_RING_SIZE / 2}
+                cy={MERGE_RING_SIZE / 2}
+                r={MERGE_RING_RADIUS}
+                fill="none"
+                stroke={mergedOutput ? "url(#pdf-merge-ring-emerald)" : "url(#pdf-merge-ring-rose)"}
+                strokeWidth={MERGE_RING_STROKE}
+                strokeLinecap="round"
+                strokeDasharray={MERGE_RING_CIRC}
+                strokeDashoffset={ringDashOffset}
+                className="transition-all duration-500 ease-out"
+                style={{
+                  filter: mergedOutput
+                    ? "drop-shadow(0 0 8px rgba(52,211,153,0.55))"
+                    : "drop-shadow(0 0 8px rgba(244,63,94,0.5))",
+                }}
+              />
+            </svg>
+
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                {totalPages}
+              </span>
+              <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                Total Pages
+              </span>
+              <span className="mt-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                {totalBytes > 0 ? formatSize(totalBytes) : "0 KB"} · {queue.length}{" "}
+                {queue.length === 1 ? "File" : "Files"}
+              </span>
+            </div>
+          </div>
+
+          <div className="w-full space-y-2.5">
+            {mergedOutput ? (
+              <button
+                type="button"
+                onClick={() => download(mergedOutput)}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 text-sm font-semibold text-white shadow-[0_8px_22px_-6px_rgba(16,185,129,0.55)] transition-all hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98]"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Download PDF ({formatSize(mergedOutput.bytes.length)})</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy || !hasReadyFiles}
+                onClick={merge}
+                className={cn(
+                  "flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-all active:scale-[0.98]",
+                  hasReadyFiles && !busy
+                    ? "bg-gradient-to-r from-rose-500 to-pink-500 shadow-[0_8px_24px_-6px_rgba(244,63,94,0.6)] hover:from-rose-400 hover:to-pink-400"
+                    : "cursor-not-allowed bg-rose-500/45 text-white/75"
+                )}
+              >
+                {busy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Merging PDFs…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Merge PDF Files</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+            )}
+
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                {mergedOutput
+                  ? mergedOutput.name
+                  : queue.length < 2
+                    ? "Add at least 2 PDFs"
+                    : "Ready to merge locally"}
+              </span>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-300"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

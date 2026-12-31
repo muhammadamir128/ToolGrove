@@ -291,7 +291,64 @@ export function ToolRunner({ toolId }: { toolId: string }) {
 
       {/* Main Content Area */}
       <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
-        {tool.toolType === "basic-calculator" ? (
+        {tool.toolType === "pdf-merger" ? (
+          /* Bento-Tiled Pipeline: 3 structured dashboard cards sit directly on canvas */
+          <>
+            <motion.div
+              id="tool-runner-content"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              {/* eslint-disable-next-line react-hooks/static-components */}
+              {ToolComponent && <ToolComponent />}
+            </motion.div>
+
+            {/* Compact Actions / Export Bar */}
+            <ToolExportBar toolName={tool.name} />
+
+            {/* 3-Column Bento Info Row: How to Use | Privacy Checklist | Related Tools */}
+            <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <ToolGuideCard tool={tool} />
+              </div>
+
+              <aside className="lg:col-span-4">
+                {related.length > 0 && (
+                  <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <h2 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+                        Related {category?.name ?? "Tools"}
+                      </h2>
+                      {category && (
+                        <button
+                          type="button"
+                          onClick={() => openCategory(category.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                        >
+                          View all ({categoryToolCount})
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-2.5">
+                      {related.map((t) => (
+                        <MiniToolCard
+                          key={t.id}
+                          toolId={t.id}
+                          name={t.name}
+                          desc={t.description}
+                          iconName={t.iconName}
+                          accent={category?.accent ?? "emerald"}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </aside>
+            </div>
+          </>
+        ) : tool.toolType === "basic-calculator" ? (
           /* Glassmorphic Bento Workspace: untouched compact calculator left + multi-panel Bento right */
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* Left: Floating Compact Calculator Chassis (no giant empty outer box) */}

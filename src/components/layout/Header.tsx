@@ -162,24 +162,21 @@ export function Header() {
   const isCategoriesActive = view === "category" && categoryId !== "developer-tools";
   const isBlogActive = view === "blog";
   const isDevActive = view === "category" && categoryId === "developer-tools";
-  const isMoreActive =
-    isBlogActive ||
-    isDevActive ||
-    [
-      "request-tool",
-      "about",
-      "contact",
-      "compare",
-      "stats",
-      "privacy",
-      "terms",
-      "cookies",
-    ].includes(view);
+  const isAboutActive = view === "about";
+  const isMoreActive = [
+    "request-tool",
+    "contact",
+    "compare",
+    "stats",
+    "privacy",
+    "terms",
+    "cookies",
+  ].includes(view);
   const isAdminActive = view === "admin";
 
   const navButtonClass = (active: boolean) =>
     cn(
-      "inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors xl:px-2.5",
+      "inline-flex items-center gap-1 rounded-md px-1.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] transition-colors xl:px-2",
       active
         ? "text-emerald-700 dark:text-white"
         : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
@@ -428,6 +425,42 @@ export function Header() {
                 </DropdownMenu>
               </div>
 
+              {/* Developers */}
+              <div className="relative hidden h-full items-center lg:flex">
+                <button
+                  type="button"
+                  onClick={() => openCategory("developer-tools")}
+                  className={navButtonClass(isDevActive)}
+                >
+                  <span>Developers</span>
+                </button>
+                {isDevActive && <ActiveDot />}
+              </div>
+
+              {/* Blog */}
+              <div className="relative flex h-full items-center">
+                <button
+                  type="button"
+                  onClick={() => openBlog()}
+                  className={navButtonClass(isBlogActive)}
+                >
+                  <span>Blog</span>
+                </button>
+                {isBlogActive && <ActiveDot />}
+              </div>
+
+              {/* About (extra wide screens so laptop stays airy) */}
+              <div className="relative hidden h-full items-center 2xl:flex">
+                <button
+                  type="button"
+                  onClick={openAbout}
+                  className={navButtonClass(isAboutActive)}
+                >
+                  <span>About</span>
+                </button>
+                {isAboutActive && <ActiveDot />}
+              </div>
+
               {/* More Pages Dropdown */}
               <div className="relative flex h-full items-center">
                 <DropdownMenu>
@@ -452,8 +485,6 @@ export function Header() {
                       Pages
                     </div>
                     {[
-                      { label: "Blog", desc: "Guides, tutorials & tips", icon: Newspaper, action: () => openBlog(), active: isBlogActive },
-                      { label: "API / Dev", desc: "Developer & code utilities", icon: Code2, action: () => openCategory("developer-tools"), active: isDevActive },
                       { label: "Request a Tool", desc: "Suggest a new utility", icon: Lightbulb, action: openRequestTool, active: view === "request-tool" },
                       { label: "Compare Tools", desc: "Side-by-side comparison", icon: GitCompare, action: openCompare, active: view === "compare" },
                       { label: "Statistics", desc: "Catalogue overview", icon: BarChart3, action: openStats, active: view === "stats" },

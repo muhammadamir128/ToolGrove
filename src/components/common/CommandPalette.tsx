@@ -363,7 +363,7 @@ export function CommandPalette() {
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
             transition={{ type: "spring", stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: 640 }}
+            style={{ maxWidth: 460 }}
             className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-emerald-500/30 dark:bg-[#071113] dark:shadow-[0_0_52px_-16px_rgba(16,185,129,0.4),0_28px_72px_-16px_rgba(0,0,0,0.88)]"
           >
             {/* Top specular emerald rim glow */}
