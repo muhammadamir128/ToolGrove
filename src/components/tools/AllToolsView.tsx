@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -8,9 +9,6 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   Clock,
   Code2,
   DollarSign,
@@ -91,6 +89,7 @@ export function AllToolsView() {
   const [sort, setSort] = useState<SortType>("popular");
   const [page, setPage] = useState(1);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -715,121 +714,180 @@ export function AllToolsView() {
               </div>
             )}
 
-            {/* Styled Glass HUD Pagination Dock (shown when > 20 tools) */}
+            {/* STYLE 04 · Split Stats & Magnetic Pill Slider Pagination (shown when > 20 tools) */}
             {totalPages > 1 && (
-              <div className="mt-10 flex flex-col items-center gap-3">
+              <div className="mt-10 flex justify-center">
                 <style>{`
                   .tg-page-dock {
-                    box-shadow: 0 12px 32px -16px rgba(15,23,42,0.16);
+                    background: rgba(255,255,255,0.92);
+                    border: 1px solid rgba(16,185,129,0.2);
+                    box-shadow: 0 14px 36px -18px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.85);
                   }
                   .dark .tg-page-dock {
-                    background: linear-gradient(180deg, rgba(10,22,22,0.92) 0%, rgba(7,17,19,0.96) 100%);
-                    border-color: rgba(110,231,183,0.16);
-                    box-shadow: 0 20px 46px -20px rgba(0,0,0,0.85), inset 0 1px 0 rgba(236,253,245,0.06);
+                    background: linear-gradient(180deg, rgba(12,26,24,0.92) 0%, rgba(7,17,19,0.96) 100%);
+                    border: 1px solid rgba(110,231,183,0.16);
+                    box-shadow: 0 22px 48px -20px rgba(0,0,0,0.88), inset 0 1px 0 rgba(236,253,245,0.08);
                   }
-                  .tg-page-active {
-                    box-shadow: 0 6px 18px -6px rgba(16,185,129,0.62);
+                  .tg-page-track {
+                    background: rgba(241,245,249,0.9);
+                    border: 1px solid rgba(16,185,129,0.18);
                   }
-                  .dark .tg-page-active {
-                    box-shadow: 0 0 22px -3px rgba(52,211,153,0.65), inset 0 1px 0 rgba(236,253,245,0.45);
+                  .dark .tg-page-track {
+                    background: rgba(4,13,15,0.72);
+                    border: 1px solid rgba(110,231,183,0.18);
+                    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+                  }
+                  .tg-page-magnetic {
+                    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+                    border: 1px solid rgba(110,231,183,0.75);
+                    box-shadow: 0 6px 18px -6px rgba(16,185,129,0.68), inset 0 1px 0 rgba(255,255,255,0.4);
+                  }
+                  .dark .tg-page-magnetic {
+                    background: linear-gradient(135deg, rgba(16,185,129,0.95) 0%, rgba(20,184,166,0.9) 100%);
+                    border: 1px solid rgba(167,243,208,0.85);
+                    box-shadow: 0 0 22px -2px rgba(52,211,153,0.78), 0 0 8px rgba(16,185,129,0.45), inset 0 1px 0 rgba(236,253,245,0.55);
+                  }
+                  .tg-page-side-btn {
+                    background: rgba(248,250,252,0.95);
+                    border: 1px solid rgba(148,163,184,0.32);
+                  }
+                  .dark .tg-page-side-btn {
+                    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(10,22,22,0.88) 100%);
+                    border: 1px solid rgba(255,255,255,0.11);
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+                  }
+                  .dark .tg-page-side-btn:not(:disabled):hover {
+                    border-color: rgba(52,211,153,0.45);
+                    background: linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(7,17,19,0.95) 100%);
+                  }
+                  .tg-page-seg-active {
+                    background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+                    box-shadow: 0 0 10px -1px rgba(16,185,129,0.55);
+                  }
+                  .dark .tg-page-seg-active {
+                    background: linear-gradient(90deg, #10b981 0%, #6ee7b7 100%);
+                    box-shadow: 0 0 12px -1px rgba(52,211,153,0.75);
                   }
                 `}</style>
 
                 <nav
                   aria-label="Tool catalog pagination"
-                  className="tg-page-dock inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 px-2.5 py-2 backdrop-blur-xl sm:flex-nowrap sm:gap-1.5 sm:px-3"
+                  className="tg-page-dock inline-flex max-w-full flex-col items-center gap-4 rounded-2xl px-5 py-4 backdrop-blur-xl md:flex-row md:gap-6 md:px-6 md:py-4"
                 >
-                  {/* First page */}
-                  <button
-                    type="button"
-                    onClick={() => goToPage(1)}
-                    disabled={safePage === 1}
-                    aria-label="First page"
-                    className="hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-600 transition-all hover:border-emerald-400/50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 sm:inline-flex dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06] dark:hover:text-emerald-200"
-                  >
-                    <ChevronsLeft className="h-3.5 w-3.5" />
-                  </button>
+                  {/* Left: Split Stats & Segmented Progress Bars */}
+                  <div className="flex flex-col items-center gap-2 md:items-start">
+                    <p className="whitespace-nowrap text-[13px] font-medium text-slate-600 dark:text-slate-300">
+                      Showing{" "}
+                      <strong className="font-bold text-slate-900 dark:text-white">
+                        {startIndex + 1}–{endIndex}
+                      </strong>{" "}
+                      of{" "}
+                      <strong className="font-bold text-slate-900 dark:text-white">
+                        {filtered.length}
+                      </strong>{" "}
+                      Tools
+                    </p>
 
-                  {/* Previous page */}
-                  <button
-                    type="button"
-                    onClick={() => goToPage(safePage - 1)}
-                    disabled={safePage === 1}
-                    aria-label="Previous page"
-                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-all hover:border-emerald-400/50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06] dark:hover:text-emerald-200"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Prev</span>
-                  </button>
-
-                  {/* Page number pills */}
-                  <div className="flex items-center gap-1 px-0.5 sm:gap-1.5 sm:px-1">
-                    {pageItems.map((item, idx) =>
-                      item === "ellipsis" ? (
-                        <span
-                          key={`ellipsis-${idx}`}
-                          aria-hidden
-                          className="inline-flex h-9 w-7 items-center justify-center font-mono text-xs text-slate-400 select-none dark:text-slate-500"
-                        >
-                          …
-                        </span>
-                      ) : (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => goToPage(item)}
-                          aria-label={`Go to page ${item}`}
-                          aria-current={item === safePage ? "page" : undefined}
-                          className={cn(
-                            "inline-flex h-9 min-w-9 items-center justify-center rounded-xl border px-2.5 font-mono text-xs font-bold transition-all active:scale-95",
-                            item === safePage
-                              ? "tg-page-active border-emerald-500 bg-emerald-600 text-white dark:border-emerald-300/80 dark:bg-emerald-400 dark:text-[#04211a]"
-                              : "border-slate-200/80 bg-white text-slate-600 hover:border-emerald-400/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.07] dark:bg-[#0a1616] dark:text-slate-300 dark:hover:border-emerald-400/45 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
-                          )}
-                        >
-                          {item}
-                        </button>
-                      )
-                    )}
-                  </div>
-
-                  {/* Next page */}
-                  <button
-                    type="button"
-                    onClick={() => goToPage(safePage + 1)}
-                    disabled={safePage === totalPages}
-                    aria-label="Next page"
-                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-all hover:border-emerald-400/50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06] dark:hover:text-emerald-200"
-                  >
-                    <span className="hidden sm:inline">Next</span>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-
-                  {/* Last page */}
-                  <button
-                    type="button"
-                    onClick={() => goToPage(totalPages)}
-                    disabled={safePage === totalPages}
-                    aria-label="Last page"
-                    className="hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-600 transition-all hover:border-emerald-400/50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 sm:inline-flex dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06] dark:hover:text-emerald-200"
-                  >
-                    <ChevronsRight className="h-3.5 w-3.5" />
-                  </button>
-                </nav>
-
-                {/* Subtle progress bar & range summary */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="h-1 w-44 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.07]">
                     <div
-                      style={{ width: `${(safePage / totalPages) * 100}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
-                    />
+                      className="flex flex-wrap items-center justify-center gap-1 md:justify-start"
+                      role="group"
+                      aria-label="Page progress segments"
+                    >
+                      {Array.from({ length: totalPages }, (_, i) => {
+                        const segPage = i + 1;
+                        const isFilled = segPage <= safePage;
+                        return (
+                          <button
+                            key={segPage}
+                            type="button"
+                            onClick={() => goToPage(segPage)}
+                            aria-label={`Jump to page ${segPage}`}
+                            title={`Page ${segPage} of ${totalPages}`}
+                            className={cn(
+                              "h-1.5 rounded-full transition-all duration-300 hover:scale-y-125",
+                              totalPages <= 12 ? "w-5" : "w-3",
+                              isFilled
+                                ? "tg-page-seg-active"
+                                : "bg-slate-200 hover:bg-emerald-300/70 dark:bg-emerald-950/80 dark:hover:bg-emerald-500/45"
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
                   </div>
-                  <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    Showing {startIndex + 1}–{endIndex} of {filtered.length} tools · Page {safePage} of{" "}
-                    {totalPages}
-                  </p>
-                </div>
+
+                  {/* Subtle Vertical Hairline Divider */}
+                  <span
+                    aria-hidden
+                    className="hidden h-9 w-px shrink-0 bg-slate-200 md:block dark:bg-white/[0.08]"
+                  />
+
+                  {/* Right: Compact < + Magnetic Pill Slider Track + Next → */}
+                  <div className="flex max-w-full flex-wrap items-center justify-center gap-2 sm:flex-nowrap sm:gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage - 1)}
+                      disabled={safePage === 1}
+                      aria-label="Previous page"
+                      className="tg-page-side-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-all hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-200 dark:hover:text-emerald-200"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+
+                    {/* Recessed Pill Track with Gliding Magnetic Active Pill */}
+                    <div className="tg-page-track flex items-center gap-0.5 rounded-full p-1">
+                      {pageItems.map((item, idx) =>
+                        item === "ellipsis" ? (
+                          <span
+                            key={`ellipsis-${idx}`}
+                            aria-hidden
+                            className="inline-flex h-8 w-6 items-center justify-center font-mono text-xs text-slate-400 select-none dark:text-slate-500"
+                          >
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => goToPage(item)}
+                            aria-label={`Go to page ${item}`}
+                            aria-current={item === safePage ? "page" : undefined}
+                            className={cn(
+                              "relative inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 font-mono text-xs font-bold transition-colors",
+                              item === safePage
+                                ? "text-white dark:text-[#04211a]"
+                                : "text-slate-600 hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-200"
+                            )}
+                          >
+                            {item === safePage && (
+                              <motion.span
+                                layoutId="tg-magnetic-page-pill"
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : { type: "spring", stiffness: 380, damping: 32 }
+                                }
+                                className="tg-page-magnetic pointer-events-none absolute inset-0 rounded-full"
+                              />
+                            )}
+                            <span className="relative z-10">{item}</span>
+                          </button>
+                        )
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage + 1)}
+                      disabled={safePage === totalPages}
+                      aria-label="Next page"
+                      className="tg-page-side-btn group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-slate-700 transition-all hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-100 dark:hover:text-emerald-200"
+                    >
+                      <span>Next</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </div>
+                </nav>
               </div>
             )}
           </>

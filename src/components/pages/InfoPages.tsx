@@ -1,12 +1,21 @@
 "use client";
 
-import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowLeft,
+  ArrowRight,
   BarChart3,
   Calculator,
   Check,
+  ChevronDown,
   Clock,
   Code2,
   Cookie,
@@ -20,7 +29,6 @@ import {
   HeartPulse,
   Image as ImageIcon,
   Layers,
-  Lock,
   Repeat,
   Rocket,
   Search,
@@ -2040,64 +2048,312 @@ export function AboutView() {
   );
 }
 
+const PRIVACY_SECTIONS = [
+  {
+    title: "1. Client-Side Tool Processing",
+    summary: "All inputs are processed locally inside your browser",
+    body: [
+      "ToolsGrove utilities run directly inside your web browser. Text, numbers, PDFs, images, code, and files entered into tools are processed locally and are not uploaded to our servers.",
+    ],
+  },
+  {
+    title: "2. Information You Voluntarily Submit",
+    summary: "Optional account (PBKDF2-SHA512), reviews, contact",
+    body: ["We only store data when you explicitly choose to use an account or form feature:"],
+    bullets: [
+      "Optional Account: your display name, email address, securely hashed password (PBKDF2-SHA512), and synced favorite tool IDs.",
+      "Reviews: the display name, star rating, and comment you submit on a tool page.",
+      "Contact & Tool Requests: the details you enter in the contact form or tool request form.",
+      "Newsletter: your email address if you subscribe to updates (you can unsubscribe at any time).",
+    ],
+  },
+  {
+    title: "3. Browser Storage & Cookies",
+    summary: "localStorage favorites, SameSite=Lax tg_session cookie",
+    body: [
+      "Favorites and recently used tools are stored locally in your browser's localStorage when signed out. A single HttpOnly, SameSite=Lax signed session cookie (tg_session) is set only when you sign in to an account.",
+    ],
+  },
+  {
+    title: "4. Security & Data Deletion",
+    summary: "Hashed passwords, permanent account deletion anytime",
+    body: [
+      "Passwords are never stored in plain text. You may permanently delete your account and synced favorites at any time from your Account page.",
+    ],
+  },
+  {
+    title: "5. Third-Party Advertising & Analytics",
+    summary: "No personal data sales, zero cross-site tracking",
+    body: [
+      "ToolsGrove does not sell your personal information and avoids invasive cross-site tracking. If you have privacy questions, please reach out through our Contact page.",
+    ],
+  },
+];
+
 export function PrivacyView() {
+  const prefersReducedMotion = useReducedMotion();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
   return (
-    <InfoPageLayout
-      badge="Legal"
-      title="Privacy Policy"
-      subtitle="Clear, plain-English details about what stays on your device and what is stored when you interact with optional server features."
-      updated="December 2026"
-      icon={ShieldCheck}
-      sections={[
-        {
-          title: "1. Client-Side Tool Processing",
-          body: [
-            "ToolsGrove utilities run directly inside your web browser. Text, numbers, PDFs, images, code, and files entered into tools are processed locally and are not uploaded to our servers.",
-          ],
-        },
-        {
-          title: "2. Information You Voluntarily Submit",
-          body: ["We only store data when you explicitly choose to use an account or form feature:"],
-          bullets: [
-            "Optional Account: your display name, email address, securely hashed password (PBKDF2-SHA512), and synced favorite tool IDs.",
-            "Reviews: the display name, star rating, and comment you submit on a tool page.",
-            "Contact & Tool Requests: the details you enter in the contact form or tool request form.",
-            "Newsletter: your email address if you subscribe to updates (you can unsubscribe at any time).",
-          ],
-        },
-        {
-          title: "3. Browser Storage & Cookies",
-          body: [
-            "Favorites and recently used tools are stored locally in your browser's localStorage when signed out. A single HttpOnly, SameSite=Lax signed session cookie (tg_session) is set only when you sign in to an account.",
-          ],
-        },
-        {
-          title: "4. Security & Data Deletion",
-          body: [
-            "Passwords are never stored in plain text. You may permanently delete your account and synced favorites at any time from your Account page.",
-          ],
-        },
-        {
-          title: "5. Third-Party Advertising & Analytics",
-          body: [
-            "ToolsGrove does not sell your personal information and avoids invasive cross-site tracking. If you have privacy questions, please reach out through our Contact page.",
-          ],
-        },
-      ]}
-      footerNote={
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-white/[0.08] dark:bg-[#0d1822] dark:text-slate-300">
-          <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <span>Questions about your data?</span>
-          <button
-            type="button"
-            onClick={() => navigate("/contact")}
-            className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+    <div className="tg-priv-page relative isolate -mt-[84px] min-h-[78vh] w-full overflow-x-clip pb-20 pt-[84px]">
+      <style>{`
+        .tg-priv-page {
+          width: 100%;
+          background:
+            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(16,185,129,0.12) 0%, transparent 72%),
+            #f4faf7;
+        }
+        .dark .tg-priv-page {
+          background:
+            radial-gradient(ellipse 56% 56% at 25% 36%, rgba(16,185,129,0.16) 0%, rgba(12,23,19,0.92) 38%, #06100d 74%),
+            #06100d;
+        }
+        .tg-priv-wrap {
+          width: 100%;
+          max-width: 1180px;
+          margin: 0 auto;
+          padding: 36px 16px 0;
+        }
+        @media (min-width: 640px) {
+          .tg-priv-wrap { padding: 40px 24px 0; }
+        }
+        @media (min-width: 1024px) {
+          .tg-priv-wrap { padding: 46px 32px 0; }
+        }
+        .tg-priv-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 36px;
+          align-items: start;
+          width: 100%;
+        }
+        @media (min-width: 860px) {
+          .tg-priv-grid {
+            grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+            gap: 52px;
+            align-items: center;
+          }
+        }
+        .tg-priv-shield-frame {
+          width: 100%;
+          max-width: 260px;
+          aspect-ratio: 1 / 1;
+          border-radius: 30px;
+          background: #0c1713;
+          border: 1px solid rgba(16,185,129,0.3);
+          box-shadow: 0 22px 48px -22px rgba(6,95,70,0.42);
+          overflow: hidden;
+        }
+        .dark .tg-priv-shield-frame {
+          max-width: 290px;
+          border-radius: 0;
+          background: transparent;
+          border: none;
+          box-shadow: none;
+          overflow: visible;
+        }
+        .dark .tg-priv-shield-img {
+          mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
+          -webkit-mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
+        }
+        .tg-priv-acc-item {
+          border-radius: 16px;
+          background: rgba(255,255,255,0.92);
+          border: 1px solid rgba(203,213,225,0.88);
+          transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .tg-priv-acc-item-open {
+          border-color: rgba(16,185,129,0.62);
+          box-shadow: 0 12px 30px -18px rgba(16,185,129,0.34);
+          background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+        }
+        .dark .tg-priv-acc-item {
+          background: linear-gradient(180deg, rgba(13,26,23,0.86) 0%, rgba(8,18,16,0.92) 100%);
+          border: 1px solid rgba(255,255,255,0.08);
+        }
+        .dark .tg-priv-acc-item:hover {
+          border-color: rgba(110,231,183,0.3);
+        }
+        .dark .tg-priv-acc-item-open {
+          background: linear-gradient(135deg, rgba(16,78,60,0.42) 0%, rgba(10,30,25,0.86) 65%, rgba(8,22,19,0.92) 100%);
+          border: 1px solid rgba(52,211,153,0.58);
+          box-shadow: 0 16px 36px -18px rgba(0,0,0,0.82), 0 0 26px -12px rgba(16,185,129,0.45), inset 0 1px 0 rgba(236,253,245,0.1);
+        }
+        .tg-priv-contact-strip {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 24px;
+          padding-top: 18px;
+          border-top: 1px solid rgba(15,23,42,0.1);
+        }
+        .dark .tg-priv-contact-strip {
+          border-top: 1px solid rgba(255,255,255,0.08);
+        }
+      `}</style>
+
+      <div className="tg-priv-wrap relative z-10">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-emerald-700 sm:text-sm dark:text-slate-400 dark:hover:text-emerald-300"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </button>
+
+        {/* STYLE 04 · Split Hero 3D Shield & Interactive Accordion */}
+        <div className="tg-priv-grid">
+          {/* LEFT: 3D Emerald Glass Shield + Heading + Updated Pill + Contact Prompt */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="min-w-0 text-center md:text-left"
           >
-            Contact us →
-          </button>
+            <div className="relative mx-auto flex justify-center md:mx-0 md:justify-start">
+              <motion.div
+                aria-hidden
+                animate={prefersReducedMotion ? undefined : { opacity: [0.45, 0.85, 0.45], scale: [0.95, 1.05, 0.95] }}
+                transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(52,211,153,0.34) 0%, rgba(16,185,129,0.12) 48%, transparent 74%)",
+                }}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl md:left-32 md:translate-x-0"
+              />
+              <motion.div
+                animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+                className="tg-priv-shield-frame relative z-10 flex items-center justify-center"
+              >
+                <img
+                  src="/images/privacy-shield-3d.jpg"
+                  alt="3D translucent emerald glass shield on glowing pedestal"
+                  loading="eager"
+                  draggable={false}
+                  className="tg-priv-shield-img h-full w-full scale-[1.12] object-contain"
+                />
+              </motion.div>
+            </div>
+
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              Privacy Policy
+            </h1>
+
+            <p className="mx-auto mt-2.5 max-w-sm text-sm leading-relaxed text-slate-600 md:mx-0 dark:text-slate-300/80">
+              Clear, plain-English details about what stays on your device and what is stored when
+              you interact with optional server features.
+            </p>
+
+            <span className="mt-4 inline-flex items-center rounded-full border border-emerald-300/60 bg-emerald-50/80 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-slate-300">
+              Last updated: December 2026
+            </span>
+
+            <div className="tg-priv-contact-strip max-w-sm mx-auto md:mx-0">
+              <div className="text-left">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Questions about your data?
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/contact")}
+                  className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-300"
+                >
+                  Contact us →
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/contact")}
+                aria-label="Go to Contact page"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/60 bg-white text-emerald-700 transition-all hover:bg-emerald-50 hover:scale-105 dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-emerald-300 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* RIGHT: Interactive Expandable Privacy Policy Accordion */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="min-w-0 space-y-3"
+          >
+            {PRIVACY_SECTIONS.map((sec, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div
+                  key={sec.title}
+                  className={cn(
+                    "tg-priv-acc-item overflow-hidden",
+                    isOpen && "tg-priv-acc-item-open"
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <div className="min-w-0">
+                      <h2
+                        className={cn(
+                          "text-sm font-bold tracking-tight sm:text-[15px]",
+                          isOpen
+                            ? "text-emerald-900 dark:text-white"
+                            : "text-slate-900 dark:text-slate-100"
+                        )}
+                      >
+                        {sec.title}
+                      </h2>
+                      {!isOpen && (
+                        <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                          {sec.summary}
+                        </p>
+                      )}
+                    </div>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 shrink-0 text-emerald-600 transition-transform duration-200 dark:text-emerald-300",
+                        isOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.24 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="space-y-3 border-t border-emerald-200/60 px-5 pb-5 pt-3 text-xs leading-relaxed text-slate-700 sm:text-[13.5px] dark:border-emerald-400/20 dark:text-slate-200/90">
+                          {sec.body.map((p, i) => (
+                            <p key={i}>{p}</p>
+                          ))}
+                          {sec.bullets && (
+                            <ul className="ml-4 list-disc space-y-1.5 text-slate-600 dark:text-slate-300/85">
+                              {sec.bullets.map((b, i) => (
+                                <li key={i}>{b}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </motion.div>
         </div>
-      }
-    />
+      </div>
+    </div>
   );
 }
 
