@@ -28,6 +28,10 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { RecommendationsSection } from "@/components/home/RecommendationsSection";
 import { ToolOfTheDay } from "@/components/home/ToolOfTheDay";
 import { ToolsMarquee } from "@/components/home/ToolsMarquee";
+import { LiveToolSandbox } from "@/components/home/LiveToolSandbox";
+import { CuratedWorkflows } from "@/components/home/CuratedWorkflows";
+import { PrivacyPipeline } from "@/components/home/PrivacyPipeline";
+import { GuidesAndRoadmap } from "@/components/home/GuidesAndRoadmap";
 import { BackToTop } from "@/components/common/BackToTop";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { CompareBar } from "@/components/common/CompareBar";
@@ -86,10 +90,14 @@ function renderView({ view, categoryId, toolId, blogSlug }: Route): ReactNode {
           <Hero />
           <ToolsMarquee />
           <ToolOfTheDay />
+          <LiveToolSandbox />
           <CategoriesGrid />
           <PopularTools />
+          <CuratedWorkflows />
+          <PrivacyPipeline />
           <RecommendationsSection />
           <FeaturesSection />
+          <GuidesAndRoadmap />
           <FAQSection />
           <CTASection />
         </>

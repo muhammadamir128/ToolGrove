@@ -10,7 +10,6 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  ArrowLeft,
   ArrowRight,
   BarChart3,
   Calculator,
@@ -18,7 +17,6 @@ import {
   ChevronDown,
   Clock,
   Code2,
-  Cookie,
   Cpu,
   DollarSign,
   Download,
@@ -80,103 +78,6 @@ const categoryDotAccent: Record<string, string> = {
   fuchsia: "text-fuchsia-600 dark:text-fuchsia-400",
   slate: "text-slate-600 dark:text-slate-300",
 };
-
-interface PageSection {
-  title: string;
-  body: string[];
-  bullets?: string[];
-}
-
-function InfoPageLayout({
-  badge,
-  title,
-  subtitle,
-  updated,
-  icon: Icon,
-  sections,
-  footerNote,
-}: {
-  badge: string;
-  title: string;
-  subtitle: string;
-  updated?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  sections: PageSection[];
-  footerNote?: React.ReactNode;
-}) {
-  const { goHome } = useStore();
-
-  return (
-    <div className="min-h-[70vh] bg-slate-50/70 pb-16 dark:bg-[#071016]">
-      <section className="relative -mt-[84px] overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-emerald-50/25 to-slate-50/70 pt-[84px] dark:border-white/[0.07] dark:from-[#081d18] dark:via-[#071618] dark:to-[#071016]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_75%_at_12%_65%,rgb(16_185_129/0.12),transparent_70%)] dark:bg-[radial-gradient(ellipse_48%_80%_at_12%_65%,rgb(16_185_129/0.16),transparent_70%)]"
-        />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-pattern-sm opacity-45 dark:opacity-25" />
-        <div className="relative mx-auto w-full max-w-5xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={goHome}
-            className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </button>
-
-          <div className="flex items-start gap-4">
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-100/90 text-emerald-700 shadow-sm sm:h-14 sm:w-14 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400">
-              <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
-            </div>
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
-                {badge}
-              </span>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                {title}
-              </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
-                {subtitle}
-              </p>
-              {updated && (
-                <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-500">
-                  Last updated: {updated}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="space-y-5">
-          {sections.map((section) => (
-            <section
-              key={section.title}
-              className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-white/[0.08] dark:bg-[#0d1822]"
-            >
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{section.title}</h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {section.body.map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-                {section.bullets && (
-                  <ul className="ml-5 list-disc space-y-1.5 pt-1">
-                    {section.bullets.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        {footerNote && <div className="mt-8">{footerNote}</div>}
-      </div>
-    </div>
-  );
-}
 
 /* =========================================================
    STYLE 04 · ISOMETRIC 3D GLASS PEDESTAL FLOW
@@ -2090,37 +1991,60 @@ const PRIVACY_SECTIONS = [
   },
 ];
 
-export function PrivacyView() {
+interface LegalAccordionSection {
+  title: string;
+  summary: string;
+  body: string[];
+  bullets?: string[];
+}
+
+function LegalSplitAccordionView({
+  title,
+  subtitle,
+  updated,
+  imageSrc,
+  imageAlt,
+  contactPrompt,
+  sections,
+}: {
+  title: string;
+  subtitle: string;
+  updated: string;
+  imageSrc: string;
+  imageAlt: string;
+  contactPrompt: string;
+  sections: LegalAccordionSection[];
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="tg-priv-page relative isolate -mt-[84px] min-h-[78vh] w-full overflow-x-clip pb-20 pt-[84px]">
+    <div className="tg-legal-page relative isolate -mt-[84px] min-h-[78vh] w-full overflow-x-clip pb-20 pt-[84px]">
       <style>{`
-        .tg-priv-page {
+        .tg-legal-page {
           width: 100%;
           background:
             radial-gradient(ellipse 64% 52% at 24% 38%, rgba(16,185,129,0.12) 0%, transparent 72%),
             #f4faf7;
         }
-        .dark .tg-priv-page {
+        .dark .tg-legal-page {
           background:
             radial-gradient(ellipse 56% 56% at 25% 36%, rgba(16,185,129,0.16) 0%, rgba(12,23,19,0.92) 38%, #06100d 74%),
             #06100d;
         }
-        .tg-priv-wrap {
+        .tg-legal-wrap {
           width: 100%;
           max-width: 1180px;
           margin: 0 auto;
           padding: 36px 16px 0;
         }
         @media (min-width: 640px) {
-          .tg-priv-wrap { padding: 40px 24px 0; }
+          .tg-legal-wrap { padding: 40px 24px 0; }
         }
         @media (min-width: 1024px) {
-          .tg-priv-wrap { padding: 46px 32px 0; }
+          .tg-legal-wrap { padding: 46px 32px 0; }
         }
-        .tg-priv-grid {
+        .tg-legal-grid {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           gap: 36px;
@@ -2128,13 +2052,13 @@ export function PrivacyView() {
           width: 100%;
         }
         @media (min-width: 860px) {
-          .tg-priv-grid {
+          .tg-legal-grid {
             grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
             gap: 52px;
             align-items: center;
           }
         }
-        .tg-priv-shield-frame {
+        .tg-legal-emblem-frame {
           width: 100%;
           max-width: 260px;
           aspect-ratio: 1 / 1;
@@ -2144,7 +2068,7 @@ export function PrivacyView() {
           box-shadow: 0 22px 48px -22px rgba(6,95,70,0.42);
           overflow: hidden;
         }
-        .dark .tg-priv-shield-frame {
+        .dark .tg-legal-emblem-frame {
           max-width: 290px;
           border-radius: 0;
           background: transparent;
@@ -2152,34 +2076,34 @@ export function PrivacyView() {
           box-shadow: none;
           overflow: visible;
         }
-        .dark .tg-priv-shield-img {
+        .dark .tg-legal-emblem-img {
           mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
           -webkit-mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
         }
-        .tg-priv-acc-item {
+        .tg-legal-acc-item {
           border-radius: 16px;
           background: rgba(255,255,255,0.92);
           border: 1px solid rgba(203,213,225,0.88);
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .tg-priv-acc-item-open {
+        .tg-legal-acc-item-open {
           border-color: rgba(16,185,129,0.62);
           box-shadow: 0 12px 30px -18px rgba(16,185,129,0.34);
           background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
         }
-        .dark .tg-priv-acc-item {
+        .dark .tg-legal-acc-item {
           background: linear-gradient(180deg, rgba(13,26,23,0.86) 0%, rgba(8,18,16,0.92) 100%);
           border: 1px solid rgba(255,255,255,0.08);
         }
-        .dark .tg-priv-acc-item:hover {
+        .dark .tg-legal-acc-item:hover {
           border-color: rgba(110,231,183,0.3);
         }
-        .dark .tg-priv-acc-item-open {
+        .dark .tg-legal-acc-item-open {
           background: linear-gradient(135deg, rgba(16,78,60,0.42) 0%, rgba(10,30,25,0.86) 65%, rgba(8,22,19,0.92) 100%);
           border: 1px solid rgba(52,211,153,0.58);
           box-shadow: 0 16px 36px -18px rgba(0,0,0,0.82), 0 0 26px -12px rgba(16,185,129,0.45), inset 0 1px 0 rgba(236,253,245,0.1);
         }
-        .tg-priv-contact-strip {
+        .tg-legal-contact-strip {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -2188,24 +2112,13 @@ export function PrivacyView() {
           padding-top: 18px;
           border-top: 1px solid rgba(15,23,42,0.1);
         }
-        .dark .tg-priv-contact-strip {
+        .dark .tg-legal-contact-strip {
           border-top: 1px solid rgba(255,255,255,0.08);
         }
       `}</style>
 
-      <div className="tg-priv-wrap relative z-10">
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-emerald-700 sm:text-sm dark:text-slate-400 dark:hover:text-emerald-300"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Home
-        </button>
-
-        {/* STYLE 04 · Split Hero 3D Shield & Interactive Accordion */}
-        <div className="tg-priv-grid">
-          {/* LEFT: 3D Emerald Glass Shield + Heading + Updated Pill + Contact Prompt */}
+      <div className="tg-legal-wrap relative z-10">
+        <div className="tg-legal-grid">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -2226,36 +2139,33 @@ export function PrivacyView() {
               <motion.div
                 animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
                 transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
-                className="tg-priv-shield-frame relative z-10 flex items-center justify-center"
+                className="tg-legal-emblem-frame relative z-10 flex items-center justify-center"
               >
                 <img
-                  src="/images/privacy-shield-3d.jpg"
-                  alt="3D translucent emerald glass shield on glowing pedestal"
+                  src={imageSrc}
+                  alt={imageAlt}
                   loading="eager"
                   draggable={false}
-                  className="tg-priv-shield-img h-full w-full scale-[1.12] object-contain"
+                  className="tg-legal-emblem-img h-full w-full scale-[1.12] object-contain"
                 />
               </motion.div>
             </div>
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-              Privacy Policy
+              {title}
             </h1>
 
             <p className="mx-auto mt-2.5 max-w-sm text-sm leading-relaxed text-slate-600 md:mx-0 dark:text-slate-300/80">
-              Clear, plain-English details about what stays on your device and what is stored when
-              you interact with optional server features.
+              {subtitle}
             </p>
 
             <span className="mt-4 inline-flex items-center rounded-full border border-emerald-300/60 bg-emerald-50/80 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-slate-300">
-              Last updated: December 2026
+              Last updated: {updated}
             </span>
 
-            <div className="tg-priv-contact-strip max-w-sm mx-auto md:mx-0">
+            <div className="tg-legal-contact-strip mx-auto max-w-sm md:mx-0">
               <div className="text-left">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Questions about your data?
-                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{contactPrompt}</p>
                 <button
                   type="button"
                   onClick={() => navigate("/contact")}
@@ -2268,28 +2178,27 @@ export function PrivacyView() {
                 type="button"
                 onClick={() => navigate("/contact")}
                 aria-label="Go to Contact page"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/60 bg-white text-emerald-700 transition-all hover:bg-emerald-50 hover:scale-105 dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-emerald-300 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/60 bg-white text-emerald-700 transition-all hover:scale-105 hover:bg-emerald-50 dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-emerald-300 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </motion.div>
 
-          {/* RIGHT: Interactive Expandable Privacy Policy Accordion */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.08 }}
             className="min-w-0 space-y-3"
           >
-            {PRIVACY_SECTIONS.map((sec, idx) => {
+            {sections.map((sec, idx) => {
               const isOpen = openIndex === idx;
               return (
                 <div
                   key={sec.title}
                   className={cn(
-                    "tg-priv-acc-item overflow-hidden",
-                    isOpen && "tg-priv-acc-item-open"
+                    "tg-legal-acc-item overflow-hidden",
+                    isOpen && "tg-legal-acc-item-open"
                   )}
                 >
                   <button
@@ -2357,84 +2266,324 @@ export function PrivacyView() {
   );
 }
 
+export function PrivacyView() {
+  return (
+    <LegalSplitAccordionView
+      title="Privacy Policy"
+      subtitle="Clear, plain-English details about what stays on your device and what is stored when you interact with optional server features."
+      updated="December 2026"
+      imageSrc="/images/privacy-shield-3d.jpg"
+      imageAlt="3D translucent emerald glass shield on glowing pedestal"
+      contactPrompt="Questions about your data?"
+      sections={PRIVACY_SECTIONS}
+    />
+  );
+}
+
+const TERMS_SECTIONS: LegalAccordionSection[] = [
+  {
+    title: "1. Free Use License",
+    summary: "Free for personal, educational, and commercial use",
+    body: [
+      "ToolsGrove tools are free for personal, educational, and commercial use. You may use outputs generated by our calculators, converters, generators, and utilities without attribution.",
+    ],
+  },
+  {
+    title: "2. Acceptable Use",
+    summary: "No spam, malicious payloads, scraping, or impersonation",
+    body: ["When using optional community features (accounts, reviews, contact forms, or APIs), you agree not to:"],
+    bullets: [
+      "Submit spam, malicious payloads, or unlawful content.",
+      "Attempt to disrupt, scrape aggressively, or bypass rate limits and authentication controls.",
+      "Impersonate another person or submit deceptive reviews.",
+    ],
+  },
+  {
+    title: "3. Accuracy & Disclaimer",
+    summary: "Tools provided 'as is' — verify critical outputs",
+    body: [
+      "Tools are provided 'as is' without warranties of any kind. Always independently verify critical financial, medical, legal, cryptographic, or production outputs before relying on them.",
+    ],
+  },
+  {
+    title: "4. Account Responsibility",
+    summary: "Keep passwords confidential; violating accounts may be removed",
+    body: [
+      "If you create an account, you are responsible for keeping your password confidential. We reserve the right to remove accounts or reviews that violate these terms.",
+    ],
+  },
+  {
+    title: "5. Updates to These Terms",
+    summary: "Terms may update periodically; continued use accepts them",
+    body: [
+      "We may update these terms periodically as ToolsGrove grows. Continued use of the site after updates constitutes acceptance of the revised terms.",
+    ],
+  },
+];
+
 export function TermsView() {
   return (
-    <InfoPageLayout
-      badge="Legal"
+    <LegalSplitAccordionView
       title="Terms of Service"
       subtitle="Simple ground rules for using ToolsGrove and our free online utilities."
       updated="December 2026"
-      icon={FileText}
-      sections={[
-        {
-          title: "1. Free Use License",
-          body: [
-            "ToolsGrove tools are free for personal, educational, and commercial use. You may use outputs generated by our calculators, converters, generators, and utilities without attribution.",
-          ],
-        },
-        {
-          title: "2. Acceptable Use",
-          body: ["When using optional community features (accounts, reviews, contact forms, or APIs), you agree not to:"],
-          bullets: [
-            "Submit spam, malicious payloads, or unlawful content.",
-            "Attempt to disrupt, scrape aggressively, or bypass rate limits and authentication controls.",
-            "Impersonate another person or submit deceptive reviews.",
-          ],
-        },
-        {
-          title: "3. Accuracy & Disclaimer",
-          body: [
-            "Tools are provided 'as is' without warranties of any kind. Always independently verify critical financial, medical, legal, cryptographic, or production outputs before relying on them.",
-          ],
-        },
-        {
-          title: "4. Account Responsibility",
-          body: [
-            "If you create an account, you are responsible for keeping your password confidential. We reserve the right to remove accounts or reviews that violate these terms.",
-          ],
-        },
-        {
-          title: "5. Updates to These Terms",
-          body: [
-            "We may update these terms periodically as ToolsGrove grows. Continued use of the site after updates constitutes acceptance of the revised terms.",
-          ],
-        },
-      ]}
+      imageSrc="/images/terms-document-3d.jpg"
+      imageAlt="3D translucent emerald glass document emblem on glowing pedestal"
+      contactPrompt="Questions about these terms?"
+      sections={TERMS_SECTIONS}
     />
   );
 }
 
 export function CookiesView() {
+  const prefersReducedMotion = useReducedMotion();
+
+  const cookieCards: Array<{
+    num: number;
+    title: string;
+    content: React.ReactNode;
+  }> = [
+    {
+      num: 1,
+      title: "Strictly Necessary Session Cookie",
+      content: (
+        <p>
+          When you sign in to an optional ToolsGrove account, we set a single signed HttpOnly cookie
+          named{" "}
+          <code className="tg-ck-code">tg_session</code>. It keeps you authenticated for up to 7
+          days and is deleted when you sign out.
+        </p>
+      ),
+    },
+    {
+      num: 2,
+      title: "Local Browser Storage",
+      content: (
+        <>
+          <p>
+            To improve usability without requiring an account, your browser stores{" "}
+            <code className="tg-ck-code">toolsgrove-state</code> (favorites &amp; recent tools),{" "}
+            <code className="tg-ck-code">toolsgrove-cookie-consent</code> (privacy notice state),
+            and <code className="tg-ck-code">theme</code> (light or dark preference).
+          </p>
+        </>
+      ),
+    },
+    {
+      num: 3,
+      title: "Managing or Clearing Storage",
+      content: (
+        <p>
+          You can clear cookies and local storage at any time via your browser settings. Clearing
+          them will sign you out and reset locally saved preferences without affecting the tools
+          themselves.
+        </p>
+      ),
+    },
+  ];
+
   return (
-    <InfoPageLayout
-      badge="Legal"
-      title="Cookie Policy"
-      subtitle="ToolsGrove keeps cookies and browser storage strictly minimal and transparent."
-      updated="December 2026"
-      icon={Cookie}
-      sections={[
-        {
-          title: "1. Strictly Necessary Session Cookie",
-          body: [
-            "When you sign in to an optional ToolsGrove account, we set a single signed HttpOnly cookie named tg_session. It keeps you authenticated for up to 7 days and is deleted when you sign out.",
-          ],
-        },
-        {
-          title: "2. Local Browser Storage",
-          body: ["To improve usability without requiring an account, your browser stores:"],
-          bullets: [
-            "toolsgrove-state — your local favorite tools and recently used tool list.",
-            "toolsgrove-cookie-consent — remembers that you dismissed the privacy notice.",
-            "theme — remembers your light or dark appearance preference.",
-          ],
-        },
-        {
-          title: "3. Managing or Clearing Storage",
-          body: [
-            "You can clear cookies and local storage at any time via your browser settings. Clearing them will sign you out and reset locally saved preferences without affecting the tools themselves.",
-          ],
-        },
-      ]}
-    />
+    <div className="tg-ck-page relative isolate -mt-[84px] min-h-[78vh] w-full overflow-x-clip pb-20 pt-[84px]">
+      <style>{`
+        .tg-ck-page {
+          width: 100%;
+          background:
+            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(16,185,129,0.12) 0%, transparent 72%),
+            #f4faf7;
+        }
+        .dark .tg-ck-page {
+          background:
+            radial-gradient(ellipse 56% 56% at 25% 36%, rgba(16,185,129,0.16) 0%, rgba(12,23,19,0.92) 38%, #06100d 74%),
+            #06100d;
+        }
+        .tg-ck-wrap {
+          width: 100%;
+          max-width: 1180px;
+          margin: 0 auto;
+          padding: 36px 16px 0;
+        }
+        @media (min-width: 640px) {
+          .tg-ck-wrap { padding: 40px 24px 0; }
+        }
+        @media (min-width: 1024px) {
+          .tg-ck-wrap { padding: 46px 32px 0; }
+        }
+        .tg-ck-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 36px;
+          align-items: start;
+          width: 100%;
+        }
+        @media (min-width: 860px) {
+          .tg-ck-grid {
+            grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+            gap: 52px;
+            align-items: center;
+          }
+        }
+        .tg-ck-vault-frame {
+          width: 100%;
+          max-width: 270px;
+          aspect-ratio: 1 / 1;
+          border-radius: 30px;
+          background: #0c1713;
+          border: 1px solid rgba(16,185,129,0.3);
+          box-shadow: 0 22px 48px -22px rgba(6,95,70,0.42);
+          overflow: hidden;
+        }
+        .dark .tg-ck-vault-frame {
+          max-width: 310px;
+          border-radius: 0;
+          background: transparent;
+          border: none;
+          box-shadow: none;
+          overflow: visible;
+        }
+        .dark .tg-ck-vault-img {
+          mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
+          -webkit-mask-image: radial-gradient(ellipse 48% 49% at 50% 50%, #000 66%, rgba(0,0,0,0.82) 80%, rgba(0,0,0,0.22) 93%, transparent 100%);
+        }
+        .tg-ck-card {
+          display: flex;
+          align-items: flex-start;
+          gap: 18px;
+          padding: 20px 22px;
+          border-radius: 18px;
+          background: rgba(255,255,255,0.92);
+          border: 1px solid rgba(203,213,225,0.88);
+          box-shadow: 0 10px 26px -18px rgba(15,23,42,0.16);
+          transition: border-color 0.22s, box-shadow 0.22s, transform 0.22s;
+        }
+        .tg-ck-card:hover {
+          border-color: rgba(16,185,129,0.52);
+          transform: translateY(-2px);
+        }
+        .dark .tg-ck-card {
+          background: linear-gradient(135deg, rgba(16,44,38,0.56) 0%, rgba(10,22,20,0.88) 58%, rgba(8,18,16,0.94) 100%);
+          border: 1px solid rgba(110,231,183,0.16);
+          box-shadow: 0 18px 40px -22px rgba(0,0,0,0.86), inset 0 1px 0 rgba(236,253,245,0.07);
+        }
+        .dark .tg-ck-card:hover {
+          border-color: rgba(52,211,153,0.48);
+          box-shadow: 0 20px 44px -20px rgba(0,0,0,0.88), 0 0 24px -12px rgba(16,185,129,0.4);
+        }
+        .tg-ck-num {
+          display: flex;
+          height: 44px;
+          width: 44px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 13px;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 18px;
+          font-weight: 800;
+          color: #047857;
+          background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
+          border: 1px solid rgba(16,185,129,0.42);
+        }
+        .dark .tg-ck-num {
+          color: #6ee7b7;
+          background: linear-gradient(145deg, rgba(16,185,129,0.24) 0%, rgba(6,78,59,0.48) 100%);
+          border: 1px solid rgba(110,231,183,0.34);
+          box-shadow: 0 0 20px -6px rgba(52,211,153,0.55), inset 0 1px 0 rgba(236,253,245,0.18);
+        }
+        .tg-ck-code {
+          display: inline;
+          padding: 1px 6px;
+          border-radius: 6px;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 11.5px;
+          color: #065f46;
+          background: rgba(16,185,129,0.12);
+          border: 1px solid rgba(16,185,129,0.25);
+        }
+        .dark .tg-ck-code {
+          color: #a7f3d0;
+          background: rgba(16,185,129,0.14);
+          border: 1px solid rgba(52,211,153,0.28);
+        }
+      `}</style>
+
+      <div className="tg-ck-wrap relative z-10">
+        {/* STYLE 02 · 3D Glass Cookie & Storage Vault Hero */}
+        <div className="tg-ck-grid">
+          {/* LEFT: 3D Glass Cookie & Vault + Heading + 2 Status Pills */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="min-w-0 text-center md:text-left"
+          >
+            <div className="relative mx-auto flex justify-center md:mx-0 md:justify-start">
+              <motion.div
+                aria-hidden
+                animate={prefersReducedMotion ? undefined : { opacity: [0.45, 0.85, 0.45], scale: [0.95, 1.05, 0.95] }}
+                transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(52,211,153,0.34) 0%, rgba(16,185,129,0.12) 48%, transparent 74%)",
+                }}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl md:left-36 md:translate-x-0"
+              />
+              <motion.div
+                animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+                className="tg-ck-vault-frame relative z-10 flex items-center justify-center"
+              >
+                <img
+                  src="/images/cookies-vault-3d.jpg"
+                  alt="3D translucent emerald glass cookie and storage vault on glowing pedestal"
+                  loading="eager"
+                  draggable={false}
+                  className="tg-ck-vault-img h-full w-full scale-[1.1] object-contain"
+                />
+              </motion.div>
+            </div>
+
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              Cookie Policy
+            </h1>
+
+            <p className="mx-auto mt-2.5 max-w-sm text-sm leading-relaxed text-slate-600 md:mx-0 dark:text-slate-300/80">
+              ToolsGrove keeps cookies and browser storage strictly minimal and transparent.
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-white/85 px-3 py-1 font-mono text-[11px] font-semibold text-slate-600 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-slate-300">
+                Last updated: December 2026
+              </span>
+              <span className="inline-flex items-center rounded-full border border-emerald-300/70 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-bold text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300">
+                100% Client-Side
+              </span>
+            </div>
+          </motion.div>
+
+          {/* RIGHT: 3 Numbered Glass Cards */}
+          <div className="min-w-0 space-y-4">
+            {cookieCards.map((card, idx) => (
+              <motion.section
+                key={card.num}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.42, delay: idx * 0.08 }}
+                className="tg-ck-card"
+              >
+                <span className="tg-ck-num">{card.num}</span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-[17px] dark:text-white">
+                    {card.title}
+                  </h2>
+                  <div className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-[13.5px] dark:text-slate-300/82">
+                    {card.content}
+                  </div>
+                </div>
+              </motion.section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
