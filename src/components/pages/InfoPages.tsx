@@ -420,35 +420,144 @@ function IsometricPedestalFlow({ reducedMotion }: { reducedMotion: boolean }) {
                   }}
                 />
 
-                {/* Drifting Ambient Sparkles inside Beam */}
-                {!reducedMotion && (
-                  <>
-                    <motion.circle
-                      cx={cx - 22}
-                      cy={cy - 20}
-                      r="1.8"
-                      fill="#ecfdf5"
-                      animate={{ y: [0, -34], opacity: [0, 0.9, 0] }}
-                      transition={{ duration: 2.8, delay: i * 0.6, repeat: Infinity, ease: "easeOut" }}
-                    />
-                    <motion.circle
-                      cx={cx + 24}
-                      cy={cy - 14}
-                      r="1.5"
-                      fill="#6ee7b7"
-                      animate={{ y: [0, -38], opacity: [0, 0.85, 0] }}
-                      transition={{ duration: 3.3, delay: i * 0.6 + 1, repeat: Infinity, ease: "easeOut" }}
-                    />
-                    <motion.circle
-                      cx={cx + 6}
-                      cy={cy - 26}
-                      r="1.3"
-                      fill="#a7f3d0"
-                      animate={{ y: [0, -30], opacity: [0, 0.75, 0] }}
-                      transition={{ duration: 2.5, delay: i * 0.6 + 0.4, repeat: Infinity, ease: "easeOut" }}
-                    />
-                  </>
-                )}
+                {/* Twinkling Animated 4-Point Stars & Rising Sparkle Particles */}
+                {(() => {
+                  const star4 =
+                    "M0 -9 C1.2 -2.6 2.6 -1.2 9 0 C2.6 1.2 1.2 2.6 0 9 C-1.2 2.6 -2.6 1.2 -9 0 C-2.6 -1.2 -1.2 -2.6 0 -9 Z";
+                  const d = i * 0.48;
+                  return (
+                    <g>
+                      {/* Primary upper-right twinkling star */}
+                      <g transform={`translate(${cx + 44} 38)`}>
+                        <motion.g
+                          animate={
+                            reducedMotion
+                              ? { opacity: 0.92 }
+                              : {
+                                  opacity: [0.42, 1, 0.42],
+                                  scale: [0.72, 1.18, 0.72],
+                                  rotate: [0, 14, 0],
+                                }
+                          }
+                          transition={{ duration: 2.8, delay: d, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <path d={star4} fill="#6ee7b7" filter="url(#iso-glow)" />
+                          <path d={star4} fill="#ecfdf5" transform="scale(0.62)" />
+                        </motion.g>
+                      </g>
+
+                      {/* Secondary upper-left twinkling star */}
+                      <g transform={`translate(${cx - 48} 54)`}>
+                        <motion.g
+                          animate={
+                            reducedMotion
+                              ? { opacity: 0.85 }
+                              : {
+                                  opacity: [0.35, 0.96, 0.35],
+                                  scale: [0.55, 0.92, 0.55],
+                                  rotate: [0, -12, 0],
+                                }
+                          }
+                          transition={{ duration: 3.3, delay: d + 0.7, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <path d={star4} fill="#34d399" filter="url(#iso-soft)" />
+                          <path d={star4} fill="#ecfdf5" transform="scale(0.58)" />
+                        </motion.g>
+                      </g>
+
+                      {/* Lower-right accent star near beam shoulder */}
+                      <g transform={`translate(${cx + 52} 92)`}>
+                        <motion.g
+                          animate={
+                            reducedMotion
+                              ? { opacity: 0.78 }
+                              : {
+                                  opacity: [0.28, 0.92, 0.28],
+                                  scale: [0.38, 0.68, 0.38],
+                                }
+                          }
+                          transition={{ duration: 2.4, delay: d + 1.1, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <path d={star4} fill="#a7f3d0" filter="url(#iso-soft)" />
+                        </motion.g>
+                      </g>
+
+                      {/* Tiny top-center floating crown star */}
+                      <g transform={`translate(${cx - 14} 22)`}>
+                        <motion.g
+                          animate={
+                            reducedMotion
+                              ? { opacity: 0.7 }
+                              : {
+                                  opacity: [0.22, 0.88, 0.22],
+                                  scale: [0.32, 0.56, 0.32],
+                                  y: [2, -6, 2],
+                                }
+                          }
+                          transition={{ duration: 3.1, delay: d + 0.3, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <path d={star4} fill="#ecfdf5" />
+                        </motion.g>
+                      </g>
+
+                      {/* Rising animated mini starlets & luminous orb dust inside beam */}
+                      {!reducedMotion && (
+                        <>
+                          <g transform={`translate(${cx - 28} ${cy - 18})`}>
+                            <motion.g
+                              animate={{ y: [0, -56], opacity: [0, 0.95, 0], scale: [0.35, 0.52, 0.2] }}
+                              transition={{ duration: 3.2, delay: d + 0.2, repeat: Infinity, ease: "easeOut" }}
+                            >
+                              <path d={star4} fill="#d1fae5" />
+                            </motion.g>
+                          </g>
+                          <g transform={`translate(${cx + 28} ${cy - 14})`}>
+                            <motion.g
+                              animate={{ y: [0, -60], opacity: [0, 0.9, 0], scale: [0.3, 0.48, 0.18] }}
+                              transition={{ duration: 3.6, delay: d + 1.4, repeat: Infinity, ease: "easeOut" }}
+                            >
+                              <path d={star4} fill="#a7f3d0" />
+                            </motion.g>
+                          </g>
+                          <motion.circle
+                            cx={cx - 34}
+                            cy={cy - 10}
+                            r="2.2"
+                            fill="#ecfdf5"
+                            filter="url(#iso-soft)"
+                            animate={{ y: [0, -48], opacity: [0, 0.95, 0] }}
+                            transition={{ duration: 2.9, delay: d + 0.5, repeat: Infinity, ease: "easeOut" }}
+                          />
+                          <motion.circle
+                            cx={cx + 34}
+                            cy={cy - 8}
+                            r="2"
+                            fill="#6ee7b7"
+                            filter="url(#iso-soft)"
+                            animate={{ y: [0, -54], opacity: [0, 0.9, 0] }}
+                            transition={{ duration: 3.4, delay: d + 1.1, repeat: Infinity, ease: "easeOut" }}
+                          />
+                          <motion.circle
+                            cx={cx + 8}
+                            cy={cy - 22}
+                            r="1.8"
+                            fill="#a7f3d0"
+                            animate={{ y: [0, -44], opacity: [0, 0.85, 0] }}
+                            transition={{ duration: 2.6, delay: d + 0.8, repeat: Infinity, ease: "easeOut" }}
+                          />
+                          <motion.circle
+                            cx={cx - 10}
+                            cy={cy - 14}
+                            r="1.6"
+                            fill="#34d399"
+                            animate={{ y: [0, -50], opacity: [0, 0.82, 0] }}
+                            transition={{ duration: 3.1, delay: d + 1.8, repeat: Infinity, ease: "easeOut" }}
+                          />
+                        </>
+                      )}
+                    </g>
+                  );
+                })()}
               </g>
             );
           })}
@@ -560,141 +669,890 @@ function IsometricPedestalFlow({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 /* =========================================================
-   STYLE 02 · 3D SPATIAL PILLAR EMBLEMS
+   STYLE 02 · 3D SPATIAL PILLAR EMBLEMS (ANIMATED)
 ========================================================= */
-function PillarEmblem({ kind }: { kind: "target" | "shield" | "gift" | "sync" }) {
+function PillarEmblem({
+  kind,
+  reducedMotion,
+}: {
+  kind: "target" | "shield" | "gift" | "sync";
+  reducedMotion: boolean;
+}) {
+  const starPath = "M0 -8 C1 -2.4 2.4 -1 8 0 C2.4 1 1 2.4 0 8 C-1 2.4 -2.4 1 -8 0 C-2.4 -1 -1 -2.4 0 -8 Z";
+
   if (kind === "target") {
     return (
-      <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden className="drop-shadow-[0_12px_22px_rgba(16,185,129,0.45)]">
+      <svg viewBox="0 0 128 128" width="108" height="108" aria-hidden className="overflow-visible">
         <defs>
-          <radialGradient id="pe-tg-bg" cx="42%" cy="38%" r="58%">
-            <stop offset="0%" stopColor="#a7f3d0" />
-            <stop offset="45%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#064e3b" />
+          <filter id="pe-v3-tg-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5.5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="pe-v3-tg-soft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.4" />
+          </filter>
+          <radialGradient id="pe-v3-tg-aura" cx="50%" cy="48%" r="52%">
+            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.58" />
+            <stop offset="52%" stopColor="#10b981" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
           </radialGradient>
+          {/* Translucent smoked-chrome frosted glass pedestal */}
+          <linearGradient id="pe-v3-tg-ped-side" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#112824" stopOpacity="0.88" />
+            <stop offset="28%" stopColor="#4b6b66" stopOpacity="0.78" />
+            <stop offset="52%" stopColor="#a7f3d0" stopOpacity="0.62" />
+            <stop offset="76%" stopColor="#26433e" stopOpacity="0.84" />
+            <stop offset="100%" stopColor="#0d1f1c" stopOpacity="0.9" />
+          </linearGradient>
+          <radialGradient id="pe-v3-tg-ped-top" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.55" />
+            <stop offset="65%" stopColor="#1f3b36" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.48" />
+          </radialGradient>
+          {/* Thick left-side emerald chrome glass extrusion */}
+          <linearGradient id="pe-v3-tg-slab" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ecfdf5" stopOpacity="0.85" />
+            <stop offset="28%" stopColor="#6ee7b7" stopOpacity="0.65" />
+            <stop offset="65%" stopColor="#065f46" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#022c22" stopOpacity="0.94" />
+          </linearGradient>
+          {/* Translucent glass face outer ring */}
+          <linearGradient id="pe-v3-tg-glass-outer" x1="14%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stopColor="#ecfdf5" stopOpacity="0.86" />
+            <stop offset="32%" stopColor="#6ee7b7" stopOpacity="0.56" />
+            <stop offset="66%" stopColor="#10b981" stopOpacity="0.44" />
+            <stop offset="100%" stopColor="#d1fae5" stopOpacity="0.72" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-glass-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#064e3b" stopOpacity="0.78" />
+            <stop offset="55%" stopColor="#042f2e" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#065f46" stopOpacity="0.72" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-glass-mid" x1="10%" y1="10%" x2="90%" y2="90%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="42%" stopColor="#a7f3d0" stopOpacity="0.78" />
+            <stop offset="82%" stopColor="#34d399" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="#059669" stopOpacity="0.78" />
+          </linearGradient>
+          <radialGradient id="pe-v3-tg-core" cx="46%" cy="42%" r="60%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="40%" stopColor="#d1fae5" />
+            <stop offset="78%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#059669" />
+          </radialGradient>
+          {/* Brushed chrome-emerald arrow shaft & translucent glass fletching */}
+          <linearGradient id="pe-v3-tg-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="38%" stopColor="#cbd5e1" />
+            <stop offset="68%" stopColor="#6ee7b7" />
+            <stop offset="100%" stopColor="#0f766e" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-fin-a" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ecfdf5" stopOpacity="0.9" />
+            <stop offset="52%" stopColor="#6ee7b7" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="#059669" stopOpacity="0.75" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-fin-b" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#a7f3d0" stopOpacity="0.78" />
+            <stop offset="65%" stopColor="#10b981" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#064e3b" stopOpacity="0.78" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-sweep" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#34d399" stopOpacity="0" />
+            <stop offset="48%" stopColor="#6ee7b7" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#ecfdf5" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="pe-v3-tg-spec" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
         </defs>
-        <circle cx="46" cy="50" r="32" fill="url(#pe-tg-bg)" stroke="#6ee7b7" strokeOpacity="0.65" strokeWidth="1.5" />
-        <circle cx="46" cy="50" r="22" fill="#062822" stroke="#6ee7b7" strokeOpacity="0.85" strokeWidth="3.5" />
-        <circle cx="46" cy="50" r="11" fill="#34d399" />
-        <circle cx="46" cy="50" r="4.5" fill="#ecfdf5" />
-        {/* Dart arrow */}
-        <line x1="80" y1="18" x2="48" y2="48" stroke="#ecfdf5" strokeWidth="3.2" strokeLinecap="round" />
-        <polygon points="82,16 74,17 79,25" fill="#6ee7b7" />
-        <polygon points="75,23 68,20 71,27" fill="#34d399" />
-        <circle cx="20" cy="24" r="2.2" fill="#a7f3d0" opacity="0.85" />
-        <circle cx="76" cy="70" r="1.8" fill="#6ee7b7" opacity="0.7" />
+
+        {/* Pulsing luminous emerald ambient aura */}
+        <motion.circle
+          cx="64"
+          cy="58"
+          r="52"
+          fill="url(#pe-v3-tg-aura)"
+          animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.94, 1.06, 0.94] }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+          style={{ transformOrigin: "64px 58px" }}
+        />
+
+        {/* Subtle sweeping ambient motion arc behind left side */}
+        <path
+          d="M 22 72 C 18 46, 30 28, 48 22"
+          fill="none"
+          stroke="url(#pe-v3-tg-sweep)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.75"
+          filter="url(#pe-v3-tg-soft)"
+        />
+        <path
+          d="M 16 78 C 12 58, 18 42, 26 32"
+          fill="none"
+          stroke="url(#pe-v3-tg-sweep)"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
+
+        {/* Style 01 · Frosted Glass & Emerald Chrome Cylindrical Pedestal Base */}
+        <g>
+          <ellipse cx="64" cy="112" rx="34" ry="5.5" fill="#022c22" opacity="0.58" filter="url(#pe-v3-tg-soft)" />
+          {/* Pedestal glass body */}
+          <path
+            d="M 33 100 V 107 A 31 7 0 0 0 95 107 V 100 Z"
+            fill="url(#pe-v3-tg-ped-side)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.45"
+            strokeWidth="0.9"
+          />
+          {/* Pedestal glossy top face catching green bounce light */}
+          <ellipse
+            cx="64"
+            cy="100"
+            rx="31"
+            ry="6.8"
+            fill="url(#pe-v3-tg-ped-top)"
+            stroke="#ecfdf5"
+            strokeOpacity="0.72"
+            strokeWidth="1"
+          />
+          {/* Subtle glowing reflection pool from target disc */}
+          <ellipse cx="64" cy="100" rx="18" ry="3.4" fill="#6ee7b7" opacity="0.42" filter="url(#pe-v3-tg-soft)" />
+        </g>
+
+        {/* Upright 3D Glassmorphic Target Disc (turned slightly right, thick glass edge on left) */}
+        <g>
+          {/* Rear/left extruded thick smoked-glass rim */}
+          <ellipse
+            cx="59.5"
+            cy="58"
+            rx="37.5"
+            ry="40"
+            fill="url(#pe-v3-tg-slab)"
+            stroke="#d1fae5"
+            strokeOpacity="0.55"
+            strokeWidth="1.1"
+          />
+          {/* Mid chrome bevel separator */}
+          <ellipse
+            cx="63"
+            cy="58"
+            rx="37"
+            ry="39.5"
+            fill="#065f46"
+            fillOpacity="0.55"
+            stroke="#ecfdf5"
+            strokeOpacity="0.75"
+            strokeWidth="1.2"
+          />
+
+          {/* Main front frosted translucent glass disc face */}
+          <ellipse
+            cx="65.5"
+            cy="58"
+            rx="36"
+            ry="38.5"
+            fill="url(#pe-v3-tg-glass-outer)"
+            stroke="#ecfdf5"
+            strokeOpacity="0.92"
+            strokeWidth="1.8"
+          />
+
+          {/* Ring 2: smoked emerald glass channel */}
+          <ellipse
+            cx="65.5"
+            cy="58"
+            rx="28.5"
+            ry="30.5"
+            fill="url(#pe-v3-tg-glass-dark)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.62"
+            strokeWidth="1.2"
+          />
+
+          {/* Ring 3: glossy translucent white-mint glass ring */}
+          <ellipse
+            cx="65.5"
+            cy="58"
+            rx="21.5"
+            ry="23"
+            fill="url(#pe-v3-tg-glass-mid)"
+            stroke="#ffffff"
+            strokeOpacity="0.88"
+            strokeWidth="1.3"
+          />
+
+          {/* Ring 4: inner deep emerald channel */}
+          <ellipse
+            cx="65.5"
+            cy="58"
+            rx="14"
+            ry="15"
+            fill="url(#pe-v3-tg-glass-dark)"
+            stroke="#6ee7b7"
+            strokeOpacity="0.75"
+            strokeWidth="1.1"
+          />
+
+          {/* Glowing center bullseye core */}
+          <ellipse
+            cx="65.5"
+            cy="58"
+            rx="8.2"
+            ry="8.8"
+            fill="url(#pe-v3-tg-core)"
+            filter="url(#pe-v3-tg-glow)"
+          />
+          <ellipse cx="65.5" cy="58" rx="3.8" ry="4" fill="#ffffff" />
+
+          {/* Tactile curved glass specular reflections (left & top dome) */}
+          <path
+            d="M 35 46 C 39 28, 56 20, 74 23 C 58 26, 45 36, 40 52 Z"
+            fill="url(#pe-v3-tg-spec)"
+          />
+          <path
+            d="M 35 66 C 38 80, 49 90, 62 93"
+            fill="none"
+            stroke="#ecfdf5"
+            strokeOpacity="0.65"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 94 40 C 98 47, 99.5 55, 99 63"
+            fill="none"
+            stroke="#d1fae5"
+            strokeOpacity="0.58"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+
+          {/* Diagonal subtle glass arrow shadow */}
+          <line
+            x1="67"
+            y1="61"
+            x2="96"
+            y2="46"
+            stroke="#022c22"
+            strokeOpacity="0.4"
+            strokeWidth="4"
+            strokeLinecap="round"
+            filter="url(#pe-v3-tg-soft)"
+          />
+        </g>
+
+        {/* Live pulsing bullseye impact ring */}
+        <motion.circle
+          cx="65.5"
+          cy="58"
+          r="6"
+          fill="none"
+          stroke="#ecfdf5"
+          strokeWidth="1.5"
+          animate={reducedMotion ? undefined : { r: [5, 17], opacity: [0.92, 0] }}
+          transition={{ duration: 2.3, repeat: Infinity, ease: "easeOut" }}
+        />
+
+        {/* Emerald-Chrome 3D Arrow with Translucent Glass Fletching */}
+        <motion.g
+          animate={reducedMotion ? undefined : { x: [0, 1.8, 0], y: [0, -1.8, 0] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+        >
+          {/* Tip contact glow */}
+          <circle cx="65.5" cy="58" r="3.4" fill="#ffffff" opacity="0.9" filter="url(#pe-v3-tg-glow)" />
+          {/* Brushed chrome cylindrical shaft */}
+          <line x1="66" y1="57.5" x2="108" y2="16" stroke="#064e3b" strokeWidth="5.8" strokeLinecap="round" />
+          <line x1="66" y1="57.5" x2="108" y2="16" stroke="url(#pe-v3-tg-chrome)" strokeWidth="3.6" strokeLinecap="round" />
+          <line x1="67" y1="55.5" x2="106.5" y2="16.5" stroke="#ffffff" strokeOpacity="0.92" strokeWidth="1" strokeLinecap="round" />
+
+          {/* Translucent glass feathered fletching — upper fin */}
+          <path
+            d="M 88 36 L 87 20 L 101 8 L 102 22 Z"
+            fill="url(#pe-v3-tg-fin-a)"
+            stroke="#ecfdf5"
+            strokeOpacity="0.88"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+          <line x1="92" y1="31" x2="91" y2="19" stroke="#ecfdf5" strokeOpacity="0.58" strokeWidth="0.9" />
+          <line x1="96.5" y1="27" x2="95.5" y2="14" stroke="#ecfdf5" strokeOpacity="0.58" strokeWidth="0.9" />
+
+          {/* Translucent glass feathered fletching — lower fin */}
+          <path
+            d="M 89 37 L 105 38 L 117 24 L 102 23 Z"
+            fill="url(#pe-v3-tg-fin-b)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.82"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+          <line x1="95" y1="36" x2="107" y2="31" stroke="#d1fae5" strokeOpacity="0.55" strokeWidth="0.9" />
+          <line x1="100" y1="36.5" x2="112" y2="27" stroke="#d1fae5" strokeOpacity="0.55" strokeWidth="0.9" />
+        </motion.g>
+
+        {/* Translucent floating glass micro-bubbles (Style 01 touch) */}
+        <circle cx="29" cy="18" r="4" fill="#d1fae5" fillOpacity="0.45" stroke="#ecfdf5" strokeOpacity="0.72" strokeWidth="0.8" />
+        <circle cx="27.8" cy="16.8" r="1.2" fill="#ffffff" opacity="0.88" />
+        <circle cx="20" cy="80" r="3" fill="#6ee7b7" fillOpacity="0.48" stroke="#ecfdf5" strokeOpacity="0.65" strokeWidth="0.7" />
+        <circle cx="109" cy="60" r="1.9" fill="#a7f3d0" opacity="0.82" />
+
+        {/* Crisp 4-point star sparkles */}
+        <motion.g
+          transform="translate(103 80) scale(0.95)"
+          animate={reducedMotion ? undefined : { scale: [0.68, 1.15, 0.68], opacity: [0.68, 1, 0.68] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#ecfdf5" filter="url(#pe-v3-tg-glow)" />
+        </motion.g>
+        <motion.g
+          transform="translate(36 28) scale(0.55)"
+          animate={reducedMotion ? undefined : { scale: [0.42, 0.72, 0.42], opacity: [0.55, 1, 0.55] }}
+          transition={{ duration: 3.1, delay: 0.6, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#d1fae5" />
+        </motion.g>
+        <motion.g
+          transform="translate(111 71) scale(0.42)"
+          animate={reducedMotion ? undefined : { scale: [0.3, 0.55, 0.3], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 2.9, delay: 1, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#a7f3d0" />
+        </motion.g>
       </svg>
     );
   }
+
   if (kind === "shield") {
     return (
-      <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden className="drop-shadow-[0_12px_22px_rgba(16,185,129,0.45)]">
+      <svg viewBox="0 0 128 128" width="108" height="108" aria-hidden className="overflow-visible">
         <defs>
-          <linearGradient id="pe-sh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#d1fae5" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#34d399" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#064e3b" stopOpacity="0.92" />
+          <filter id="pe-v2-sh-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="pe-v2-sh-soft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.6" />
+          </filter>
+          <radialGradient id="pe-v2-sh-aura" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.54" />
+            <stop offset="56%" stopColor="#10b981" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="pe-v2-sh-slab" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#059669" />
+            <stop offset="60%" stopColor="#065f46" />
+            <stop offset="100%" stopColor="#022c22" />
           </linearGradient>
+          <linearGradient id="pe-v2-sh-outer" x1="12%" y1="6%" x2="88%" y2="96%">
+            <stop offset="0%" stopColor="#ecfdf5" stopOpacity="0.95" />
+            <stop offset="28%" stopColor="#6ee7b7" stopOpacity="0.88" />
+            <stop offset="66%" stopColor="#10b981" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#064e3b" stopOpacity="0.96" />
+          </linearGradient>
+          <linearGradient id="pe-v2-sh-inner" x1="20%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stopColor="#0f766e" stopOpacity="0.82" />
+            <stop offset="48%" stopColor="#064e3b" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#022c22" stopOpacity="0.96" />
+          </linearGradient>
+          <linearGradient id="pe-v2-sh-lock" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="45%" stopColor="#d1fae5" />
+            <stop offset="100%" stopColor="#6ee7b7" />
+          </linearGradient>
+          <linearGradient id="pe-v2-sh-shackle" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#6ee7b7" />
+            <stop offset="40%" stopColor="#ffffff" />
+            <stop offset="75%" stopColor="#d1fae5" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+          <clipPath id="pe-v2-sh-clip">
+            <path d="M64 18 L99 31 V58 C99 82 84 98 64 109 C44 98 29 82 29 58 V31 Z" />
+          </clipPath>
         </defs>
+
+        {/* Pulsing emerald aura */}
+        <motion.circle
+          cx="64"
+          cy="64"
+          r="52"
+          fill="url(#pe-v2-sh-aura)"
+          animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.94, 1.06, 0.94] }}
+          transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+          style={{ transformOrigin: "64px 64px" }}
+        />
+
+        {/* Soft bottom shadow */}
+        <ellipse cx="64" cy="112" rx="24" ry="5" fill="#022c22" opacity="0.52" filter="url(#pe-v2-sh-soft)" />
+
+        {/* Extruded 3D shield rear slab */}
         <path
-          d="M48 12 L78 24 V46 C78 65 65 78 48 86 C31 78 18 65 18 46 V24 Z"
-          fill="url(#pe-sh-bg)"
+          d="M64 21 L101 34 V61 C101 86 85 102 64 113 C43 102 27 86 27 61 V34 Z"
+          fill="url(#pe-v2-sh-slab)"
+          stroke="#6ee7b7"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+        />
+
+        {/* Front crystalline translucent 3D glass shield */}
+        <path
+          d="M64 16 L100 29 V57 C100 82 84 99 64 110 C44 99 28 82 28 57 V29 Z"
+          fill="url(#pe-v2-sh-outer)"
+          stroke="#ecfdf5"
+          strokeOpacity="0.88"
+          strokeWidth="1.8"
+        />
+
+        {/* Left-half faceted specular glass highlight */}
+        <path
+          d="M64 16 L28 29 V57 C28 82 44 99 64 110 Z"
+          fill="#ffffff"
+          fillOpacity="0.16"
+        />
+
+        {/* Inner recessed emerald vault */}
+        <path
+          d="M64 25 L91 35 V56 C91 76 79 90 64 99 C49 90 37 76 37 56 V35 Z"
+          fill="url(#pe-v2-sh-inner)"
           stroke="#a7f3d0"
-          strokeOpacity="0.75"
-          strokeWidth="1.6"
+          strokeOpacity="0.58"
+          strokeWidth="1.3"
         />
-        <path
-          d="M48 20 L70 29 V46 C70 60 60 70 48 77 C36 70 26 60 26 46 V29 Z"
-          fill="#062822"
-          opacity="0.72"
-        />
-        {/* Padlock */}
-        <path
-          d="M40 46 V40 A8 8 0 0 1 56 40 V46"
-          fill="none"
-          stroke="#a7f3d0"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <rect x="36" y="45" width="24" height="19" rx="4.5" fill="#34d399" stroke="#ecfdf5" strokeOpacity="0.5" strokeWidth="1" />
-        <circle cx="48" cy="53" r="2.6" fill="#062822" />
-        <rect x="46.8" y="54" width="2.4" height="5" rx="1" fill="#062822" />
+
+        {/* Animated diagonal glass sheen sweeping across shield */}
+        {!reducedMotion && (
+          <g clipPath="url(#pe-v2-sh-clip)">
+            <motion.rect
+              y="-10"
+              width="22"
+              height="140"
+              transform="rotate(24 64 64)"
+              fill="#ffffff"
+              fillOpacity="0.22"
+              animate={{ x: [-40, 145] }}
+              transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }}
+            />
+          </g>
+        )}
+
+        {/* Padlock drop shadow */}
+        <rect x="49" y="57" width="32" height="27" rx="6.5" fill="#022c22" opacity="0.55" filter="url(#pe-v2-sh-soft)" />
+
+        {/* 3D Glossy White-Mint Padlock */}
+        <g>
+          {/* Metallic curved shackle */}
+          <path
+            d="M52 58 V49 A12 12 0 0 1 76 49 V58"
+            fill="none"
+            stroke="#065f46"
+            strokeWidth="7.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M52 58 V49 A12 12 0 0 1 76 49 V58"
+            fill="none"
+            stroke="url(#pe-v2-sh-shackle)"
+            strokeWidth="5.2"
+            strokeLinecap="round"
+          />
+          {/* Shackle inner specular glint */}
+          <path
+            d="M54 49 A10 10 0 0 1 68 39.8"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            opacity="0.95"
+          />
+
+          {/* Rounded 3D padlock body */}
+          <rect
+            x="47"
+            y="55"
+            width="34"
+            height="27"
+            rx="6.5"
+            fill="url(#pe-v2-sh-lock)"
+            stroke="#ffffff"
+            strokeOpacity="0.88"
+            strokeWidth="1.2"
+          />
+          {/* Top glossy bevel edge */}
+          <line x1="53" y1="57.2" x2="75" y2="57.2" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="1.2" strokeLinecap="round" />
+          {/* Bottom shading strip */}
+          <path d="M49 76 C56 80 72 80 79 76 L79 77 C78 80 76 82 73 82 H55 C52 82 50 80 49 77 Z" fill="#059669" opacity="0.32" />
+
+          {/* Glowing dark keyhole */}
+          <circle cx="64" cy="66.2" r="3.8" fill="#064e3b" />
+          <path d="M62 67.5 H66 L67.2 75 H60.8 Z" fill="#064e3b" />
+          <circle cx="64" cy="65.6" r="1.4" fill="#34d399" opacity="0.65" />
+        </g>
+
+        {/* Crisp 4-point star sparkles */}
+        <motion.g
+          transform="translate(99 24) scale(0.9)"
+          animate={reducedMotion ? undefined : { scale: [0.68, 1.12, 0.68], opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#ecfdf5" filter="url(#pe-v2-sh-glow)" />
+        </motion.g>
+        <motion.g
+          transform="translate(26 42) scale(0.55)"
+          animate={reducedMotion ? undefined : { scale: [0.4, 0.68, 0.4], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 3.1, delay: 0.7, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#a7f3d0" />
+        </motion.g>
+        <circle cx="94" cy="92" r="2" fill="#6ee7b7" opacity="0.82" />
+        <circle cx="34" cy="22" r="1.6" fill="#ecfdf5" opacity="0.78" />
       </svg>
     );
   }
+
   if (kind === "gift") {
     return (
-      <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden className="drop-shadow-[0_12px_22px_rgba(16,185,129,0.45)]">
+      <svg viewBox="0 0 128 128" width="108" height="108" aria-hidden className="overflow-visible">
         <defs>
-          <linearGradient id="pe-gf-top" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#a7f3d0" />
-            <stop offset="100%" stopColor="#10b981" />
-          </linearGradient>
-          <linearGradient id="pe-gf-left" x1="0%" y1="0%" x2="0%" y2="100%">
+          <filter id="pe-v2-gf-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="pe-v2-gf-soft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.6" />
+          </filter>
+          <radialGradient id="pe-v2-gf-aura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.56" />
+            <stop offset="56%" stopColor="#10b981" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="pe-v2-gf-left" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#34d399" />
-            <stop offset="100%" stopColor="#065f46" />
+            <stop offset="60%" stopColor="#10b981" />
+            <stop offset="100%" stopColor="#047857" />
           </linearGradient>
-          <linearGradient id="pe-gf-right" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id="pe-v2-gf-right" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#064e3b" />
+            <stop offset="55%" stopColor="#065f46" />
+            <stop offset="100%" stopColor="#022c22" />
+          </linearGradient>
+          <linearGradient id="pe-v2-gf-top" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#d1fae5" />
+            <stop offset="55%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#059669" />
+          </linearGradient>
+          <linearGradient id="pe-v2-gf-ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="50%" stopColor="#d1fae5" />
+            <stop offset="100%" stopColor="#6ee7b7" />
+          </linearGradient>
+          <linearGradient id="pe-v2-gf-bow-bright" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="55%" stopColor="#d1fae5" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+          <linearGradient id="pe-v2-gf-bow-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#a7f3d0" />
+            <stop offset="100%" stopColor="#059669" />
           </linearGradient>
         </defs>
-        {/* Box body */}
-        <polygon points="20,42 48,56 48,82 20,68" fill="url(#pe-gf-left)" stroke="#6ee7b7" strokeOpacity="0.4" strokeWidth="1" />
-        <polygon points="76,42 48,56 48,82 76,68" fill="url(#pe-gf-right)" stroke="#6ee7b7" strokeOpacity="0.4" strokeWidth="1" />
-        {/* Lid */}
-        <polygon points="48,24 80,38 48,52 16,38" fill="url(#pe-gf-top)" stroke="#ecfdf5" strokeOpacity="0.55" strokeWidth="1" />
-        {/* Vertical ribbons */}
-        <polygon points="31,47.5 37,50.5 37,76.5 31,73.5" fill="#ecfdf5" opacity="0.72" />
-        <polygon points="65,47.5 59,50.5 59,76.5 65,73.5" fill="#d1fae5" opacity="0.6" />
-        {/* Bow loops */}
-        <ellipse cx="40" cy="24" rx="10" ry="6" transform="rotate(-28 40 24)" fill="none" stroke="#ecfdf5" strokeWidth="3.2" />
-        <ellipse cx="56" cy="24" rx="10" ry="6" transform="rotate(28 56 24)" fill="none" stroke="#a7f3d0" strokeWidth="3.2" />
-        <circle cx="48" cy="28" r="4" fill="#ecfdf5" />
-        <circle cx="20" cy="22" r="2.2" fill="#a7f3d0" opacity="0.9" />
-        <circle cx="76" cy="18" r="1.8" fill="#6ee7b7" opacity="0.85" />
+
+        {/* Pulsing aura */}
+        <motion.circle
+          cx="64"
+          cy="64"
+          r="52"
+          fill="url(#pe-v2-gf-aura)"
+          animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.94, 1.07, 0.94] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+          style={{ transformOrigin: "64px 64px" }}
+        />
+
+        {/* Ground contact shadow */}
+        <ellipse cx="64" cy="108" rx="34" ry="7" fill="#022c22" opacity="0.54" filter="url(#pe-v2-gf-soft)" />
+
+        {/* 3D Glass Gift Cube Body */}
+        <g>
+          {/* Left face */}
+          <polygon
+            points="28,54 64,71 64,106 28,89"
+            fill="url(#pe-v2-gf-left)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.62"
+            strokeWidth="1.2"
+          />
+          {/* Right face */}
+          <polygon
+            points="100,54 64,71 64,106 100,89"
+            fill="url(#pe-v2-gf-right)"
+            stroke="#6ee7b7"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+          {/* Subtle glowing edge ridge down center */}
+          <line x1="64" y1="71" x2="64" y2="106" stroke="#ecfdf5" strokeOpacity="0.55" strokeWidth="1.2" />
+
+          {/* Glossy vertical wrap ribbons */}
+          <polygon points="41.5,60.3 50.5,64.6 50.5,99.6 41.5,95.3" fill="url(#pe-v2-gf-ribbon)" opacity="0.92" />
+          <polygon points="86.5,60.3 77.5,64.6 77.5,99.6 86.5,95.3" fill="url(#pe-v2-gf-ribbon)" opacity="0.72" />
+
+          {/* Contact shadow band under overhanging lid */}
+          <polygon points="28,54 64,71 64,77 28,60" fill="#022c22" opacity="0.34" />
+          <polygon points="100,54 64,71 64,77 100,60" fill="#022c22" opacity="0.42" />
+        </g>
+
+        {/* Gently bobbing 3D Beveled Lid + Sculpted Volumetric Satin Bow */}
+        <motion.g
+          animate={reducedMotion ? undefined : { y: [0, -3.5, 0] }}
+          transition={{ duration: 3.3, repeat: Infinity, ease: "easeInOut" }}
+        >
+          {/* Lid vertical side skirts */}
+          <polygon points="22,45 64,65 64,73 22,53" fill="#059669" stroke="#a7f3d0" strokeOpacity="0.55" strokeWidth="1" />
+          <polygon points="106,45 64,65 64,73 106,53" fill="#064e3b" stroke="#6ee7b7" strokeOpacity="0.4" strokeWidth="1" />
+          {/* Lid ribbon side tabs */}
+          <polygon points="38,52.6 48,57.4 48,65.4 38,60.6" fill="#ecfdf5" opacity="0.95" />
+          <polygon points="90,52.6 80,57.4 80,65.4 90,60.6" fill="#a7f3d0" opacity="0.78" />
+
+          {/* Lid top diamond surface */}
+          <polygon
+            points="64,25 106,45 64,65 22,45"
+            fill="url(#pe-v2-gf-top)"
+            stroke="#ecfdf5"
+            strokeOpacity="0.86"
+            strokeWidth="1.4"
+          />
+          {/* Crossed top ribbons */}
+          <polygon points="39,37 89,53 79,57.8 29,41.8" fill="#ecfdf5" opacity="0.85" />
+          <polygon points="89,37 39,53 49,57.8 99,41.8" fill="#d1fae5" opacity="0.85" />
+
+          {/* Back tucked bow loops */}
+          <path
+            d="M64 36 C56 20, 36 16, 38 28 C40 36, 56 38, 64 36 Z"
+            fill="url(#pe-v2-gf-bow-dark)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.55"
+            strokeWidth="0.9"
+          />
+          <path
+            d="M64 36 C72 20, 92 16, 90 28 C88 36, 72 38, 64 36 Z"
+            fill="url(#pe-v2-gf-bow-dark)"
+            stroke="#a7f3d0"
+            strokeOpacity="0.55"
+            strokeWidth="0.9"
+          />
+
+          {/* Volumetric bright front bow loops */}
+          <path
+            d="M64 37 C54 19, 32 21, 35 32 C37 40, 56 41, 64 37 Z"
+            fill="url(#pe-v2-gf-bow-bright)"
+            stroke="#ffffff"
+            strokeOpacity="0.85"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M64 37 C74 19, 96 21, 93 32 C91 40, 72 41, 64 37 Z"
+            fill="url(#pe-v2-gf-bow-bright)"
+            stroke="#ffffff"
+            strokeOpacity="0.85"
+            strokeWidth="1.1"
+          />
+          {/* Inner crease depth curves */}
+          <path d="M40 31 C45 34, 54 35, 60 35" fill="none" stroke="#059669" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M88 31 C83 34, 74 35, 68 35" fill="none" stroke="#059669" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
+
+          {/* Satin center knot */}
+          <ellipse cx="64" cy="37" rx="7" ry="6" fill="url(#pe-v2-gf-bow-bright)" stroke="#ffffff" strokeWidth="1.1" filter="url(#pe-v2-gf-glow)" />
+        </motion.g>
+
+        {/* Rising twinkling sparkles bursting from gift */}
+        <motion.g
+          transform="translate(96 26) scale(0.88)"
+          animate={reducedMotion ? undefined : { y: [0, -6, 0], opacity: [0.65, 1, 0.65], scale: [0.7, 1.1, 0.7] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#ecfdf5" filter="url(#pe-v2-gf-glow)" />
+        </motion.g>
+        <motion.g
+          transform="translate(30 28) scale(0.62)"
+          animate={reducedMotion ? undefined : { y: [0, -5, 0], opacity: [0.55, 1, 0.55], scale: [0.46, 0.72, 0.46] }}
+          transition={{ duration: 2.9, delay: 0.5, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d={starPath} fill="#a7f3d0" />
+        </motion.g>
+        <circle cx="64" cy="14" r="2.2" fill="#ecfdf5" opacity="0.88" />
+        <circle cx="104" cy="64" r="1.8" fill="#6ee7b7" opacity="0.78" />
+        <circle cx="22" cy="72" r="1.7" fill="#a7f3d0" opacity="0.76" />
       </svg>
     );
   }
+
   return (
-    <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden className="drop-shadow-[0_12px_22px_rgba(16,185,129,0.45)]">
+    <svg viewBox="0 0 128 128" width="108" height="108" aria-hidden className="overflow-visible">
       <defs>
-        <linearGradient id="pe-sy-1" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#a7f3d0" />
-          <stop offset="100%" stopColor="#10b981" />
+        <filter id="pe-v2-sy-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4.5" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="pe-v2-sy-soft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
+        <radialGradient id="pe-v2-sy-aura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#5eead4" stopOpacity="0.54" />
+          <stop offset="56%" stopColor="#0ea5e9" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="pe-v2-sy-ring-a" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ecfdf5" />
+          <stop offset="32%" stopColor="#6ee7b7" />
+          <stop offset="68%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#065f46" />
         </linearGradient>
-        <linearGradient id="pe-sy-2" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#5eead4" />
-          <stop offset="100%" stopColor="#0ea5e9" />
+        <linearGradient id="pe-v2-sy-ring-b" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#0284c7" />
+          <stop offset="42%" stopColor="#38bdf8" />
+          <stop offset="76%" stopColor="#5eead4" />
+          <stop offset="100%" stopColor="#ecfdf5" />
         </linearGradient>
+        <radialGradient id="pe-v2-sy-sphere" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="28%" stopColor="#a7f3d0" />
+          <stop offset="64%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#064e3b" />
+        </radialGradient>
       </defs>
-      {/* Interlocking 3D orbital sync rings */}
-      <ellipse
-        cx="48"
-        cy="48"
-        rx="32"
-        ry="15"
-        transform="rotate(-32 48 48)"
-        fill="none"
-        stroke="url(#pe-sy-1)"
-        strokeWidth="5"
-        strokeLinecap="round"
+
+      {/* Dual-tone emerald-cyan aura */}
+      <motion.circle
+        cx="64"
+        cy="64"
+        r="52"
+        fill="url(#pe-v2-sy-aura)"
+        animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.94, 1.07, 0.94] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "64px 64px" }}
       />
-      <ellipse
-        cx="48"
-        cy="48"
-        rx="32"
-        ry="15"
-        transform="rotate(32 48 48)"
-        fill="none"
-        stroke="url(#pe-sy-2)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <circle cx="48" cy="48" r="10" fill="#062822" stroke="#6ee7b7" strokeWidth="2.2" />
-      <circle cx="48" cy="48" r="4" fill="#a7f3d0" />
-      <circle cx="72" cy="30" r="3.2" fill="#ecfdf5" />
-      <circle cx="24" cy="66" r="3" fill="#5eead4" />
+
+      {/* Soft contact shadow */}
+      <ellipse cx="64" cy="108" rx="28" ry="5.5" fill="#022c22" opacity="0.48" filter="url(#pe-v2-sy-soft)" />
+
+      {/* Back half of Ring A (behind glowing core sphere) */}
+      <g transform="rotate(-30 64 64)">
+        <path
+          d="M 20 64 A 44 19 0 0 1 108 64"
+          fill="none"
+          stroke="url(#pe-v2-sy-ring-a)"
+          strokeWidth="9.5"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
+        <path
+          d="M 20 64 A 44 19 0 0 1 108 64"
+          fill="none"
+          stroke="#ecfdf5"
+          strokeOpacity="0.42"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Back half of Ring B (behind glowing core sphere) */}
+      <g transform="rotate(30 64 64)">
+        <path
+          d="M 20 64 A 44 19 0 0 1 108 64"
+          fill="none"
+          stroke="url(#pe-v2-sy-ring-b)"
+          strokeWidth="9.5"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
+      </g>
+
+      {/* Luminous 3D Crystalline Core Sphere */}
+      <motion.g
+        animate={reducedMotion ? undefined : { scale: [0.95, 1.05, 0.95] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "64px 64px" }}
+      >
+        <circle cx="64" cy="64" r="18" fill="#34d399" opacity="0.28" filter="url(#pe-v2-sy-glow)" />
+        <circle cx="64" cy="64" r="15.5" fill="url(#pe-v2-sy-sphere)" stroke="#d1fae5" strokeOpacity="0.88" strokeWidth="1.2" />
+        <ellipse cx="58.5" cy="58" rx="4.8" ry="2.8" transform="rotate(-34 58.5 58)" fill="#ffffff" opacity="0.9" />
+      </motion.g>
+
+      {/* Front half of Ring A (in front of sphere for real 3D gyroscopic depth) */}
+      <g transform="rotate(-30 64 64)">
+        <path
+          d="M 20 64 A 44 19 0 0 0 108 64"
+          fill="none"
+          stroke="url(#pe-v2-sy-ring-a)"
+          strokeWidth="10.2"
+          strokeLinecap="round"
+          filter="url(#pe-v2-sy-glow)"
+        />
+        <path
+          d="M 28 70 A 41 16 0 0 0 100 70"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity="0.8"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Front half of Ring B (in front of sphere) */}
+      <g transform="rotate(30 64 64)">
+        <path
+          d="M 20 64 A 44 19 0 0 0 108 64"
+          fill="none"
+          stroke="url(#pe-v2-sy-ring-b)"
+          strokeWidth="10.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 28 70 A 41 16 0 0 0 100 70"
+          fill="none"
+          stroke="#e0f2fe"
+          strokeOpacity="0.85"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Animated orbiting glowing satellite pearls */}
+      <motion.g
+        animate={reducedMotion ? undefined : { opacity: [0.75, 1, 0.75], scale: [0.92, 1.12, 0.92] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "64px 64px" }}
+      >
+        <circle cx="96" cy="40" r="4.8" fill="#ecfdf5" filter="url(#pe-v2-sy-glow)" />
+        <circle cx="96" cy="40" r="2.6" fill="#ffffff" />
+        <circle cx="32" cy="88" r="4.4" fill="#5eead4" filter="url(#pe-v2-sy-glow)" />
+        <circle cx="32" cy="88" r="2.2" fill="#e0f2fe" />
+      </motion.g>
+
+      {/* Crisp 4-point star sparkles */}
+      <motion.g
+        transform="translate(98 22) scale(0.75)"
+        animate={reducedMotion ? undefined : { scale: [0.55, 0.92, 0.55], opacity: [0.65, 1, 0.65] }}
+        transition={{ duration: 2.7, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <path d={starPath} fill="#ecfdf5" filter="url(#pe-v2-sy-glow)" />
+      </motion.g>
+      <circle cx="28" cy="36" r="2" fill="#a7f3d0" opacity="0.82" />
+      <circle cx="102" cy="84" r="1.8" fill="#5eead4" opacity="0.78" />
     </svg>
   );
 }
@@ -1044,31 +1902,39 @@ export function AboutView() {
 
       <div className="mx-auto w-full max-w-5xl space-y-12 px-4 pt-14 sm:px-6 lg:px-8">
         {/* STYLE 02 · 4-Column 3D Spatial Pillar Cards */}
-        <section className="grid grid-cols-1 gap-x-4 gap-y-12 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid grid-cols-1 gap-x-4 gap-y-16 pt-10 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar, idx) => (
             <motion.div
               key={pillar.title}
               {...fadeUp(idx * 0.08)}
               whileHover={prefersReducedMotion ? undefined : { y: -6 }}
-              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-5 pb-6 pt-14 text-center shadow-sm transition-colors hover:border-emerald-400/55 dark:border-white/[0.08] dark:bg-[#0a1616] dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.75)] dark:hover:border-emerald-500/45"
+              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-5 pb-6 pt-16 text-center shadow-sm transition-colors hover:border-emerald-400/55 dark:border-white/[0.08] dark:bg-[#0a1616] dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.75)] dark:hover:border-emerald-500/45"
             >
-              {/* Subtle top emerald specular line */}
+              {/* Subtle top emerald specular line & ambient lit glow pool */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent opacity-40 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/65 to-transparent opacity-50 transition-opacity duration-300 group-hover:opacity-100"
               />
-              {/* Floating 3D Illustrated Emblem */}
+              <span
+                aria-hidden
+                style={{
+                  background:
+                    "radial-gradient(ellipse at 50% 0%, rgba(52,211,153,0.18) 0%, rgba(16,185,129,0.06) 42%, transparent 74%)",
+                }}
+                className="pointer-events-none absolute inset-x-0 top-0 h-20 rounded-t-2xl opacity-65 transition-opacity duration-300 group-hover:opacity-100"
+              />
+              {/* Floating 3D Animated Emblem */}
               <motion.div
-                animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
+                animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
                 transition={{
                   duration: 3.8 + idx * 0.35,
                   delay: idx * 0.3,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 transition-transform duration-300 group-hover:scale-105"
+                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 transition-transform duration-300 group-hover:scale-105"
               >
-                <PillarEmblem kind={pillar.kind} />
+                <PillarEmblem kind={pillar.kind} reducedMotion={Boolean(prefersReducedMotion)} />
               </motion.div>
 
               <h3 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
@@ -1081,23 +1947,15 @@ export function AboutView() {
           ))}
         </section>
 
-        {/* Category Spotlight Container */}
-        <motion.section
-          {...fadeUp(0.1)}
-          className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-emerald-500/20 dark:bg-[#081B15] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.8)]"
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[520px] -translate-x-1/2 rounded-full bg-emerald-400/18 blur-[80px] dark:bg-emerald-500/16"
-          />
-
-          <div className="relative text-center">
+        {/* Category Directory */}
+        <motion.section {...fadeUp(0.1)} className="relative py-2">
+          <div className="text-center">
             <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
-              {`Our Tool Catalog — ${categories.length} Focused Categories`}
+              Our Tool Catalog
             </h2>
           </div>
 
-          <div className="relative mt-6 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             {categories.map((cat, idx) => {
               const CatIcon = categoryIconMap[cat.iconName] || Wrench;
               const iconColor = categoryDotAccent[cat.accent] ?? "text-emerald-500";
@@ -1119,21 +1977,6 @@ export function AboutView() {
                 </motion.button>
               );
             })}
-          </div>
-
-          <div className="relative mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => navigate("/tools")}
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-600 dark:text-emerald-300 dark:hover:text-emerald-200"
-            >
-              <span>
-                {`Explore ${totalToolCount}+ browser-based tools across ${categories.length} categories`}
-              </span>
-              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
-                →
-              </span>
-            </button>
           </div>
         </motion.section>
 
