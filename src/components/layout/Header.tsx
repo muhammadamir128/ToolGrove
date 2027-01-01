@@ -300,21 +300,22 @@ export function Header() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-1.5 p-0.5 sm:grid-cols-2 md:grid-cols-3">
-                      {categories.map((cat) => {
+                      {categories.map((cat, idx) => {
                         const Icon = iconMap[cat.iconName] || Grid3x3;
                         const active = view === "category" && categoryId === cat.id;
                         return (
                           <DropdownMenuItem
                             key={cat.id}
                             onClick={() => openCategory(cat.id)}
+                            style={{ "--stagger": idx } as React.CSSProperties}
                             className={cn(
-                              "group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-all duration-150",
+                              "tg-stagger-tile group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-all duration-150 active:scale-[0.98]",
                               active
                                 ? "bg-emerald-50 dark:bg-emerald-950/50"
                                 : "hover:bg-emerald-50/80 focus:bg-emerald-50/80 dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
                             )}
                           >
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs transition-transform group-hover:scale-105">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-md">
                               <Icon className="h-4 w-4 text-white" />
                             </div>
                             <div className="flex min-w-0 flex-1 flex-col">
@@ -392,18 +393,19 @@ export function Header() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                      {popularTools.map((tool) => {
+                      {popularTools.map((tool, idx) => {
                         const cat = getCategoryById(tool.categoryId);
                         const Icon = (cat && iconMap[cat.iconName]) || Wrench;
                         return (
                           <DropdownMenuItem
                             key={tool.id}
                             onClick={() => openTool(tool.id)}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-emerald-50/80 focus:bg-emerald-50/80 dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
+                            style={{ "--stagger": idx } as React.CSSProperties}
+                            className="tg-stagger-tile group flex cursor-pointer items-center gap-2.5 rounded-xl p-2 transition-all duration-150 hover:bg-emerald-50/80 focus:bg-emerald-50/80 active:scale-[0.98] dark:hover:bg-white/[0.06] dark:focus:bg-white/[0.06]"
                           >
                             <div
                               className={cn(
-                                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-xs",
+                                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-md",
                                 cat?.color ?? "from-emerald-500 to-teal-600"
                               )}
                             >

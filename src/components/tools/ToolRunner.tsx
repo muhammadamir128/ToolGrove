@@ -543,14 +543,17 @@ function MiniToolCard({
   const tileStyle = accentTileMap[accent] ?? accentTileMap.emerald;
 
   return (
-    <button
+    <motion.button
       type="button"
+      whileHover={{ x: 2 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ duration: 0.15 }}
       onClick={() => openTool(toolId)}
-      className="group flex w-full items-center gap-3 rounded-xl border border-slate-200/85 bg-slate-50/70 p-2.5 text-left transition-all hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-emerald-400/45 dark:hover:bg-white/[0.06]"
+      className="group flex w-full items-center gap-3 rounded-xl border border-slate-200/85 bg-slate-50/70 p-2.5 text-left transition-colors hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-emerald-400/45 dark:hover:bg-white/[0.06]"
     >
       <div
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3",
           tileStyle
         )}
       >
@@ -563,6 +566,6 @@ function MiniToolCard({
         <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{desc}</p>
       </div>
       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400" />
-    </button>
+    </motion.button>
   );
 }

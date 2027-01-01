@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/home/Hero";
@@ -160,35 +160,37 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <ScrollProgress />
-      <SEOMeta />
-      <AccessibilityProvider>
-        <Header />
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col bg-background">
+        <ScrollProgress />
+        <SEOMeta />
+        <AccessibilityProvider>
+          <Header />
 
-        <main id="main-content" className="flex-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${route.view}:${route.toolId ?? route.categoryId ?? route.blogSlug ?? ""}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              {renderView(route)}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+          <main id="main-content" className="flex-1">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${route.view}:${route.toolId ?? route.categoryId ?? route.blogSlug ?? ""}`}
+                initial={{ opacity: 0, y: 12, scale: 0.994 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.996 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {renderView(route)}
+              </motion.div>
+            </AnimatePresence>
+          </main>
 
-        <Footer />
-        <BackToTop />
-        <CommandPalette />
-        <CompareBar />
-        <KeyboardShortcuts />
-        <KeyboardNav />
-        <CookieConsent />
-        <RequestToolModal />
-      </AccessibilityProvider>
-    </div>
+          <Footer />
+          <BackToTop />
+          <CommandPalette />
+          <CompareBar />
+          <KeyboardShortcuts />
+          <KeyboardNav />
+          <CookieConsent />
+          <RequestToolModal />
+        </AccessibilityProvider>
+      </div>
+    </MotionConfig>
   );
 }

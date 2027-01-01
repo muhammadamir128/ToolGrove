@@ -165,6 +165,8 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.99 }}
         viewport={{ once: true, margin: "-20px" }}
         transition={{ duration: 0.25, delay: Math.min((index % 10) * 0.025, 0.2) }}
         onClick={() => openTool(tool.id)}
