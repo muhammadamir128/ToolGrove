@@ -92,11 +92,14 @@ export function ToolOfTheDay() {
       <style>{`
         .tg-totd-banner {
           position: relative;
-          overflow: visible;
-          border-radius: 0;
-          border: none;
-          background: transparent;
-          box-shadow: none;
+          overflow: hidden;
+          border-radius: 24px;
+          border: 1px solid #a9c8b8;
+          background: linear-gradient(135deg, #d5e4dc 0%, #dfece6 52%, #cfe3d9 100%);
+          box-shadow: 0 18px 42px -18px rgba(14, 107, 80, 0.24), 0 4px 14px -6px rgba(17, 33, 28, 0.08);
+        }
+        .tg-totd-banner:hover {
+          border-color: #82b59b;
         }
         .dark .tg-totd-banner {
           overflow: hidden;
@@ -294,7 +297,7 @@ export function ToolOfTheDay() {
               className="tg-totd-art-btn group/art focus-visible:outline-emerald-600"
             >
               <img
-                src="/images/discount-workbench-light.png"
+                src="/images/discount-workbench-light.png?v=2"
                 alt="3D isometric discount calculator workbench showing receipts, percentage savings ring, and sale tags"
                 loading="eager"
                 className="mx-auto w-full max-w-[660px] object-contain transition-transform duration-500 group-hover/art:scale-[1.02] dark:hidden"

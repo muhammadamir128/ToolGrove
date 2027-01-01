@@ -71,11 +71,11 @@ export function UserSummary({ user }: { user: UserProfile }) {
 
 export function AuthHeading({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+    <div className="mb-4">
+      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
         {title}
       </h1>
-      <p className="mt-2 text-sm text-slate-600 sm:text-[15px] dark:text-slate-400">
+      <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
         {children}
       </p>
     </div>
@@ -127,9 +127,107 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const { goHome } = useStore();
 
   return (
-    <div className="grid min-h-dvh w-full bg-[#e4ece7] dark:bg-[#081217] md:grid-cols-2 xl:grid-cols-[minmax(0,11fr)_minmax(0,10fr)]">
+    <div className="tg-auth-shell">
+      <style>{`
+        .tg-auth-shell {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          width: 100%;
+          max-width: 100%;
+          min-height: 100dvh;
+          overflow-x: hidden;
+          background: #e4ece7;
+        }
+        .dark .tg-auth-shell {
+          background: #081217;
+        }
+        .tg-auth-aside {
+          display: none;
+          position: relative;
+          min-width: 0;
+          height: 100dvh;
+          position: sticky;
+          top: 0;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: clamp(16px, 3vh, 32px);
+          overflow: hidden;
+          padding: clamp(20px, 3.8vh, 44px) clamp(24px, 3.5vw, 56px);
+          background: linear-gradient(135deg, #06211a 0%, #041713 55%, #06201a 100%);
+          color: #ffffff;
+        }
+        .tg-auth-right {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          width: 100%;
+          min-height: 100dvh;
+          overflow-x: hidden;
+          background: #e4ece7;
+        }
+        .dark .tg-auth-right {
+          background: #081217;
+        }
+        .tg-auth-topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          width: 100%;
+          flex-shrink: 0;
+          padding: clamp(12px, 2vh, 20px) clamp(16px, 2.6vw, 32px);
+        }
+        .tg-auth-mobile-brand {
+          display: flex;
+          min-width: 0;
+        }
+        .tg-auth-main {
+          display: flex;
+          flex: 1;
+          align-items: center;
+          justify-content: center;
+          min-width: 0;
+          width: 100%;
+          padding: 0 clamp(16px, 3vw, 36px) clamp(20px, 3.2vh, 36px);
+        }
+        .tg-auth-card {
+          width: 100%;
+          max-width: 420px;
+          min-width: 0;
+        }
+        .tg-auth-hero-title {
+          font-size: clamp(1.85rem, 3.2vw, 3.1rem);
+          line-height: 1.08;
+        }
+        .tg-auth-benefits {
+          margin-top: clamp(18px, 3vh, 36px);
+          display: flex;
+          flex-direction: column;
+          gap: clamp(12px, 2.1vh, 20px);
+        }
+        @media (min-width: 768px) {
+          .tg-auth-shell {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          }
+          .tg-auth-aside {
+            display: flex;
+          }
+          .tg-auth-mobile-brand {
+            display: none;
+          }
+          .tg-auth-topbar {
+            justify-content: flex-end;
+          }
+        }
+        @media (min-width: 1280px) {
+          .tg-auth-shell {
+            grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+          }
+        }
+      `}</style>
+
       {/* Left Brand Panel */}
-      <aside className="relative hidden h-dvh flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-[#06211a] via-[#041713] to-[#06201a] p-8 text-white md:sticky md:top-0 md:flex lg:p-12 xl:px-16">
+      <aside className="tg-auth-aside">
         <AuthPanelBackdrop />
 
         <div className="relative">
@@ -137,19 +235,19 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative w-full max-w-lg">
-          <h2 className="text-4xl font-extrabold leading-[1.08] tracking-tight lg:text-5xl xl:text-[3.25rem]">
+          <h2 className="tg-auth-hero-title font-extrabold tracking-tight">
             Your <span className="text-emerald-400">tools</span>, right where you left them.
           </h2>
 
-          <ul className="mt-9 space-y-5">
+          <ul className="tg-auth-benefits">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-400 shadow-inner">
-                  <Icon className="h-[18px] w-[18px]" />
+              <li key={title} className="flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-400 shadow-inner">
+                  <Icon className="h-[17px] w-[17px]" />
                 </span>
-                <span className="pt-0.5">
+                <span className="min-w-0 pt-0.5">
                   <span className="block text-sm font-semibold text-white">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-emerald-100/65">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-emerald-100/70 sm:text-[13px]">
                     {text}
                   </span>
                 </span>
@@ -159,7 +257,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-100/90 backdrop-blur-sm sm:text-sm">
+          <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-100/90 backdrop-blur-sm">
             <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-300 text-amber-300" />
             <span>All {totalToolCount} tools are free and work without an account.</span>
           </p>
@@ -167,27 +265,26 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Right Form Column */}
-      <div className="flex min-w-0 flex-col bg-[#e4ece7] dark:bg-[#081217]">
-        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
-          <div className="md:invisible">
+      <div className="tg-auth-right">
+        <div className="tg-auth-topbar">
+          <div className="tg-auth-mobile-brand">
             <Brand />
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={goHome}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-emerald-700 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-emerald-400"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-emerald-700 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-emerald-400"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Back to home</span>
-              <span className="sr-only sm:hidden">Back to home</span>
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span>Back to home</span>
             </button>
-            <ThemeToggle />
+            <ThemeToggle className="shrink-0" />
           </div>
         </div>
 
-        <main id="main-content" className="flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-8">
-          <div className="w-full max-w-[440px]">{children}</div>
+        <main id="main-content" className="tg-auth-main">
+          <div className="tg-auth-card">{children}</div>
         </main>
       </div>
     </div>

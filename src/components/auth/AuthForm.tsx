@@ -290,7 +290,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       )}
 
       {/* method="post" keeps the password out of the address bar if the form is sent before scripts load. */}
-      <form method="post" onSubmit={handleSubmit} noValidate className="@container space-y-3.5">
+      <form method="post" onSubmit={handleSubmit} noValidate className="@container space-y-3">
         {!isLogin && (
           <Field
             {...field("name")}
@@ -362,7 +362,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
       </form>
 
-      <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">
         {isLogin ? (
           <>
             Don&apos;t have an account?{" "}
