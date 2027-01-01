@@ -93,8 +93,8 @@ export function ContactView() {
           width: 100%;
           position: relative;
           background:
-            radial-gradient(ellipse 70% 45% at 22% 18%, rgba(16,185,129,0.12) 0%, transparent 72%),
-            #f3faf7;
+            radial-gradient(ellipse 70% 45% at 22% 18%, rgba(14, 107, 80, 0.12) 0%, transparent 72%),
+            #e1eae5;
         }
         .dark .tg-ct-page {
           background:
@@ -187,8 +187,8 @@ export function ContactView() {
         }
         .tg-ct-faq-item {
           border-radius: 14px;
-          background: rgba(255,255,255,0.82);
-          border: 1px solid rgba(16,185,129,0.22);
+          background: rgba(238, 243, 240, 0.88);
+          border: 1px solid #b4c7bd;
           backdrop-filter: blur(14px);
           -webkit-backdrop-filter: blur(14px);
         }
@@ -198,16 +198,16 @@ export function ContactView() {
           box-shadow: inset 0 1px 0 rgba(236,253,245,0.06);
         }
         .tg-ct-faq-item:hover {
-          border-color: rgba(16,185,129,0.48);
+          border-color: #2f9674;
         }
         .tg-ct-glass-card {
           border-radius: 22px;
           padding: 28px;
-          background: rgba(255,255,255,0.82);
-          border: 1px solid rgba(16,185,129,0.24);
+          background: rgba(238, 243, 240, 0.88);
+          border: 1px solid #aec3b8;
           backdrop-filter: blur(22px);
           -webkit-backdrop-filter: blur(22px);
-          box-shadow: 0 24px 58px -26px rgba(6,95,70,0.26), inset 0 1px 0 rgba(255,255,255,0.92);
+          box-shadow: 0 24px 52px -26px rgba(17, 33, 28, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
         }
         .dark .tg-ct-glass-card {
           background: linear-gradient(150deg, rgba(20,42,40,0.62) 0%, rgba(10,22,24,0.72) 55%, rgba(7,16,18,0.78) 100%);
@@ -220,21 +220,21 @@ export function ContactView() {
         .tg-ct-input {
           width: 100%;
           border-radius: 12px;
-          background: rgba(248,250,252,0.9);
-          border: 1px solid rgba(203,213,225,0.9);
-          color: #0f172a;
+          background: #e2eae5;
+          border: 1px solid #b5c7be;
+          color: #12211d;
           font-size: 14px;
           padding: 10px 14px;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .tg-ct-input::placeholder {
-          color: #94a3b8;
+          color: #546b63;
         }
         .tg-ct-input:focus {
-          border-color: #10b981;
-          box-shadow: 0 0 0 3px rgba(16,185,129,0.18);
-          background: #ffffff;
+          border-color: #0e6b50;
+          box-shadow: 0 0 0 3px rgba(14, 107, 80, 0.16);
+          background: #f0f5f2;
         }
         .dark .tg-ct-input {
           background: rgba(15,30,30,0.58);
@@ -261,8 +261,8 @@ export function ContactView() {
           margin-top: 22px;
           padding: 8px 14px;
           border-radius: 999px;
-          background: rgba(241,245,249,0.85);
-          border: 1px solid rgba(203,213,225,0.7);
+          background: #d8e3dd;
+          border: 1px solid #b3c5bc;
         }
         .dark .tg-ct-report-strip {
           background: rgba(255,255,255,0.03);

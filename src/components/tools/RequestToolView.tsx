@@ -259,8 +259,8 @@ export function RequestToolView() {
       <style>{`
         .tg-req-page {
           background:
-            radial-gradient(ellipse 75% 42% at 50% 8%, rgba(16,185,129,0.12) 0%, transparent 72%),
-            #f3faf7;
+            radial-gradient(ellipse 75% 42% at 50% 8%, rgba(14, 107, 80, 0.12) 0%, transparent 72%),
+            #e1eae5;
         }
         .dark .tg-req-page {
           background:
@@ -268,9 +268,9 @@ export function RequestToolView() {
             #040d0f;
         }
         .tg-req-node {
-          background: rgba(255,255,255,0.94);
-          border: 1px solid rgba(16,185,129,0.22);
-          box-shadow: 0 14px 36px -20px rgba(6,95,70,0.22), inset 0 1px 0 rgba(255,255,255,0.9);
+          background: #eef3f0;
+          border: 1px solid #b3c7bc;
+          box-shadow: 0 14px 34px -20px rgba(17, 33, 28, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
         }
         .dark .tg-req-node {
           background: linear-gradient(180deg, rgba(11,24,22,0.94) 0%, rgba(7,15,17,0.98) 100%);
@@ -278,17 +278,17 @@ export function RequestToolView() {
           box-shadow: 0 20px 46px -22px rgba(0,0,0,0.88), inset 0 1px 0 rgba(236,253,245,0.06);
         }
         .tg-req-chip {
-          background: rgba(241,245,249,0.85);
-          border: 1px solid rgba(203,213,225,0.85);
+          background: #dfe8e3;
+          border: 1px solid #b9cac1;
         }
         .tg-req-chip:hover {
-          border-color: rgba(16,185,129,0.45);
-          background: rgba(236,253,245,0.9);
+          border-color: #2f9674;
+          background: #d2e4db;
         }
         .tg-req-chip-active {
-          background: linear-gradient(90deg, rgba(16,185,129,0.16) 0%, rgba(20,184,166,0.1) 100%);
-          border-color: rgba(16,185,129,0.58);
-          box-shadow: 0 6px 18px -10px rgba(16,185,129,0.45);
+          background: linear-gradient(90deg, #cde5da 0%, #d8ece2 100%);
+          border-color: #1f8a68;
+          box-shadow: 0 6px 16px -10px rgba(14, 107, 80, 0.36);
         }
         .dark .tg-req-chip {
           background: rgba(255,255,255,0.03);
@@ -304,9 +304,9 @@ export function RequestToolView() {
           box-shadow: 0 0 20px -6px rgba(16,185,129,0.58), inset 0 1px 0 rgba(236,253,245,0.16);
         }
         .tg-req-dock {
-          background: rgba(255,255,255,0.96);
-          border: 1px solid rgba(16,185,129,0.24);
-          box-shadow: 0 18px 44px -22px rgba(6,95,70,0.24);
+          background: #eef3f0;
+          border: 1px solid #b3c7bc;
+          box-shadow: 0 18px 40px -22px rgba(17, 33, 28, 0.2);
         }
         .dark .tg-req-dock {
           background: linear-gradient(180deg, rgba(11,25,23,0.96) 0%, rgba(7,15,17,0.98) 100%);

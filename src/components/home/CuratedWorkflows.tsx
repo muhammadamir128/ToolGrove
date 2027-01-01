@@ -99,14 +99,14 @@ export function CuratedWorkflows() {
           flex-direction: column;
           border-radius: 20px;
           padding: 22px;
-          background: rgba(255,255,255,0.94);
-          border: 1px solid rgba(203,213,225,0.88);
-          box-shadow: 0 12px 32px -20px rgba(15,23,42,0.16);
+          background: #eef3f0;
+          border: 1px solid #bacbc2;
+          box-shadow: 0 12px 28px -20px rgba(17, 33, 28, 0.16);
           transition: border-color 0.22s, box-shadow 0.22s;
         }
         .tg-wf-card:hover {
-          border-color: rgba(16,185,129,0.52);
-          box-shadow: 0 18px 38px -20px rgba(16,185,129,0.24);
+          border-color: #2f9674;
+          box-shadow: 0 18px 36px -20px rgba(14, 107, 80, 0.22);
         }
         .dark .tg-wf-card {
           background: linear-gradient(180deg, rgba(11,25,22,0.92) 0%, rgba(7,15,17,0.96) 100%);
@@ -122,14 +122,14 @@ export function CuratedWorkflows() {
           padding: 4px 10px;
           font-size: 11px;
           font-weight: 600;
-          color: #065f46;
-          background: rgba(16,185,129,0.08);
-          border: 1px solid rgba(16,185,129,0.25);
+          color: #0b5a42;
+          background: #d8e8e0;
+          border: 1px solid #a9c8b8;
           transition: background 0.18s, border-color 0.18s;
         }
         .tg-wf-chip:hover {
-          background: rgba(16,185,129,0.16);
-          border-color: rgba(16,185,129,0.5);
+          background: #c7dfd3;
+          border-color: #2f9674;
         }
         .dark .tg-wf-chip {
           color: #d1fae5;
@@ -151,9 +151,9 @@ export function CuratedWorkflows() {
           font-weight: 700;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #047857;
-          background: #ecfdf5;
-          border: 1px solid rgba(52, 211, 153, 0.55);
+          color: #0b5a42;
+          background: #d3e6dc;
+          border: 1px solid #99c2ae;
         }
         .dark .tg-wf-pill {
           color: #6ee7b7;

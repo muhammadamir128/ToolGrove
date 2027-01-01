@@ -67,10 +67,9 @@ function CompareHeroIllustration({ reducedMotion }: { reducedMotion: boolean }) 
           width="84"
           height="104"
           rx="14"
-          fill="#0f172a"
-          fillOpacity="0.55"
+          className="tg-cmp-ghost"
           stroke="#6ee7b7"
-          strokeOpacity="0.22"
+          strokeOpacity="0.32"
           strokeWidth="1.2"
         />
       </g>
@@ -81,10 +80,9 @@ function CompareHeroIllustration({ reducedMotion }: { reducedMotion: boolean }) 
           width="84"
           height="104"
           rx="14"
-          fill="#0f172a"
-          fillOpacity="0.55"
+          className="tg-cmp-ghost"
           stroke="#c4b5fd"
-          strokeOpacity="0.25"
+          strokeOpacity="0.35"
           strokeWidth="1.2"
         />
       </g>
@@ -228,11 +226,19 @@ export function CompareView() {
   return (
     <div className="tg-cmp-page relative isolate -mt-[84px] min-h-[75vh] overflow-x-clip pb-16 pt-[84px]">
       <style>{`
+        .tg-cmp-ghost {
+          fill: #b8cbc1;
+          fill-opacity: 0.42;
+        }
+        .dark .tg-cmp-ghost {
+          fill: #0f172a;
+          fill-opacity: 0.55;
+        }
         .tg-cmp-page {
           background:
-            radial-gradient(ellipse 68% 40% at 80% 6%, rgba(139,92,246,0.12) 0%, transparent 70%),
-            radial-gradient(ellipse 60% 36% at 15% 18%, rgba(16,185,129,0.1) 0%, transparent 70%),
-            #f8fafc;
+            radial-gradient(ellipse 68% 40% at 80% 6%, rgba(124, 58, 237, 0.1) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 36% at 15% 18%, rgba(14, 107, 80, 0.08) 0%, transparent 70%),
+            #e4ece8;
         }
         .dark .tg-cmp-page {
           background:
@@ -241,12 +247,12 @@ export function CompareView() {
             #050a11;
         }
         .tg-cmp-slot-empty {
-          background: rgba(255,255,255,0.75);
-          border: 1.5px dashed rgba(139,92,246,0.32);
+          background: #edf2ef;
+          border: 1.5px dashed rgba(109, 40, 217, 0.36);
         }
         .tg-cmp-slot-empty:hover {
-          border-color: rgba(139,92,246,0.68);
-          background: rgba(245,243,255,0.92);
+          border-color: rgba(109, 40, 217, 0.65);
+          background: #e9e4f5;
         }
         .dark .tg-cmp-slot-empty {
           background: rgba(15,23,42,0.52);
@@ -258,9 +264,9 @@ export function CompareView() {
           box-shadow: 0 0 24px -10px rgba(139,92,246,0.55);
         }
         .tg-cmp-glass {
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.85);
-          box-shadow: 0 16px 38px -22px rgba(15,23,42,0.16);
+          background: #eef3f0;
+          border: 1px solid #b8c8c0;
+          box-shadow: 0 16px 36px -22px rgba(17, 33, 28, 0.16);
         }
         .dark .tg-cmp-glass {
           background: linear-gradient(125deg, rgba(16,24,39,0.88) 0%, rgba(17,18,36,0.9) 55%, rgba(10,20,28,0.92) 100%);
@@ -268,8 +274,8 @@ export function CompareView() {
           box-shadow: 0 22px 54px -22px rgba(0,0,0,0.86), inset 0 1px 0 rgba(245,243,255,0.06);
         }
         .tg-cmp-quick {
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.85);
+          background: #eef3f0;
+          border: 1px solid #b8c8c0;
         }
         .dark .tg-cmp-quick {
           background: linear-gradient(180deg, rgba(17,24,39,0.85) 0%, rgba(10,16,26,0.94) 100%);

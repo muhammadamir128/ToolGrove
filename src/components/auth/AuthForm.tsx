@@ -256,7 +256,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <nav
         aria-label="Sign in or register"
-        className="mb-4 flex rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/[0.08] dark:bg-white/[0.04]"
+        className="mb-4 flex rounded-xl border border-[#b7c8bf] bg-[#d6e1db] p-1 dark:border-white/[0.08] dark:bg-white/[0.04]"
       >
         {TABS.map((tab) => (
           <a

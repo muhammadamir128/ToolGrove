@@ -83,8 +83,8 @@ export default function NotFound() {
       <style>{`
         .tg-404-page {
           background:
-            radial-gradient(ellipse 68% 55% at 28% 50%, rgba(16,185,129,0.12) 0%, transparent 72%),
-            #f3faf7;
+            radial-gradient(ellipse 68% 55% at 28% 50%, rgba(14, 107, 80, 0.12) 0%, transparent 72%),
+            #e1eae5;
         }
         .dark .tg-404-page {
           background:
@@ -155,13 +155,13 @@ export default function NotFound() {
           box-shadow: 0 0 26px -3px rgba(52,211,153,0.72), inset 0 1px 0 rgba(236,253,245,0.45);
         }
         .tg-404-secondary {
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(148,163,184,0.38);
-          color: #0f172a;
+          background: #eef3f0;
+          border: 1px solid #b4c7bd;
+          color: #12211d;
         }
         .tg-404-secondary:hover {
-          border-color: rgba(16,185,129,0.5);
-          background: #ecfdf5;
+          border-color: #2f9674;
+          background: #d7e8df;
         }
         .dark .tg-404-secondary {
           background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(10,22,20,0.88) 100%);

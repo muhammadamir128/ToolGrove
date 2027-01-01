@@ -148,7 +148,7 @@ export function Hero() {
                   transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
                   className="relative inline-block pb-1.5"
                 >
-                  <span className="inline-block bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 bg-clip-text text-transparent animate-gradient-text dark:from-emerald-300 dark:via-teal-300 dark:to-emerald-400">
+                  <span className="inline-block bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-700 bg-clip-text text-transparent animate-gradient-text dark:from-emerald-300 dark:via-teal-300 dark:to-emerald-400">
                     {ROTATING_PHRASES[phraseIdx]}
                   </span>
 
@@ -220,7 +220,7 @@ export function Hero() {
             <button
               type="submit"
               aria-label="Search Tools"
-              className="group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)] transition-all hover:from-emerald-500 hover:to-teal-500 active:scale-95 sm:px-5 sm:text-[13px] dark:from-emerald-400 dark:to-teal-400 dark:text-[#04211a] dark:hover:from-emerald-300 dark:hover:to-teal-300"
+              className="group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-4 text-xs font-semibold text-emerald-50 shadow-[0_6px_18px_-4px_rgba(14,107,80,0.45)] transition-all hover:from-emerald-600 hover:to-teal-600 active:scale-95 sm:px-5 sm:text-[13px] dark:from-emerald-400 dark:to-teal-400 dark:text-[#04211a] dark:hover:from-emerald-300 dark:hover:to-teal-300"
             >
               <span>Search Tools</span>
               <ArrowRight

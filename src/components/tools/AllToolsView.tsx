@@ -138,7 +138,7 @@ export function AllToolsView() {
     <div className="tg-aurora-page relative isolate -mt-[84px] min-h-[70vh] overflow-x-clip pb-16 pt-[84px]">
       <style>{`
         .tg-aurora-page {
-          background: linear-gradient(180deg, #ecfdf5 0%, #f1fbf7 32%, #f8fafc 100%);
+          background: linear-gradient(180deg, #d7e5de 0%, #e1ebe6 34%, #e4ece7 100%);
         }
         .dark .tg-aurora-page {
           background:
@@ -146,8 +146,8 @@ export function AllToolsView() {
             #040d0f;
         }
         .tg-tools-hud {
-          background: rgba(255,255,255,0.68);
-          border-bottom: 1px solid rgba(16,185,129,0.16);
+          background: rgba(224, 234, 229, 0.88);
+          border-bottom: 1px solid rgba(14, 107, 80, 0.22);
         }
         .dark .tg-tools-hud {
           background: rgba(4,13,15,0.48);

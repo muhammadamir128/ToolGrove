@@ -225,9 +225,9 @@ export function LiveToolSandbox() {
         .tg-sbx-shell {
           border-radius: 22px;
           padding: 20px;
-          background: rgba(255,255,255,0.94);
-          border: 1px solid rgba(16,185,129,0.22);
-          box-shadow: 0 20px 48px -24px rgba(6,95,70,0.2);
+          background: #eef3f0;
+          border: 1px solid #b4c7bd;
+          box-shadow: 0 18px 42px -24px rgba(17, 33, 28, 0.16);
         }
         .dark .tg-sbx-shell {
           background: linear-gradient(180deg, rgba(10,24,22,0.92) 0%, rgba(6,15,17,0.96) 100%);
@@ -244,9 +244,9 @@ export function LiveToolSandbox() {
           font-weight: 700;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #047857;
-          background: #ecfdf5;
-          border: 1px solid rgba(52, 211, 153, 0.55);
+          color: #0b5a42;
+          background: #d3e6dc;
+          border: 1px solid #99c2ae;
         }
         .dark .tg-sbx-pill {
           color: #6ee7b7;
@@ -280,9 +280,9 @@ export function LiveToolSandbox() {
           font-weight: 700;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #047857;
-          background: #ecfdf5;
-          border: 1px solid rgba(52, 211, 153, 0.55);
+          color: #0b5a42;
+          background: #d3e6dc;
+          border: 1px solid #99c2ae;
         }
         .dark .tg-sbx-pill {
           color: #6ee7b7;
@@ -306,8 +306,8 @@ export function LiveToolSandbox() {
         }
         .tg-sbx-pane {
           border-radius: 14px;
-          background: #f8fafc;
-          border: 1px solid rgba(203,213,225,0.85);
+          background: #e2eae5;
+          border: 1px solid #bccdc4;
           overflow: hidden;
         }
         .dark .tg-sbx-pane {

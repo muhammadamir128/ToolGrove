@@ -58,9 +58,9 @@ export function PrivacyPipeline() {
           text-align: center;
           border-radius: 20px;
           padding: 26px 22px;
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.88);
-          box-shadow: 0 14px 32px -20px rgba(15,23,42,0.16);
+          background: #eef3f0;
+          border: 1px solid #bacbc2;
+          box-shadow: 0 14px 30px -20px rgba(17, 33, 28, 0.16);
         }
         .dark .tg-pp-card {
           background: linear-gradient(180deg, rgba(11,24,22,0.88) 0%, rgba(7,15,17,0.96) 100%);
@@ -68,9 +68,9 @@ export function PrivacyPipeline() {
           box-shadow: 0 20px 46px -22px rgba(0,0,0,0.86);
         }
         .tg-pp-card-active {
-          border-color: rgba(16,185,129,0.62);
-          background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
-          box-shadow: 0 20px 42px -20px rgba(16,185,129,0.32);
+          border-color: #2f9674;
+          background: linear-gradient(180deg, #d7e9e0 0%, #eef3f0 100%);
+          box-shadow: 0 18px 36px -20px rgba(14, 107, 80, 0.28);
         }
         .dark .tg-pp-card-active {
           background: linear-gradient(180deg, rgba(14,56,45,0.68) 0%, rgba(8,22,19,0.96) 100%);
@@ -87,9 +87,9 @@ export function PrivacyPipeline() {
           font-weight: 700;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #047857;
-          background: #ecfdf5;
-          border: 1px solid rgba(52, 211, 153, 0.55);
+          color: #0b5a42;
+          background: #d3e6dc;
+          border: 1px solid #99c2ae;
         }
         .dark .tg-pp-pill {
           color: #6ee7b7;
@@ -134,10 +134,10 @@ export function PrivacyPipeline() {
           align-items: center;
           justify-content: center;
           border-radius: 18px;
-          background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
-          border: 1px solid rgba(16,185,129,0.38);
-          color: #047857;
-          box-shadow: 0 12px 26px -10px rgba(16,185,129,0.42);
+          background: linear-gradient(145deg, #d7ebe1 0%, #a9d5c0 100%);
+          border: 1px solid #7fb79d;
+          color: #094f3a;
+          box-shadow: 0 12px 24px -12px rgba(14, 107, 80, 0.36);
         }
         .dark .tg-pp-icon {
           background: linear-gradient(145deg, rgba(52,211,153,0.28) 0%, rgba(6,78,59,0.52) 100%);

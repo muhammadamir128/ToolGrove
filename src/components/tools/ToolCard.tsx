@@ -367,7 +367,7 @@ export function ToolCard({ tool, index = 0, layout = "grid" }: ToolCardProps) {
               e.stopPropagation();
               openTool(tool.id);
             }}
-            className="group/btn inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 text-xs font-semibold text-white shadow-[0_6px_18px_-6px_rgba(16,185,129,0.65)] transition-all hover:from-emerald-400 hover:to-teal-400 hover:shadow-[0_8px_22px_-6px_rgba(16,185,129,0.8)] active:scale-95"
+            className="group/btn inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-3.5 text-xs font-semibold text-emerald-50 shadow-[0_6px_16px_-6px_rgba(14,107,80,0.48)] transition-all hover:from-emerald-600 hover:to-teal-600 active:scale-95 dark:from-emerald-500 dark:to-teal-500 dark:text-white dark:shadow-[0_6px_18px_-6px_rgba(16,185,129,0.65)] dark:hover:from-emerald-400 dark:hover:to-teal-400"
           >
             <span>Launch</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />

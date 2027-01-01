@@ -489,8 +489,16 @@ export function ToolsMarquee() {
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      className="relative w-full overflow-x-clip border-b border-slate-200/80 bg-gradient-to-b from-slate-100/70 via-white to-emerald-50/40 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-white/[0.06] dark:from-[#030c0e] dark:via-[#061417] dark:to-[#030b0d]"
+      className="tg-od-section relative w-full overflow-x-clip border-b border-[#c1d1c8] bg-gradient-to-b from-[#dbe5df] via-[#e5ede8] to-[#dde6e1] outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 dark:border-white/[0.06] dark:from-[#030c0e] dark:via-[#061417] dark:to-[#030b0d]"
     >
+      <style>{`
+        .tg-od-ped-shadow { fill: #234740; opacity: 0.34; }
+        .dark .tg-od-ped-shadow { fill: #031011; opacity: 0.92; }
+        .tg-od-ped-top { fill: #1d4a42; }
+        .dark .tg-od-ped-top { fill: #0b2827; }
+        .tg-od-knob-shadow { fill: #11211c; opacity: 0.24; }
+        .dark .tg-od-knob-shadow { fill: #000000; opacity: 0.62; }
+      `}</style>
       {/* Subtle Ambient Emerald Spotlight + Fine Grid */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[48%] h-[340px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/[0.09] blur-[110px] dark:bg-emerald-400/[0.12]" />
@@ -715,7 +723,7 @@ export function ToolsMarquee() {
 
             {/* 3D Cylindrical Docking Pedestal */}
             <g>
-              <ellipse cx={CX} cy="240" rx="86" ry="25" fill="#031011" opacity="0.92" />
+              <ellipse cx={CX} cy="240" rx="86" ry="25" className="tg-od-ped-shadow" />
               <ellipse
                 cx={CX}
                 cy="240"
@@ -748,7 +756,7 @@ export function ToolsMarquee() {
                 cy="216"
                 rx="76"
                 ry="22"
-                fill="#0b2827"
+                className="tg-od-ped-top"
                 stroke="#6ee7b7"
                 strokeOpacity="0.78"
                 strokeWidth="1.5"
@@ -888,7 +896,7 @@ export function ToolsMarquee() {
                     </radialGradient>
                   </defs>
 
-                  <ellipse cx="48" cy="49" rx="41" ry="13" fill="#000000" opacity="0.62" />
+                  <ellipse cx="48" cy="49" rx="41" ry="13" className="tg-od-knob-shadow" />
                   <path
                     d="M 12 24 L 12 43 A 36 14 0 0 0 84 43 L 84 24 Z"
                     fill="url(#od-knob-side)"

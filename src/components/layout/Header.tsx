@@ -188,7 +188,7 @@ export function Header() {
       <div
         role="region"
         aria-label="Announcement"
-        className="marquee-group w-full overflow-hidden bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white"
+        className="marquee-group w-full overflow-hidden bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-emerald-50 dark:from-emerald-600 dark:via-emerald-500 dark:to-teal-600 dark:text-white"
       >
         <div className="flex w-max animate-marquee items-center py-1.5 text-xs font-medium tracking-[0.01em]">
           {[0, 1].map((dup) => (
@@ -216,8 +216,8 @@ export function Header() {
         className={cn(
           "sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-all duration-300",
           scrolled
-            ? "border-slate-200/90 bg-white/95 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.16)] dark:border-white/[0.1] dark:bg-[#071113]/95 dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.75)]"
-            : "border-slate-200/80 bg-white/92 dark:border-white/[0.07] dark:bg-[#071113]/92"
+            ? "border-[#b7c8bf] bg-[#e2ebe6]/95 shadow-[0_10px_30px_-14px_rgba(17,33,28,0.16)] dark:border-white/[0.1] dark:bg-[#071113]/95 dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.75)]"
+            : "border-[#c2d1c9] bg-[#e6eee9]/94 dark:border-white/[0.07] dark:bg-[#071113]/92"
         )}
       >
         <div className="mx-auto flex h-14 w-full max-w-[1640px] items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">

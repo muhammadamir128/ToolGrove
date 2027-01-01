@@ -1474,9 +1474,9 @@ function FloatingIdeaBulb({ reducedMotion }: { reducedMotion: boolean }) {
     <div className="relative flex h-[152px] w-[166px] shrink-0 items-center justify-center select-none">
       <style>{`
         .tg-cta-banner {
-          background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 52%, #e6f9f1 100%);
-          border: 1px solid rgba(16,185,129,0.28);
-          box-shadow: 0 16px 38px -22px rgba(6,95,70,0.22);
+          background: linear-gradient(135deg, #d3e5dc 0%, #dfece6 52%, #cfe3d9 100%);
+          border: 1px solid #9ec2b0;
+          box-shadow: 0 16px 36px -22px rgba(14, 107, 80, 0.22);
         }
         .dark .tg-cta-banner {
           background: radial-gradient(circle at 12% 52%, rgba(16,185,129,0.18) 0%, rgba(6,19,14,0.92) 26%, #071113 54%, #091315 100%);
@@ -1505,8 +1505,8 @@ function FloatingIdeaBulb({ reducedMotion }: { reducedMotion: boolean }) {
           box-shadow: 0 0 26px -3px rgba(16,185,129,0.68), 0 8px 20px -8px rgba(16,185,129,0.55), inset 0 1px 0 rgba(236,253,245,0.42);
         }
         .tg-cta-glass-btn {
-          background: rgba(255,255,255,0.88);
-          border: 1px solid rgba(16,185,129,0.3);
+          background: #eef3f0;
+          border: 1px solid #9ec2b0;
         }
         .dark .tg-cta-glass-btn {
           background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(10,22,22,0.86) 100%);
@@ -1620,13 +1620,13 @@ export function AboutView() {
         };
 
   return (
-    <div className="min-h-[70vh] bg-slate-50/70 pb-16 dark:bg-[#040d0f]">
+    <div className="min-h-[70vh] bg-[#e4ece7] pb-16 dark:bg-[#040d0f]">
       {/* STYLE 01 · Spatial Glassmorphic Editorial Hero + Integrated Flow */}
       <section
         ref={heroRef}
         onPointerMove={handleHeroMove}
         onPointerLeave={handleHeroLeave}
-        className="relative -mt-[84px] overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/85 via-teal-50/35 to-slate-50/80 pt-[84px] dark:border-white/[0.06] dark:from-[#081B15] dark:via-[#061316] dark:to-[#040d0f]"
+        className="relative -mt-[84px] overflow-hidden border-b border-[#bdd0c6] bg-gradient-to-b from-[#d2e4db] via-[#dde9e3] to-[#e4ece7] pt-[84px] dark:border-white/[0.06] dark:from-[#081B15] dark:via-[#061316] dark:to-[#040d0f]"
       >
         {/* Layered Spatial Depth Spotlights */}
         <div
@@ -2024,8 +2024,8 @@ function LegalSplitAccordionView({
         .tg-legal-page {
           width: 100%;
           background:
-            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(16,185,129,0.12) 0%, transparent 72%),
-            #f4faf7;
+            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(14, 107, 80, 0.12) 0%, transparent 72%),
+            #e1eae5;
         }
         .dark .tg-legal-page {
           background:
@@ -2082,14 +2082,14 @@ function LegalSplitAccordionView({
         }
         .tg-legal-acc-item {
           border-radius: 16px;
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.88);
+          background: #eef3f0;
+          border: 1px solid #b8c9c0;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .tg-legal-acc-item-open {
-          border-color: rgba(16,185,129,0.62);
-          box-shadow: 0 12px 30px -18px rgba(16,185,129,0.34);
-          background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+          border-color: #2f9674;
+          box-shadow: 0 12px 28px -18px rgba(14, 107, 80, 0.3);
+          background: linear-gradient(180deg, #d7e9e0 0%, #eef3f0 100%);
         }
         .dark .tg-legal-acc-item {
           background: linear-gradient(180deg, rgba(13,26,23,0.86) 0%, rgba(8,18,16,0.92) 100%);
@@ -2388,8 +2388,8 @@ export function CookiesView() {
         .tg-ck-page {
           width: 100%;
           background:
-            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(16,185,129,0.12) 0%, transparent 72%),
-            #f4faf7;
+            radial-gradient(ellipse 64% 52% at 24% 38%, rgba(14, 107, 80, 0.12) 0%, transparent 72%),
+            #e1eae5;
         }
         .dark .tg-ck-page {
           background:
@@ -2450,13 +2450,13 @@ export function CookiesView() {
           gap: 18px;
           padding: 20px 22px;
           border-radius: 18px;
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.88);
-          box-shadow: 0 10px 26px -18px rgba(15,23,42,0.16);
+          background: #eef3f0;
+          border: 1px solid #b8c9c0;
+          box-shadow: 0 10px 24px -18px rgba(17, 33, 28, 0.16);
           transition: border-color 0.22s, box-shadow 0.22s, transform 0.22s;
         }
         .tg-ck-card:hover {
-          border-color: rgba(16,185,129,0.52);
+          border-color: #2f9674;
           transform: translateY(-2px);
         }
         .dark .tg-ck-card {
@@ -2479,9 +2479,9 @@ export function CookiesView() {
           font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
           font-size: 18px;
           font-weight: 800;
-          color: #047857;
-          background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
-          border: 1px solid rgba(16,185,129,0.42);
+          color: #094f3a;
+          background: linear-gradient(145deg, #d7ebe1 0%, #a9d5c0 100%);
+          border: 1px solid #7fb79d;
         }
         .dark .tg-ck-num {
           color: #6ee7b7;

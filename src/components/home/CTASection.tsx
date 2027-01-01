@@ -16,7 +16,7 @@ export function CTASection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 px-6 py-10 shadow-[0_18px_46px_-18px_rgba(16,185,129,0.5)] sm:px-12 sm:py-12"
+          className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 px-6 py-10 shadow-[0_18px_46px_-18px_rgba(11,102,75,0.42)] dark:from-emerald-500 dark:via-emerald-600 dark:to-teal-700 dark:shadow-[0_18px_46px_-18px_rgba(16,185,129,0.5)] sm:px-12 sm:py-12"
         >
           {/* Decorative glow & corner line icons */}
           <div

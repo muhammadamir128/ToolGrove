@@ -12,7 +12,6 @@ import {
 import { ArrowRight, Check, Zap } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { allTools, getCategoryById } from "@/lib/tools-data";
-import { cn } from "@/lib/utils";
 
 export function ToolOfTheDay() {
   const { openCategory, openTool } = useStore();
@@ -90,38 +89,84 @@ export function ToolOfTheDay() {
       ref={sectionRef}
       className="relative mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6 lg:px-8 xl:px-12"
     >
+      <style>{`
+        .tg-totd-banner {
+          position: relative;
+          overflow: visible;
+          border-radius: 0;
+          border: none;
+          background: transparent;
+          box-shadow: none;
+        }
+        .dark .tg-totd-banner {
+          overflow: hidden;
+          border-radius: 24px;
+          border: 1px solid rgba(16, 185, 129, 0.22);
+          background: #081B15;
+          box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+        }
+        .dark .tg-totd-banner:hover {
+          border-color: rgba(52, 211, 153, 0.35);
+        }
+        .tg-totd-art-btn {
+          position: relative;
+          display: block;
+          width: 100%;
+          overflow: visible;
+          border-radius: 0;
+          border: none;
+          background: transparent;
+          box-shadow: none;
+          text-align: left;
+        }
+        .dark .tg-totd-art-btn {
+          overflow: hidden;
+          border-radius: 16px;
+          border: 1px solid rgba(6, 78, 59, 0.2);
+          background: #081B15;
+        }
+        @media (min-width: 1024px) {
+          .dark .tg-totd-art-btn {
+            height: 300px;
+            border-color: transparent;
+            background: transparent;
+            box-shadow: none;
+          }
+        }
+        @media (min-width: 1280px) {
+          .dark .tg-totd-art-btn {
+            height: 320px;
+          }
+        }
+      `}</style>
       <motion.div
         ref={bannerRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         style={{ scale: cardScale, y: cardY }}
-        className={cn(
-          "group/banner relative overflow-hidden rounded-3xl border shadow-[0_12px_40px_-16px_rgba(16,185,129,0.22)] transition-colors duration-300",
-          "border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-teal-50/65 to-emerald-100/65",
-          "dark:border-emerald-500/20 dark:bg-[#081B15] dark:bg-none dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)] dark:hover:border-emerald-400/35"
-        )}
+        className="tg-totd-banner group/banner transition-colors duration-300"
       >
-        {/* Subtle cursor-following emerald lab spotlight */}
+        {/* Subtle cursor-following emerald lab spotlight (Dark mode only) */}
         {!prefersReducedMotion && (
           <motion.div
             aria-hidden
             style={{ background: spotlightBg }}
-            className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover/banner:opacity-100"
+            className="pointer-events-none absolute inset-0 z-10 hidden opacity-0 transition-opacity duration-500 dark:block dark:group-hover/banner:opacity-100"
           />
         )}
 
-        {/* Ambient backdrop glow matching Style 01 dark studio */}
+        {/* Ambient backdrop glow matching Style 01 dark studio (Dark mode only) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-24 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-emerald-400/18 blur-[100px] dark:bg-emerald-500/12"
+          className="pointer-events-none absolute -left-24 top-1/2 hidden h-80 w-80 -translate-y-1/2 rounded-full bg-emerald-500/12 blur-[100px] dark:block"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-teal-300/20 blur-[90px] dark:bg-emerald-400/10"
+          className="pointer-events-none absolute -right-24 -top-20 hidden h-72 w-72 rounded-full bg-emerald-400/10 blur-[90px] dark:block"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-grid-pattern-sm opacity-30 dark:opacity-[0.14]"
+          className="pointer-events-none absolute inset-0 hidden bg-grid-pattern-sm opacity-[0.14] dark:block"
         />
 
         {/* Desktop Full-Bleed Seamlessly Blended 3D Isometric Artwork (Dark Mode) */}
@@ -238,7 +283,7 @@ export function ToolOfTheDay() {
             </p>
           </div>
 
-          {/* Right: Clickable 3D Isometric Workbench (Light mode + Mobile/Tablet artwork OR dark mode invisible hit target) */}
+          {/* Right: Seamless Floating 3D Workbench (Light mode transparent cutout with ZERO box/border/shadow/rounding) */}
           <div className="lg:col-span-7 xl:col-span-7">
             <motion.button
               type="button"
@@ -246,17 +291,19 @@ export function ToolOfTheDay() {
               aria-label={`Launch ${tool.name}`}
               whileHover={prefersReducedMotion ? undefined : { scale: 1.015 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
-              className={cn(
-                "group/art relative block w-full overflow-hidden rounded-2xl text-left focus-visible:outline-emerald-400",
-                "border border-emerald-900/20 bg-[#081B15] shadow-[0_20px_50px_-18px_rgba(4,24,18,0.55)]",
-                "lg:dark:h-[300px] lg:dark:border-transparent lg:dark:bg-transparent lg:dark:shadow-none xl:dark:h-[320px]"
-              )}
+              className="tg-totd-art-btn group/art focus-visible:outline-emerald-600"
             >
+              <img
+                src="/images/discount-workbench-light.png"
+                alt="3D isometric discount calculator workbench showing receipts, percentage savings ring, and sale tags"
+                loading="eager"
+                className="mx-auto w-full max-w-[660px] object-contain transition-transform duration-500 group-hover/art:scale-[1.02] dark:hidden"
+              />
               <img
                 src="/images/discount-workbench.jpg"
                 alt="3D isometric discount calculator workbench showing receipts, percentage savings ring, and sale tags"
                 loading="eager"
-                className="aspect-[5/3] w-full object-cover object-center transition-transform duration-500 group-hover/art:scale-[1.03] lg:dark:hidden"
+                className="hidden aspect-[5/3] w-full object-cover object-center transition-transform duration-500 group-hover/art:scale-[1.03] dark:block lg:dark:hidden"
               />
             </motion.button>
           </div>

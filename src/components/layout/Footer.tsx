@@ -169,7 +169,7 @@ export function Footer() {
     "text-[13px] text-slate-600 transition-colors hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400";
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#081217]">
+    <footer className="mt-auto border-t border-[#b2c5bb] bg-[#d6e1db] dark:border-white/[0.08] dark:bg-[#081217]">
       {/* Main Footer Columns */}
       <div className="mx-auto w-full max-w-[1640px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

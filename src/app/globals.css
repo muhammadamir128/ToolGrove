@@ -46,38 +46,38 @@
 
 :root {
   --radius: 0.75rem;
-  /* ToolsGrove Green Theme */
-  --background: oklch(0.99 0.01 150);
-  --foreground: oklch(0.18 0.02 160);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 160);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 160);
-  --primary: oklch(0.62 0.15 160);
-  --primary-foreground: oklch(0.99 0.01 150);
-  --secondary: oklch(0.96 0.02 155);
-  --secondary-foreground: oklch(0.25 0.03 160);
-  --muted: oklch(0.96 0.015 155);
-  --muted-foreground: oklch(0.5 0.02 160);
-  --accent: oklch(0.94 0.04 158);
-  --accent-foreground: oklch(0.3 0.05 160);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.02 155);
-  --input: oklch(0.93 0.015 155);
-  --ring: oklch(0.62 0.15 160);
-  --chart-1: oklch(0.62 0.15 160);
-  --chart-2: oklch(0.65 0.14 180);
-  --chart-3: oklch(0.6 0.13 140);
-  --chart-4: oklch(0.75 0.16 90);
-  --chart-5: oklch(0.7 0.15 200);
-  --sidebar: oklch(0.99 0.01 150);
-  --sidebar-foreground: oklch(0.18 0.02 160);
-  --sidebar-primary: oklch(0.62 0.15 160);
-  --sidebar-primary-foreground: oklch(0.99 0.01 150);
-  --sidebar-accent: oklch(0.94 0.04 158);
-  --sidebar-accent-foreground: oklch(0.3 0.05 160);
-  --sidebar-border: oklch(0.9 0.02 155);
-  --sidebar-ring: oklch(0.62 0.15 160);
+  /* ToolsGrove Calm Sage Paper Theme (Eye-Comfort Light Mode) */
+  --background: #e4ece7;
+  --foreground: #12211d;
+  --card: #f0f5f2;
+  --card-foreground: #12211d;
+  --popover: #f2f6f4;
+  --popover-foreground: #12211d;
+  --primary: #0e6b50;
+  --primary-foreground: #f2f7f5;
+  --secondary: #d7e2dc;
+  --secondary-foreground: #1a3029;
+  --muted: #d9e4de;
+  --muted-foreground: #425850;
+  --accent: #cfe1d8;
+  --accent-foreground: #0d4534;
+  --destructive: oklch(0.54 0.22 27.325);
+  --border: #bdcdc5;
+  --input: #c9d6cf;
+  --ring: #0e6b50;
+  --chart-1: #0e6b50;
+  --chart-2: #0f766e;
+  --chart-3: #15803d;
+  --chart-4: #b45309;
+  --chart-5: #0369a1;
+  --sidebar: #e4ece7;
+  --sidebar-foreground: #12211d;
+  --sidebar-primary: #0e6b50;
+  --sidebar-primary-foreground: #f2f7f5;
+  --sidebar-accent: #cfe1d8;
+  --sidebar-accent-foreground: #0d4534;
+  --sidebar-border: #bdcdc5;
+  --sidebar-ring: #0e6b50;
 }
 
 .dark {
@@ -352,4 +352,147 @@
 
   .animation-delay-2000 { animation-delay: 2s; }
   .animation-delay-4000 { animation-delay: 4s; }
+}
+
+/* =========================================================
+   Calm Sage Paper Light-Mode Comfort Layer
+   Eliminates pure-white glare & weak contrast in light mode
+   without altering dark mode at all.
+========================================================= */
+html:not(.dark) {
+  color-scheme: light;
+}
+html:not(.dark) body {
+  background-color: #e4ece7;
+  color: #12211d;
+}
+html:not(.dark) header.sticky {
+  background-color: rgba(226, 235, 230, 0.94);
+  border-bottom-color: #b7c8bf;
+}
+html:not(.dark) footer {
+  background-color: #d6e1db;
+  border-top-color: #b2c5bb;
+}
+html:not(.dark) .bg-white {
+  background-color: #eef3f0;
+}
+html:not(.dark) .bg-white\/95,
+html:not(.dark) .bg-white\/92,
+html:not(.dark) .bg-white\/90 {
+  background-color: rgba(238, 243, 240, 0.96);
+}
+html:not(.dark) .bg-white\/85,
+html:not(.dark) .bg-white\/80,
+html:not(.dark) .bg-white\/75 {
+  background-color: rgba(234, 240, 236, 0.9);
+}
+html:not(.dark) .bg-slate-50,
+html:not(.dark) .bg-slate-50\/90,
+html:not(.dark) .bg-slate-50\/85,
+html:not(.dark) .bg-slate-50\/80,
+html:not(.dark) .bg-slate-50\/70 {
+  background-color: #dde6e1;
+}
+html:not(.dark) .bg-emerald-50\/60,
+html:not(.dark) .bg-emerald-50\/50,
+html:not(.dark) .bg-emerald-50\/40,
+html:not(.dark) .bg-emerald-50\/35,
+html:not(.dark) .bg-emerald-50\/25 {
+  background-color: #dae6df;
+}
+html:not(.dark) .bg-emerald-50 {
+  background-color: #d5e7de;
+}
+html:not(.dark) .from-white {
+  --tw-gradient-from: #e6eee9;
+}
+html:not(.dark) .via-white {
+  --tw-gradient-via: #ebf1ed;
+}
+html:not(.dark) .to-white {
+  --tw-gradient-to: #e4ece7;
+}
+html:not(.dark) .from-emerald-50\/90,
+html:not(.dark) .from-emerald-50\/85,
+html:not(.dark) .from-emerald-50\/75,
+html:not(.dark) .from-emerald-50\/60,
+html:not(.dark) .from-emerald-50\/55,
+html:not(.dark) .from-emerald-50\/35,
+html:not(.dark) .from-emerald-50\/30,
+html:not(.dark) .from-emerald-50 {
+  --tw-gradient-from: #d5e4dc;
+}
+html:not(.dark) .via-emerald-50\/25,
+html:not(.dark) .via-teal-50\/65,
+html:not(.dark) .via-teal-50\/35 {
+  --tw-gradient-via: #dfebe5;
+}
+html:not(.dark) .to-emerald-50\/40,
+html:not(.dark) .to-emerald-100\/65,
+html:not(.dark) .to-teal-50\/80 {
+  --tw-gradient-to: #d5e5dd;
+}
+html:not(.dark) .from-slate-50,
+html:not(.dark) .from-slate-100\/70 {
+  --tw-gradient-from: #dae4de;
+}
+html:not(.dark) .to-slate-50\/80,
+html:not(.dark) .to-slate-50\/70 {
+  --tw-gradient-to: #e4ece7;
+}
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-200\/90,
+html:not(.dark) .border-slate-200\/80,
+html:not(.dark) .border-slate-100 {
+  border-color: #bdcdc5;
+}
+html:not(.dark) .border-emerald-200,
+html:not(.dark) .border-emerald-200\/90,
+html:not(.dark) .border-emerald-200\/80,
+html:not(.dark) .border-emerald-100 {
+  border-color: #a9c8b8;
+}
+html:not(.dark) .text-slate-900 {
+  color: #11211c;
+}
+html:not(.dark) .text-slate-800 {
+  color: #1c312a;
+}
+html:not(.dark) .text-slate-700 {
+  color: #2a4038;
+}
+html:not(.dark) .text-slate-600 {
+  color: #364d45;
+}
+html:not(.dark) .text-slate-500 {
+  color: #465e55;
+}
+html:not(.dark) .text-slate-400 {
+  color: #556d64;
+}
+html:not(.dark) .text-emerald-600 {
+  color: #0b664b;
+}
+html:not(.dark) .text-emerald-700 {
+  color: #095941;
+}
+html:not(.dark) .bg-emerald-600 {
+  background-color: #0e6b50;
+}
+html:not(.dark) .bg-emerald-600:hover {
+  background-color: #0b5a43;
+}
+html:not(.dark) .hover\:bg-white:hover,
+html:not(.dark) .hover\:bg-slate-50:hover {
+  background-color: #e4ede8;
+}
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:not(.dark) textarea,
+html:not(.dark) select {
+  color: #12211d;
+}
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #5a7269;
 }

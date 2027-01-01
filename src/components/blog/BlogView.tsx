@@ -891,7 +891,7 @@ export function BlogView({ slug = null }: { slug?: string | null }) {
     <div className="tg-blog-page relative isolate min-h-[70vh] overflow-x-clip pb-16 pt-6 sm:pt-8">
       <style>{`
         .tg-blog-page {
-          background: linear-gradient(180deg, #f2fbf7 0%, #f8fafc 42%, #f8fafc 100%);
+          background: linear-gradient(180deg, #dce8e1 0%, #e4ece7 42%, #e4ece7 100%);
         }
         .dark .tg-blog-page {
           background:
@@ -899,9 +899,9 @@ export function BlogView({ slug = null }: { slug?: string | null }) {
             #040d0f;
         }
         .tg-blog-hero {
-          background: linear-gradient(135deg, #ecfdf5 0%, #f4fbf9 52%, #e6f9f1 100%);
-          border: 1px solid rgba(16,185,129,0.25);
-          box-shadow: 0 18px 42px -24px rgba(6,95,70,0.24);
+          background: linear-gradient(135deg, #d3e5dc 0%, #dfebe5 52%, #cfe3d9 100%);
+          border: 1px solid #9ec2b0;
+          box-shadow: 0 18px 40px -24px rgba(14, 107, 80, 0.24);
         }
         .dark .tg-blog-hero {
           background: linear-gradient(125deg, #091d18 0%, #071314 55%, #050f10 100%);
@@ -909,13 +909,13 @@ export function BlogView({ slug = null }: { slug?: string | null }) {
           box-shadow: 0 24px 60px -24px rgba(0,0,0,0.88), inset 0 1px 0 rgba(236,253,245,0.07);
         }
         .tg-blog-card {
-          background: rgba(255,255,255,0.95);
-          border: 1px solid rgba(203,213,225,0.85);
-          box-shadow: 0 10px 28px -18px rgba(15,23,42,0.16);
+          background: #eef3f0;
+          border: 1px solid #b8cac0;
+          box-shadow: 0 10px 26px -18px rgba(17, 33, 28, 0.16);
         }
         .tg-blog-card:hover {
-          border-color: rgba(16,185,129,0.48);
-          box-shadow: 0 18px 36px -18px rgba(16,185,129,0.24);
+          border-color: #2f9674;
+          box-shadow: 0 18px 34px -18px rgba(14, 107, 80, 0.24);
         }
         .dark .tg-blog-card {
           background: linear-gradient(180deg, rgba(11,22,22,0.94) 0%, rgba(7,15,17,0.98) 100%);
@@ -931,13 +931,13 @@ export function BlogView({ slug = null }: { slug?: string | null }) {
           border: 1px solid rgba(110,231,183,0.18);
         }
         .tg-blog-tool-tag {
-          background: rgba(16,185,129,0.1);
-          border: 1px solid rgba(16,185,129,0.3);
-          color: #065f46;
+          background: #d7e8df;
+          border: 1px solid #9ec2b0;
+          color: #09523c;
         }
         .tg-blog-tool-tag:hover:not(:disabled) {
-          background: rgba(16,185,129,0.18);
-          border-color: rgba(16,185,129,0.55);
+          background: #c6dfd2;
+          border-color: #2f9674;
         }
         .dark .tg-blog-tool-tag {
           background: rgba(16,185,129,0.1);
@@ -1229,7 +1229,7 @@ function ArticleReader({
     <div className="tg-blog-page relative min-h-[70vh] pb-16">
       <style>{`
         .tg-blog-page {
-          background: linear-gradient(180deg, #f2fbf7 0%, #f8fafc 42%, #f8fafc 100%);
+          background: linear-gradient(180deg, #dce8e1 0%, #e4ece7 42%, #e4ece7 100%);
         }
         .dark .tg-blog-page {
           background:
@@ -1241,9 +1241,9 @@ function ArticleReader({
           border-bottom: 1px solid rgba(110,231,183,0.18);
         }
         .tg-blog-tool-tag {
-          background: rgba(16,185,129,0.12);
-          border: 1px solid rgba(16,185,129,0.34);
-          color: #065f46;
+          background: #d7e8df;
+          border: 1px solid #9ec2b0;
+          color: #09523c;
         }
         .dark .tg-blog-tool-tag {
           background: rgba(16,185,129,0.14);

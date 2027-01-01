@@ -254,8 +254,8 @@ export function StatsView() {
         .tg-stats-page {
           width: 100%;
           background:
-            radial-gradient(ellipse 72% 45% at 22% 20%, rgba(16,185,129,0.1) 0%, transparent 70%),
-            #f5fbf8;
+            radial-gradient(ellipse 72% 45% at 22% 20%, rgba(14, 107, 80, 0.1) 0%, transparent 70%),
+            #e2ebe6;
         }
         .dark .tg-stats-page {
           background:
@@ -326,9 +326,9 @@ export function StatsView() {
           margin-top: 24px;
           padding: 20px;
           border-radius: 18px;
-          background: rgba(255,255,255,0.88);
-          border: 1px solid rgba(16,185,129,0.2);
-          box-shadow: 0 16px 38px -22px rgba(6,95,70,0.18);
+          background: #eef3f0;
+          border: 1px solid #b4c7bd;
+          box-shadow: 0 16px 36px -22px rgba(17, 33, 28, 0.16);
         }
         .dark .tg-stats-radar-card {
           background: linear-gradient(180deg, rgba(11,24,22,0.88) 0%, rgba(7,15,17,0.95) 100%);
@@ -336,21 +336,21 @@ export function StatsView() {
           box-shadow: 0 22px 50px -24px rgba(0,0,0,0.86), inset 0 1px 0 rgba(236,253,245,0.06);
         }
         .tg-radar-label {
-          fill: #64748b;
+          fill: #3d544c;
         }
         .dark .tg-radar-label {
           fill: #94a3b8;
         }
         .tg-radar-label-active {
-          fill: #047857;
+          fill: #09523c;
         }
         .dark .tg-radar-label-active {
           fill: #a7f3d0;
         }
         .tg-stats-tooltip {
-          background: rgba(255,255,255,0.96);
-          border: 1px solid rgba(16,185,129,0.45);
-          box-shadow: 0 14px 28px -12px rgba(6,95,70,0.28);
+          background: rgba(238, 243, 240, 0.96);
+          border: 1px solid #2f9674;
+          box-shadow: 0 14px 28px -12px rgba(17, 33, 28, 0.24);
         }
         .dark .tg-stats-tooltip {
           background: rgba(7,17,19,0.95);
@@ -359,11 +359,11 @@ export function StatsView() {
         }
         .tg-stats-row {
           width: 100%;
-          background: rgba(255,255,255,0.92);
-          border: 1px solid rgba(203,213,225,0.85);
+          background: #eef3f0;
+          border: 1px solid #b8c9c0;
         }
         .tg-stats-row:hover {
-          border-color: rgba(16,185,129,0.52);
+          border-color: #2f9674;
         }
         .dark .tg-stats-row {
           background: linear-gradient(180deg, rgba(12,25,24,0.88) 0%, rgba(7,15,17,0.96) 100%);

@@ -127,7 +127,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const { goHome } = useStore();
 
   return (
-    <div className="grid min-h-dvh w-full bg-white dark:bg-[#081217] md:grid-cols-2 xl:grid-cols-[minmax(0,11fr)_minmax(0,10fr)]">
+    <div className="grid min-h-dvh w-full bg-[#e4ece7] dark:bg-[#081217] md:grid-cols-2 xl:grid-cols-[minmax(0,11fr)_minmax(0,10fr)]">
       {/* Left Brand Panel */}
       <aside className="relative hidden h-dvh flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-[#06211a] via-[#041713] to-[#06201a] p-8 text-white md:sticky md:top-0 md:flex lg:p-12 xl:px-16">
         <AuthPanelBackdrop />
@@ -167,7 +167,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Right Form Column */}
-      <div className="flex min-w-0 flex-col bg-slate-50/40 dark:bg-[#081217]">
+      <div className="flex min-w-0 flex-col bg-[#e4ece7] dark:bg-[#081217]">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <div className="md:invisible">
             <Brand />
