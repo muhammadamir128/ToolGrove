@@ -30,6 +30,21 @@ const BASIC_CALC_GUIDE: GuideConfig = {
   ],
 };
 
+const SCIENTIFIC_CALC_GUIDE: GuideConfig = {
+  steps: [
+    "Toggle DEG or RAD mode above the display before running sin, cos, or tan.",
+    "Tap the scientific keypad, Quick Constants, or type directly on your keyboard.",
+    "Click any entry in History & Tape to restore its result, or export via Actions.",
+  ],
+  refTitle: "Quick Tips",
+  rows: [
+    { code: "Keys", symbol: "•", label: "Keyboard: 0–9, +, −, *, /, (, ), ^, Enter, Esc" },
+    { code: "Memory", symbol: "•", label: "Use M+ to add, MR to recall, and MC to clear" },
+    { code: "Tape", symbol: "•", label: "Click any History & Tape item to reuse its value" },
+    { code: "Local", symbol: "•", label: "All math executes privately in your browser" },
+  ],
+};
+
 const URL_GUIDE: GuideConfig = {
   steps: [
     "Paste your plain or percent-encoded URL text into the input box.",
@@ -159,9 +174,11 @@ export function ToolGuideCard({ tool }: { tool: Tool }) {
   const guide =
     tool.toolType === "basic-calculator"
       ? BASIC_CALC_GUIDE
-      : tool.toolType === "url-encoder"
-        ? URL_GUIDE
-        : CATEGORY_GUIDES[tool.categoryId] ?? DEFAULT_GUIDE;
+      : tool.toolType === "scientific-calculator"
+        ? SCIENTIFIC_CALC_GUIDE
+        : tool.toolType === "url-encoder"
+          ? URL_GUIDE
+          : CATEGORY_GUIDES[tool.categoryId] ?? DEFAULT_GUIDE;
 
   return (
     <div className="grid h-full grid-cols-1 gap-5 md:grid-cols-2">

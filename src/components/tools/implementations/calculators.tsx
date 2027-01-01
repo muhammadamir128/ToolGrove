@@ -27,7 +27,7 @@ import {
   ToolToolbar, ToolSection, InfoBanner, NumberInput,
 } from "./shared";
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
 
@@ -731,26 +731,73 @@ function BasicCalculator() {
 /* =========================================================
    2. SCIENTIFIC CALCULATOR
 ========================================================= */
-function ScientificCalculator() {
+interface SciHistoryEntry {
+  id: number;
+  expr: string;
+  result: string;
+}
+
+interface ScientificCalculatorProps {
+  afterCalc?: React.ReactNode;
+  sidebarBottom?: React.ReactNode;
+}
+
+function ScientificCalculator({ afterCalc, sidebarBottom }: ScientificCalculatorProps = {}) {
   const [display, setDisplay] = useState("0");
   const [expr, setExpr] = useState("");
+  const [lastExpr, setLastExpr] = useState("");
   const [memory, setMemory] = useState(0);
   const [angleMode, setAngleMode] = useState<"deg" | "rad">("deg");
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<SciHistoryEntry[]>([]);
+  const [justEvaluated, setJustEvaluated] = useState(false);
+
+  const isOperator = (val: string) => ["+", "−", "×", "÷", "^", "%"].includes(val);
 
   const update = (val: string) => {
-    setExpr((e) => (e === "0" ? val : e + val));
-    setDisplay((d) => (d === "0" ? val : d + val));
+    if (justEvaluated) {
+      setJustEvaluated(false);
+      if (isOperator(val)) {
+        const next = display === "0" ? "0" + val : display + val;
+        setExpr(next);
+        setDisplay(next);
+        return;
+      }
+      setExpr(val);
+      setDisplay(val);
+      return;
+    }
+    setExpr((e) => (e === "0" || e === "" ? val : e + val));
+    setDisplay((d) => (d === "0" && val !== "." ? val : d + val));
   };
 
-  const clearAll = () => { setExpr(""); setDisplay("0"); };
+  const clearAll = () => {
+    setExpr("");
+    setDisplay("0");
+    setLastExpr("");
+    setJustEvaluated(false);
+  };
+
   const backspace = () => {
+    if (justEvaluated) {
+      clearAll();
+      return;
+    }
     setExpr((e) => e.slice(0, -1));
     setDisplay((d) => d.slice(0, -1) || "0");
   };
 
+  const toggleSign = () => {
+    const current = expr || display;
+    if (!current || current === "0") return;
+    const next = current.startsWith("-") ? current.slice(1) : `-${current}`;
+    setExpr(next);
+    setDisplay(next);
+    setJustEvaluated(false);
+  };
+
   const compute = (transformation?: (s: string) => string) => {
     const final = transformation ? transformation(expr || display) : expr || display;
+    if (!final) return;
     let toEval = final;
     if (angleMode === "deg") {
       toEval = toEval
@@ -764,7 +811,10 @@ function ScientificCalculator() {
         .replace(/tan\(/g, "Math.tan(");
     }
     toEval = toEval
-      .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/%/g, "/100")
       .replace(/π/g, String(Math.PI))
       .replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, String(Math.E))
       .replace(/√\(/g, "Math.sqrt(")
@@ -777,123 +827,316 @@ function ScientificCalculator() {
       const r = new Function("return " + toEval)();
       if (typeof r !== "number" || !isFinite(r)) throw new Error();
       const rounded = fmt(r, 8);
-      setHistory((h) => [`${final} = ${rounded}`, ...h].slice(0, 10));
+      setHistory((h) => [{ id: Date.now() + Math.random(), expr: final, result: rounded }, ...h].slice(0, 15));
+      setLastExpr(final);
       setDisplay(rounded);
       setExpr(rounded);
+      setJustEvaluated(true);
     } catch {
       toast.error("Invalid expression");
     }
   };
 
-  const sciButtons: { label: string; onClick: () => void; cls?: string }[] = [
-    { label: "sin", onClick: () => update("sin(") },
-    { label: "cos", onClick: () => update("cos(") },
-    { label: "tan", onClick: () => update("tan(") },
-    { label: "log", onClick: () => update("log(") },
-    { label: "ln", onClick: () => update("ln(") },
-    { label: "√", onClick: () => update("√(") },
-    { label: "x²", onClick: () => update("^2") },
-    { label: "x^y", onClick: () => update("^") },
-    { label: "!", onClick: () => update("!") },
-    { label: "π", onClick: () => update("π") },
-    { label: "e", onClick: () => update("e") },
-    { label: "(", onClick: () => update("(") },
-    { label: ")", onClick: () => update(")") },
-    { label: "1/x", onClick: () => compute((s) => "1/(" + s + ")") },
-    { label: "MC", onClick: () => { setMemory(0); toast.success("Memory cleared"); } },
-    { label: "MR", onClick: () => update(String(memory)) },
-    { label: "M+", onClick: () => {
-      const v = safeEval(expr || display);
-      if (!isNaN(v)) { setMemory((m) => m + v); toast.success("Added to memory"); }
-    } },
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[0-9.()^%]$/.test(e.key)) {
+        e.preventDefault();
+        update(e.key);
+      } else if (e.key === "+") {
+        e.preventDefault();
+        update("+");
+      } else if (e.key === "-") {
+        e.preventDefault();
+        update("−");
+      } else if (e.key === "*") {
+        e.preventDefault();
+        update("×");
+      } else if (e.key === "/") {
+        e.preventDefault();
+        update("÷");
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        compute();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        clearAll();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        backspace();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const sciKeyCls =
+    "border border-slate-200/90 bg-gradient-to-b from-slate-100/90 to-slate-200/70 text-slate-700 shadow-[0_2px_0_rgba(148,163,184,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] hover:from-slate-50 hover:to-slate-200 active:translate-y-[1px] active:shadow-none dark:border-white/[0.07] dark:bg-gradient-to-b dark:from-[#182828] dark:to-[#111d1d] dark:text-slate-200 dark:shadow-[0_2px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:from-[#1f3333] dark:hover:to-[#162626]";
+  const numKeyCls =
+    "border border-slate-200/95 bg-gradient-to-b from-white to-slate-100 text-slate-900 shadow-[0_2px_0_rgba(148,163,184,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] hover:from-slate-50 hover:to-slate-100 active:translate-y-[1px] active:shadow-none dark:border-white/[0.1] dark:bg-gradient-to-b dark:from-[#243636] dark:to-[#182626] dark:text-white dark:shadow-[0_2px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:from-[#2c4242] dark:hover:to-[#1e2f2f]";
+  const utilKeyCls =
+    "border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-200/85 text-slate-700 shadow-[0_2px_0_rgba(148,163,184,0.3),inset_0_1px_0_rgba(255,255,255,0.85)] hover:from-slate-200 hover:to-slate-300/75 active:translate-y-[1px] active:shadow-none dark:border-white/[0.08] dark:bg-gradient-to-b dark:from-[#233232] dark:to-[#192424] dark:text-slate-200 dark:shadow-[0_2px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:from-[#2b3d3d] dark:hover:to-[#1f2d2d]";
+  const clearKeyCls =
+    "border border-rose-200/90 bg-gradient-to-b from-rose-50 to-rose-100/90 text-rose-600 shadow-[0_2px_0_rgba(225,29,72,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] hover:from-rose-100 hover:to-rose-200/80 active:translate-y-[1px] active:shadow-none dark:border-rose-500/25 dark:bg-gradient-to-b dark:from-rose-950/75 dark:to-rose-950/95 dark:text-rose-400 dark:shadow-[0_2px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:from-rose-900/75 dark:hover:to-rose-950";
+  const opKeyCls =
+    "border border-emerald-200/90 bg-gradient-to-b from-emerald-50 to-emerald-100/85 text-emerald-700 shadow-[0_2px_0_rgba(16,185,129,0.2),inset_0_1px_0_rgba(255,255,255,0.9)] hover:from-emerald-100 hover:to-emerald-200/75 active:translate-y-[1px] active:shadow-none dark:border-emerald-500/20 dark:bg-gradient-to-b dark:from-[#16312b] dark:to-[#102520] dark:text-emerald-300 dark:shadow-[0_2px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(52,211,153,0.12)] dark:hover:from-[#1c3d35] dark:hover:to-[#142e28]";
+  const eqKeyCls =
+    "border border-emerald-400/50 bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_rgba(6,95,70,0.55),0_10px_22px_-8px_rgba(16,185,129,0.65),inset_0_1px_0_rgba(255,255,255,0.4)] hover:from-emerald-300 hover:to-teal-500 active:translate-y-[1px] active:shadow-none";
+
+  type KeyDef = { label: string; onClick: () => void; cls: string; span?: number; ariaLabel?: string };
+
+  const keypadRows: KeyDef[][] = [
+    [
+      { label: "sin", onClick: () => update("sin("), cls: sciKeyCls },
+      { label: "cos", onClick: () => update("cos("), cls: sciKeyCls },
+      { label: "tan", onClick: () => update("tan("), cls: sciKeyCls },
+      { label: "C", onClick: clearAll, cls: clearKeyCls, ariaLabel: "Clear" },
+      { label: "⌫", onClick: backspace, cls: utilKeyCls, ariaLabel: "Backspace" },
+      { label: "%", onClick: () => update("%"), cls: utilKeyCls },
+      { label: "÷", onClick: () => update("÷"), cls: opKeyCls },
+    ],
+    [
+      { label: "log", onClick: () => update("log("), cls: sciKeyCls },
+      { label: "ln", onClick: () => update("ln("), cls: sciKeyCls },
+      { label: "√", onClick: () => update("√("), cls: sciKeyCls },
+      { label: "7", onClick: () => update("7"), cls: numKeyCls },
+      { label: "8", onClick: () => update("8"), cls: numKeyCls },
+      { label: "9", onClick: () => update("9"), cls: numKeyCls },
+      { label: "×", onClick: () => update("×"), cls: opKeyCls },
+    ],
+    [
+      { label: "x²", onClick: () => update("^2"), cls: sciKeyCls },
+      { label: "x^y", onClick: () => update("^"), cls: sciKeyCls },
+      { label: "!", onClick: () => update("!"), cls: sciKeyCls },
+      { label: "4", onClick: () => update("4"), cls: numKeyCls },
+      { label: "5", onClick: () => update("5"), cls: numKeyCls },
+      { label: "6", onClick: () => update("6"), cls: numKeyCls },
+      { label: "−", onClick: () => update("−"), cls: opKeyCls },
+    ],
+    [
+      { label: "π", onClick: () => update("π"), cls: sciKeyCls },
+      { label: "e", onClick: () => update("e"), cls: sciKeyCls },
+      { label: "(", onClick: () => update("("), cls: sciKeyCls },
+      { label: "1", onClick: () => update("1"), cls: numKeyCls },
+      { label: "2", onClick: () => update("2"), cls: numKeyCls },
+      { label: "3", onClick: () => update("3"), cls: numKeyCls },
+      { label: "+", onClick: () => update("+"), cls: opKeyCls },
+    ],
+    [
+      { label: ")", onClick: () => update(")"), cls: sciKeyCls },
+      { label: "1/x", onClick: () => compute((s) => "1/(" + s + ")"), cls: sciKeyCls },
+      { label: "±", onClick: toggleSign, cls: sciKeyCls, ariaLabel: "Toggle sign" },
+      { label: "0", onClick: () => update("0"), cls: numKeyCls, span: 2 },
+      { label: ".", onClick: () => update("."), cls: numKeyCls },
+      { label: "=", onClick: () => compute(), cls: eqKeyCls, ariaLabel: "Equals" },
+    ],
   ];
 
-  const basicButtons: { label: string; onClick: () => void; cls?: string }[] = [
-    { label: "C", onClick: clearAll, cls: "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" },
-    { label: "⌫", onClick: backspace, cls: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200" },
-    { label: "%", onClick: () => update("%"), cls: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200" },
-    { label: "÷", onClick: () => update("÷"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "7", onClick: () => update("7") },
-    { label: "8", onClick: () => update("8") },
-    { label: "9", onClick: () => update("9") },
-    { label: "×", onClick: () => update("×"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "4", onClick: () => update("4") },
-    { label: "5", onClick: () => update("5") },
-    { label: "6", onClick: () => update("6") },
-    { label: "−", onClick: () => update("−"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "1", onClick: () => update("1") },
-    { label: "2", onClick: () => update("2") },
-    { label: "3", onClick: () => update("3") },
-    { label: "+", onClick: () => update("+"), cls: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400" },
-    { label: "0", onClick: () => update("0") },
-    { label: ".", onClick: () => update(".") },
-    { label: "=", onClick: () => compute(), cls: "bg-emerald-600 text-white hover:bg-emerald-700" },
+  const constants = [
+    { label: "π", value: "3.14159", insert: "π" },
+    { label: "e", value: "2.71828", insert: "e" },
+    { label: "φ", value: "1.61803", insert: "1.61803399" },
   ];
 
   return (
-    <div className="space-y-4">
-      <Card className={CARD}>
-        <div className="mb-3 flex items-center justify-between">
-          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-            Memory: {fmt(memory, 4)}
-          </Badge>
-          <div className="flex gap-1">
-            <Button
-              size="sm"
-              variant={angleMode === "deg" ? "default" : "outline"}
-              onClick={() => setAngleMode("deg")}
-              className={angleMode === "deg" ? "bg-emerald-600" : ""}
-            >DEG</Button>
-            <Button
-              size="sm"
-              variant={angleMode === "rad" ? "default" : "outline"}
-              onClick={() => setAngleMode("rad")}
-              className={angleMode === "rad" ? "bg-emerald-600" : ""}
-            >RAD</Button>
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      {/* Left Column: Calculator Chassis + Actions Bar */}
+      <div className="flex flex-col lg:col-span-8">
+        <div
+          id="tool-runner-content"
+          className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50 to-slate-100/95 p-4 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-5 dark:border-emerald-400/20 dark:from-[#121e1e] dark:via-[#0a1616] dark:to-[#071113] dark:shadow-[0_0_52px_-20px_rgba(52,211,153,0.35),0_26px_60px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)]"
+        >
+          {/* Specular top glass edge */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+          />
+
+          {/* Top Controls: Memory + DEG/RAD */}
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex h-7 items-center rounded-lg border border-emerald-500/25 bg-emerald-50/90 px-2.5 font-mono text-xs font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+                Memory: {fmt(memory, 4)}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMemory(0);
+                  toast.success("Memory cleared");
+                }}
+                className="h-7 rounded-lg border border-slate-200/90 bg-white/80 px-2 text-[11px] font-semibold text-slate-600 transition-colors hover:border-emerald-400/60 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-300"
+              >
+                MC
+              </button>
+              <button
+                type="button"
+                onClick={() => update(String(memory))}
+                className="h-7 rounded-lg border border-slate-200/90 bg-white/80 px-2 text-[11px] font-semibold text-slate-600 transition-colors hover:border-emerald-400/60 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-300"
+              >
+                MR
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const v = safeEval(expr || display);
+                  if (!isNaN(v)) {
+                    setMemory((m) => m + v);
+                    toast.success("Added to memory");
+                  }
+                }}
+                className="h-7 rounded-lg border border-slate-200/90 bg-white/80 px-2 text-[11px] font-semibold text-slate-600 transition-colors hover:border-emerald-400/60 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-300"
+              >
+                M+
+              </button>
+            </div>
+
+            <div className="inline-flex rounded-xl border border-slate-200/80 bg-slate-200/65 p-0.5 dark:border-white/[0.08] dark:bg-black/40">
+              <button
+                type="button"
+                onClick={() => setAngleMode("deg")}
+                className={cn(
+                  "h-7 rounded-lg px-3 text-xs font-semibold transition-all",
+                  angleMode === "deg"
+                    ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                )}
+              >
+                DEG
+              </button>
+              <button
+                type="button"
+                onClick={() => setAngleMode("rad")}
+                className={cn(
+                  "h-7 rounded-lg px-3 text-xs font-semibold transition-all",
+                  angleMode === "rad"
+                    ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                )}
+              >
+                RAD
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="mb-3 rounded-lg bg-slate-900 p-4 text-right text-slate-100">
-          <div className="min-h-[24px] truncate text-xs text-slate-400">{angleMode.toUpperCase()} mode</div>
-          <div className="truncate text-3xl font-bold tabular-nums">{display}</div>
+
+          {/* Recessed OLED Readout Display */}
+          <div className="relative mb-4 overflow-hidden rounded-xl border border-slate-300/80 bg-[#0d1817] px-4 py-3.5 text-right shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] sm:px-5 sm:py-4 dark:border-white/[0.08] dark:bg-[#060f0e]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/45 to-transparent"
+            />
+            <div className="min-h-[18px] truncate font-mono text-xs tracking-wide text-slate-400">
+              {lastExpr && justEvaluated ? lastExpr : expr || "Ready"}
+            </div>
+            <div className="mt-1 truncate font-mono text-3xl font-bold tracking-tight tabular-nums text-emerald-400 sm:text-4xl">
+              {display}
+            </div>
+            <div className="mt-1 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              {angleMode} mode
+            </div>
+          </div>
+
+          {/* Balanced 7-Column x 5-Row Keypad */}
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+            {keypadRows.flat().map((btn) => (
+              <button
+                key={btn.label}
+                type="button"
+                aria-label={btn.ariaLabel || btn.label}
+                onClick={btn.onClick}
+                className={cn(
+                  "flex h-11 items-center justify-center rounded-xl text-xs font-semibold transition-all duration-100 select-none sm:h-12 sm:text-sm",
+                  btn.span === 2 && "col-span-2",
+                  btn.cls
+                )}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-[1fr_1.5fr]">
-          <div className="grid grid-cols-3 gap-2">
-            {sciButtons.map((b) => (
-              <Button key={b.label} variant="ghost" onClick={b.onClick}
-                className={cn("h-12 text-sm font-semibold", b.cls || "bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-slate-800/50 dark:text-slate-200")}>
-                {b.label}
-              </Button>
-            ))}
+        {/* Actions / Export Bar directly below Calculator */}
+        {afterCalc}
+      </div>
+
+      {/* Right Sidebar: History & Tape + Related Calculators */}
+      <aside className="flex flex-col gap-5 lg:col-span-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0a1616]">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+              <History className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              History &amp; Tape
+            </h2>
+            {history.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHistory([])}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:border-rose-300 hover:text-rose-600 dark:border-white/[0.08] dark:text-slate-400 dark:hover:border-rose-500/40 dark:hover:text-rose-400"
+              >
+                <Trash2 className="h-3 w-3" />
+                Clear
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-4 gap-2">
-            {basicButtons.map((b) => (
-              <Button key={b.label} variant="ghost" onClick={b.onClick}
-                className={cn("h-12 text-base font-semibold", b.cls || "bg-slate-50 text-slate-800 hover:bg-slate-100 dark:bg-slate-800/50 dark:text-slate-100")}>
-                {b.label}
-              </Button>
-            ))}
+
+          {history.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200/90 bg-slate-50/70 px-3 py-5 text-center dark:border-white/[0.08] dark:bg-white/[0.02]">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                No calculations yet
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                Press = or Enter to record results here
+              </p>
+            </div>
+          ) : (
+            <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
+              {history.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setDisplay(item.result);
+                    setExpr(item.result);
+                    setLastExpr(item.expr);
+                    setJustEvaluated(true);
+                  }}
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-emerald-400/35 hover:bg-emerald-50/60 dark:hover:bg-white/[0.04]"
+                >
+                  <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-600 dark:text-slate-300">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                    <span className="truncate">{item.expr}</span>
+                  </span>
+                  <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    = {item.result}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Quick Constants */}
+          <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-white/[0.07]">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Quick Constants
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {constants.map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={() => update(c.insert)}
+                  className="rounded-lg border border-slate-200/90 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-400/60 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
+                >
+                  {c.label}: {c.value}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </Card>
 
-      {history.length > 0 && (
-        <Card className={CARD}>
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <History className="h-4 w-4" /> History
-            </h3>
-            <Button variant="ghost" size="sm" onClick={() => setHistory([])} className="gap-1 text-xs">
-              <Trash2 className="h-3 w-3" /> Clear
-            </Button>
-          </div>
-          <div className="max-h-48 space-y-2 overflow-y-auto">
-            {history.map((h, i) => (
-              <div key={i} className="rounded-lg bg-slate-50 p-2 text-sm dark:bg-slate-800/50">{h}</div>
-            ))}
-          </div>
-        </Card>
-      )}
+        {sidebarBottom}
+      </aside>
     </div>
   );
 }
@@ -903,18 +1146,29 @@ function ScientificCalculator() {
 ========================================================= */
 function PercentageCalculator() {
   const [mode, setMode] = useState("of");
-  const [x, setX] = useState("");
-  const [y, setY] = useState("");
+  const [x, setX] = useState("20");
+  const [y, setY] = useState("150");
 
   const results = useMemo(() => {
     const a = parseFloat(x);
     const b = parseFloat(y);
     if (mode === "of") {
       if (isNaN(a) || isNaN(b)) return null;
-      return { label: `${a}% of ${b}`, value: fmt((a / 100) * b) };
+      return {
+        label: `${a}% of ${b}`,
+        value: fmt((a / 100) * b),
+        ringPct: Math.min(Math.max(a, 0), 100),
+        isNegative: false,
+      };
     } else if (mode === "isWhat") {
       if (isNaN(a) || isNaN(b) || b === 0) return null;
-      return { label: `${a} is what % of ${b}`, value: fmt((a / b) * 100) + "%" };
+      const pct = (a / b) * 100;
+      return {
+        label: `${a} is what % of ${b}`,
+        value: fmt(pct) + "%",
+        ringPct: Math.min(Math.max(pct, 0), 100),
+        isNegative: false,
+      };
     } else {
       if (isNaN(a) || isNaN(b) || a === 0) return null;
       const diff = ((b - a) / Math.abs(a)) * 100;
@@ -922,55 +1176,123 @@ function PercentageCalculator() {
         label: `% change from ${a} to ${b}`,
         value: (diff >= 0 ? "+" : "") + fmt(diff) + "%",
         sub: diff >= 0 ? "Increase" : "Decrease",
+        ringPct: Math.min(Math.abs(diff), 100),
+        isNegative: diff < 0,
       };
     }
   }, [mode, x, y]);
 
+  const radius = 72;
+  const circumference = 2 * Math.PI * radius;
+  const pct = results ? results.ringPct : 0;
+  const strokeDashoffset = circumference - (pct / 100) * circumference;
+
   return (
-    <div className="space-y-4">
-      <Tabs value={mode} onValueChange={setMode}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="of">X% of Y</TabsTrigger>
-          <TabsTrigger value="isWhat">X is what % of Y</TabsTrigger>
-          <TabsTrigger value="change">% Change</TabsTrigger>
-        </TabsList>
-        <TabsContent value="of">
-          <Card className={CARD}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberInput label="Percentage (X)" value={x} onChange={setX} placeholder="20" suffix="%" />
-              <NumberInput label="Of Value (Y)" value={y} onChange={setY} placeholder="150" />
-            </div>
-          </Card>
-        </TabsContent>
-        <TabsContent value="isWhat">
-          <Card className={CARD}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberInput label="Value (X)" value={x} onChange={setX} placeholder="30" />
-              <NumberInput label="Total (Y)" value={y} onChange={setY} placeholder="150" />
-            </div>
-          </Card>
-        </TabsContent>
-        <TabsContent value="change">
-          <Card className={CARD}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberInput label="From (X)" value={x} onChange={setX} placeholder="100" />
-              <NumberInput label="To (Y)" value={y} onChange={setY} placeholder="125" />
-            </div>
-          </Card>
-        </TabsContent>
-      </Tabs>
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+      {/* Left Bento Card: Mode Tabs + Inputs */}
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-[#0a1616] lg:col-span-7">
+        <div>
+          <Tabs value={mode} onValueChange={setMode}>
+            <TabsList className="mb-5 grid w-full grid-cols-3 rounded-xl bg-slate-200/75 p-1 dark:bg-black/35">
+              <TabsTrigger
+                value="of"
+                className="rounded-lg text-xs font-semibold data-[state=active]:bg-emerald-600 data-[state=active]:text-white dark:data-[state=active]:bg-emerald-500 dark:data-[state=active]:text-slate-950"
+              >
+                X% of Y
+              </TabsTrigger>
+              <TabsTrigger
+                value="isWhat"
+                className="rounded-lg text-xs font-semibold data-[state=active]:bg-emerald-600 data-[state=active]:text-white dark:data-[state=active]:bg-emerald-500 dark:data-[state=active]:text-slate-950"
+              >
+                X is what % of Y
+              </TabsTrigger>
+              <TabsTrigger
+                value="change"
+                className="rounded-lg text-xs font-semibold data-[state=active]:bg-emerald-600 data-[state=active]:text-white dark:data-[state=active]:bg-emerald-500 dark:data-[state=active]:text-slate-950"
+              >
+                % Change
+              </TabsTrigger>
+            </TabsList>
 
-      {results && (
-        <ToolResult
-          label={results.label}
-          value={results.value}
-          hint={results.sub}
-        />
-      )}
+            <TabsContent value="of" className="mt-0">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberInput label="Percentage (X)" value={x} onChange={setX} placeholder="20" suffix="%" />
+                <NumberInput label="Of Value (Y)" value={y} onChange={setY} placeholder="150" />
+              </div>
+            </TabsContent>
+            <TabsContent value="isWhat" className="mt-0">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberInput label="Value (X)" value={x} onChange={setX} placeholder="30" />
+                <NumberInput label="Total (Y)" value={y} onChange={setY} placeholder="150" />
+              </div>
+            </TabsContent>
+            <TabsContent value="change" className="mt-0">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberInput label="From (X)" value={x} onChange={setX} placeholder="100" />
+                <NumberInput label="To (Y)" value={y} onChange={setY} placeholder="125" />
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
 
-      <InfoBanner>
-        Tip: All calculations update live as you type. Switch tabs to change calculation mode.
-      </InfoBanner>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <span className="flex items-center gap-2 font-medium">
+            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+            All calculations update live as you type. Switch tabs to change mode.
+          </span>
+        </div>
+      </div>
+
+      {/* Right Bento Card: Live Result Ring */}
+      <div className="flex flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-slate-50/70 p-6 text-center dark:border-white/[0.08] dark:bg-[#0a1616] lg:col-span-5">
+        <div className="relative flex h-[184px] w-[184px] items-center justify-center">
+          <svg className="h-full w-full -rotate-90" viewBox="0 0 180 180" aria-hidden>
+            <defs>
+              <linearGradient id="pctRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor={results?.isNegative ? "#f43f5e" : "#34d399"} />
+                <stop offset="100%" stopColor={results?.isNegative ? "#e11d48" : "#059669"} />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="90"
+              cy="90"
+              r={radius}
+              fill="none"
+              strokeWidth="12"
+              className="stroke-slate-200/90 dark:stroke-white/[0.08]"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r={radius}
+              fill="none"
+              stroke="url(#pctRingGrad)"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              className="transition-all duration-500 ease-out"
+            />
+          </svg>
+
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+            <span className="truncate text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+              {results ? results.value : "—"}
+            </span>
+            <span className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {results?.sub ? results.sub : "Result"}
+            </span>
+            <span className="mt-0.5 max-w-[130px] truncate font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+              {results ? `(${results.label})` : "Enter values"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-50/80 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <Check className="h-3.5 w-3.5" />
+          Instant live calculation • 100% Client-Side
+        </div>
+      </div>
     </div>
   );
 }
@@ -983,89 +1305,328 @@ function CompoundInterest() {
   const [rate, setRate] = useState("8");
   const [years, setYears] = useState("5");
   const [freq, setFreq] = useState("12");
+  const [chartTab, setChartTab] = useState<"area" | "bar" | "table">("area");
 
   const calc = useMemo(() => {
     const P = parseFloat(principal);
     const r = parseFloat(rate) / 100;
     const t = parseFloat(years);
     const n = parseFloat(freq);
-    if (isNaN(P) || isNaN(r) || isNaN(t) || isNaN(n) || n <= 0) return null;
+    if (isNaN(P) || isNaN(r) || isNaN(t) || isNaN(n) || n <= 0 || t < 0) return null;
     const amount = P * Math.pow(1 + r / n, n * t);
     const interest = amount - P;
-    const breakdown = Array.from({ length: Math.ceil(t) }, (_, i) => {
+    const growthPct = P > 0 ? (interest / P) * 100 : 0;
+    const totalYears = Math.max(1, Math.ceil(t));
+    const breakdown = Array.from({ length: totalYears }, (_, i) => {
       const yr = i + 1;
       const a = P * Math.pow(1 + r / n, n * yr);
       return {
         year: `Year ${yr}`,
+        shortYear: `Y${yr}`,
+        principal: Math.round(P),
         balance: Math.round(a),
         interest: Math.round(a - P),
       };
     });
-    return { amount, interest, breakdown, P };
+    const chartData = [
+      { year: "Year 0", principal: Math.round(P), balance: Math.round(P), interest: 0 },
+      ...breakdown,
+    ];
+    return { amount, interest, growthPct, breakdown, chartData, P, rPct: parseFloat(rate), t, n };
   }, [principal, rate, years, freq]);
 
-  return (
-    <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className={CARD}>
-          <ToolSection title="Inputs">
-            <div className="space-y-3">
-              <NumberInput label="Principal Amount" value={principal} onChange={setPrincipal} placeholder="10000" suffix="$" />
-              <NumberInput label="Annual Interest Rate" value={rate} onChange={setRate} placeholder="8" suffix="%" />
-              <NumberInput label="Time Period" value={years} onChange={setYears} placeholder="5" suffix="yrs" />
-              <ToolField label="Compounding Frequency">
-                <Select value={freq} onValueChange={setFreq}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">Annually (1/yr)</SelectItem>
-                    <SelectItem value="2">Semi-annually (2/yr)</SelectItem>
-                    <SelectItem value="4">Quarterly (4/yr)</SelectItem>
-                    <SelectItem value="12">Monthly (12/yr)</SelectItem>
-                    <SelectItem value="365">Daily (365/yr)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </ToolField>
-            </div>
-          </ToolSection>
-        </Card>
+  const numP = Math.min(Math.max(parseFloat(principal) || 0, 100), 250000);
+  const numR = Math.min(Math.max(parseFloat(rate) || 0, 0.5), 25);
+  const numT = Math.min(Math.max(parseFloat(years) || 1, 1), 40);
 
-        <div className="space-y-3">
+  return (
+    <div className="space-y-5">
+      {/* Top 2-Column Bento: Inputs Left | KPIs + Chart Right */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Left: Investment Inputs with Sliders + Live Formula */}
+        <div className="flex flex-col rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-[#0a1616] lg:col-span-5">
+          <h3 className="mb-4 text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Investment Inputs
+          </h3>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <NumberInput label="Principal Amount ($)" value={principal} onChange={setPrincipal} placeholder="10000" suffix="$" />
+              <Slider
+                value={[numP]}
+                min={500}
+                max={250000}
+                step={500}
+                onValueChange={([v]) => setPrincipal(String(v))}
+                aria-label="Principal Amount slider"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <NumberInput label="Annual Interest Rate (%)" value={rate} onChange={setRate} placeholder="8" suffix="%" />
+              <Slider
+                value={[numR]}
+                min={0.5}
+                max={25}
+                step={0.5}
+                onValueChange={([v]) => setRate(String(v))}
+                aria-label="Annual Interest Rate slider"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <NumberInput label="Time Period (Years)" value={years} onChange={setYears} placeholder="5" suffix="yrs" />
+              <Slider
+                value={[numT]}
+                min={1}
+                max={40}
+                step={1}
+                onValueChange={([v]) => setYears(String(v))}
+                aria-label="Time Period slider"
+              />
+            </div>
+
+            <ToolField label="Compounding Frequency">
+              <Select value={freq} onValueChange={setFreq}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Annually (1/yr)</SelectItem>
+                  <SelectItem value="2">Semi-annually (2/yr)</SelectItem>
+                  <SelectItem value="4">Quarterly (4/yr)</SelectItem>
+                  <SelectItem value="12">Monthly (12/yr)</SelectItem>
+                  <SelectItem value="365">Daily (365/yr)</SelectItem>
+                </SelectContent>
+              </Select>
+            </ToolField>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/8 dark:text-emerald-300">
+            <strong>Formula:</strong> A = P × (1 + r/n)<sup>n×t</sup>
+            {calc && (
+              <span className="mt-1 block text-slate-600 dark:text-slate-400">
+                P = ${fmtMoney(calc.P, 0)}, r = {calc.rPct}%, n = {calc.n}, t = {calc.t}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Right: 2x2 KPIs + Growth Projection Chart */}
+        <div className="flex flex-col gap-4 lg:col-span-7">
           {calc && (
             <>
-              <ToolResult label="Final Amount" value={`$${fmtMoney(calc.amount)}`} />
-              <div className="grid grid-cols-2 gap-3">
-                <ToolResult label="Total Interest" value={`$${fmtMoney(calc.interest)}`} />
-                <ToolResult label="Growth %" value={`${fmt((calc.interest / calc.P) * 100)}%`} />
+              <div className="grid grid-cols-2 gap-3.5">
+                <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 to-white p-4 dark:border-emerald-500/25 dark:from-emerald-950/35 dark:to-[#0a1616]">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Final Balance
+                    </span>
+                    <svg className="h-5 w-12 text-emerald-500" viewBox="0 0 48 20" fill="none" aria-hidden>
+                      <path d="M2 17 C12 15, 22 10, 46 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                  <div className="mt-1.5 truncate text-xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-2xl dark:text-white">
+                    ${fmtMoney(calc.amount)}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Total Interest
+                  </span>
+                  <div className="mt-1.5 truncate text-xl font-extrabold tracking-tight tabular-nums text-emerald-700 sm:text-2xl dark:text-emerald-400">
+                    ${fmtMoney(calc.interest)}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Initial Principal
+                  </span>
+                  <div className="mt-1.5 truncate text-xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-2xl dark:text-white">
+                    ${fmtMoney(calc.P)}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Total Growth %
+                  </span>
+                  <div className="mt-1.5 truncate text-xl font-extrabold tracking-tight tabular-nums text-emerald-600 sm:text-2xl dark:text-emerald-400">
+                    +{fmt(calc.growthPct)}%
+                  </div>
+                </div>
+              </div>
+
+              {/* Growth Projection Card with Chart / Bar / Table tabs */}
+              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-[#0a1616]">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+                    Growth Projection Over {calc.t} Years
+                  </h3>
+                  <div className="inline-flex rounded-xl border border-slate-200/80 bg-slate-200/65 p-0.5 dark:border-white/[0.08] dark:bg-black/40">
+                    {(
+                      [
+                        { id: "area", label: "Cumulative Chart" },
+                        { id: "bar", label: "Bar Breakdown" },
+                        { id: "table", label: "Table View" },
+                      ] as const
+                    ).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setChartTab(t.id)}
+                        className={cn(
+                          "rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all",
+                          chartTab === t.id
+                            ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                            : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                        )}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {chartTab === "area" && (
+                  <div className="h-[220px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={calc.chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="ciBalanceGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
+                            <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
+                        <XAxis dataKey="year" tick={{ fontSize: 11 }} stroke="#64748b" />
+                        <YAxis tick={{ fontSize: 11 }} stroke="#64748b" tickFormatter={(v) => `$${Number(v).toLocaleString()}`} width={68} />
+                        <Tooltip
+                          formatter={(value: number) => [`$${fmtMoney(value, 0)}`, ""]}
+                          contentStyle={{
+                            borderRadius: "12px",
+                            border: "1px solid rgba(16,185,129,0.25)",
+                            backgroundColor: "#0a1616",
+                            color: "#f8fafc",
+                            fontSize: "12px",
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="balance"
+                          name="Total Balance"
+                          stroke="#10b981"
+                          strokeWidth={2.5}
+                          fill="url(#ciBalanceGrad)"
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="principal"
+                          name="Principal"
+                          stroke="#94a3b8"
+                          strokeWidth={1.5}
+                          strokeDasharray="4 4"
+                          fill="none"
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+
+                {chartTab === "bar" && (
+                  <div className="h-[220px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={calc.breakdown} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
+                        <XAxis dataKey="shortYear" tick={{ fontSize: 11 }} stroke="#64748b" />
+                        <YAxis tick={{ fontSize: 11 }} stroke="#64748b" tickFormatter={(v) => `$${Number(v).toLocaleString()}`} width={68} />
+                        <Tooltip
+                          formatter={(value: number) => [`$${fmtMoney(value, 0)}`, ""]}
+                          contentStyle={{
+                            borderRadius: "12px",
+                            border: "1px solid rgba(16,185,129,0.25)",
+                            backgroundColor: "#0a1616",
+                            color: "#f8fafc",
+                            fontSize: "12px",
+                          }}
+                        />
+                        <Bar dataKey="principal" name="Principal" stackId="a" fill="#475569" radius={[0, 0, 4, 4]} />
+                        <Bar dataKey="interest" name="Interest Earned" stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+
+                {chartTab === "table" && (
+                  <div className="max-h-[220px] overflow-y-auto rounded-xl border border-slate-200/80 dark:border-white/[0.07]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-500 dark:bg-[#0d1f1f] dark:text-slate-400">
+                        <tr>
+                          <th className="px-3 py-2">Year</th>
+                          <th className="px-3 py-2 text-right">Principal</th>
+                          <th className="px-3 py-2 text-right">Interest</th>
+                          <th className="px-3 py-2 text-right">Balance</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+                        {calc.breakdown.map((b) => (
+                          <tr key={b.year} className="hover:bg-emerald-50/40 dark:hover:bg-white/[0.03]">
+                            <td className="px-3 py-2 font-medium text-slate-700 dark:text-slate-200">{b.year}</td>
+                            <td className="px-3 py-2 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtMoney(b.principal, 0)}</td>
+                            <td className="px-3 py-2 text-right tabular-nums text-emerald-600 dark:text-emerald-400">+${fmtMoney(b.interest, 0)}</td>
+                            <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-white">${fmtMoney(b.balance, 0)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </>
           )}
         </div>
       </div>
 
+      {/* Bottom Full-Width Yearly Growth Breakdown */}
       {calc && (
-        <Card className={CARD}>
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Yearly Breakdown</h3>
-          <div className="space-y-2">
+        <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-[#0a1616]">
+          <h3 className="mb-3.5 text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Yearly Growth Breakdown
+          </h3>
+          <div className="space-y-2.5">
             {calc.breakdown.map((b) => {
-              const maxBal = calc.breakdown[calc.breakdown.length - 1].balance;
+              const maxBal = calc.breakdown[calc.breakdown.length - 1].balance || 1;
               const pct = (b.balance / maxBal) * 100;
               return (
-                <div key={b.year} className="grid grid-cols-[80px_1fr_120px] items-center gap-3">
-                  <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{b.year}</span>
-                  <div className="h-6 rounded bg-slate-100 dark:bg-slate-800">
-                    <div className="h-full rounded bg-gradient-to-r from-emerald-500 to-teal-500" style={{ width: `${pct}%` }} />
+                <div
+                  key={b.year}
+                  className="grid grid-cols-1 items-center gap-2 rounded-xl border border-slate-200/70 bg-white/80 px-3.5 py-2.5 sm:grid-cols-[84px_1fr_auto] sm:gap-4 dark:border-white/[0.06] dark:bg-white/[0.02]"
+                >
+                  <span className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    {b.year}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.08]">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="w-24 text-right font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-white">
+                      ${fmtMoney(b.balance, 0)}
+                    </span>
                   </div>
-                  <span className="text-right text-sm font-semibold tabular-nums">${fmtMoney(b.balance, 0)}</span>
+                  <div className="text-[11px] tabular-nums text-slate-500 sm:text-right dark:text-slate-400">
+                    Principal: <span className="font-medium text-slate-700 dark:text-slate-200">${fmtMoney(b.principal, 0)}</span> • Interest:{" "}
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">${fmtMoney(b.interest, 0)}</span>
+                  </div>
                 </div>
               );
             })}
           </div>
-        </Card>
+        </div>
       )}
-
-      <InfoBanner>
-        <strong>Formula:</strong> A = P × (1 + r/n)<sup>n×t</sup> where P = principal, r = annual rate, n = compounds per year, t = years.
-      </InfoBanner>
     </div>
   );
 }

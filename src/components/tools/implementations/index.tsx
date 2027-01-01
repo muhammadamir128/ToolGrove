@@ -156,6 +156,6 @@ for (const [toolType, mapping] of Object.entries(toolModuleMap)) {
 }
 
 // Get a lazy-loaded component for a toolType (lookup only, no creation during render)
-export function getLazyToolComponent(toolType: string): ComponentType | null {
-  return lazyComponents[toolType] || null;
+export function getLazyToolComponent(toolType: string): ComponentType<Record<string, unknown>> | null {
+  return (lazyComponents[toolType] as ComponentType<Record<string, unknown>>) || null;
 }
